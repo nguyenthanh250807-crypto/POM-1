@@ -1,0 +1,28 @@
+{
+  "caseId": "template_station_1",
+  "station": 1,
+  "title": "Khuôn mẫu Trạm 1 · Khai thác thông tin bệnh nhân (chờ tài liệu gốc)",
+  "durationSec": 360,
+  "patientProfile": {
+    "displayName": "[Điền tên/vai bệnh nhân theo ca bệnh gốc]",
+    "openingLine": "[Điền câu mở đầu nguyên văn của bệnh nhân]",
+    "personaNote": ""
+  },
+  "facts": [
+    {
+      "id": "s1_item_01",
+      "stage": "[Điền tên bước theo bảng kiểm Trạm 1]",
+      "order": 1,
+      "required": true,
+      "points": 1,
+      "latePenalty": 0,
+      "promptHint": "[Câu hỏi mẫu — mặc định ẨN khi Gợi ý TẮT]",
+      "questionPatterns": [],
+      "intentGroups": [],
+      "patientReply": "[Điền lời đáp nguyên văn trích từ ca bệnh gốc]",
+      "sourceRef": "",
+      "note": ""
+    }
+  ],
+  "sourceFile": ""
+}

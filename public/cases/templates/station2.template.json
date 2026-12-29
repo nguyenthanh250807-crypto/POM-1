@@ -1,0 +1,28 @@
+{
+  "caseId": "template_station_2",
+  "station": 2,
+  "title": "Khuôn mẫu Trạm 2 · Cung cấp thông tin cho bệnh nhân (chờ tài liệu gốc)",
+  "durationSec": 360,
+  "patientProfile": {
+    "displayName": "[Điền tên/vai bệnh nhân theo ca bệnh gốc]",
+    "openingLine": "[Điền câu mở đầu nguyên văn của bệnh nhân]",
+    "personaNote": ""
+  },
+  "facts": [
+    {
+      "id": "s2_item_01",
+      "stage": "[Điền tên bước theo bảng kiểm Trạm 2]",
+      "order": 1,
+      "required": true,
+      "points": 1,
+      "latePenalty": 0,
+      "promptHint": "[Câu ý mẫu — mặc định ẨN khi Gợi ý TẮT]",
+      "questionPatterns": [],
+      "intentGroups": [],
+      "patientReply": "[Điền phản hồi nguyên văn trích từ ca bệnh gốc]",
+      "sourceRef": "",
+      "note": ""
+    }
+  ],
+  "sourceFile": ""
+}

@@ -1,0 +1,13 @@
+{
+  "caseId": "template_station_3",
+  "station": 3,
+  "title": "[Không có thông tin trong tài liệu / Chưa đủ dữ liệu xác thực]",
+  "durationSec": 360,
+  "patientProfile": {
+    "displayName": "[Chưa xác định vai cho Trạm 3]",
+    "openingLine": "[Không có thông tin trong tài liệu / Chưa đủ dữ liệu xác thực]",
+    "personaNote": ""
+  },
+  "facts": [],
+  "sourceFile": ""
+}

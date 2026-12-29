@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+*.pdf
+*.zip
+*.7z
+
+# File tạm cho quy trình Antigravity <-> Gemini Web
+task_brief.md
+SETUP_GEMINI_WORKFLOW.md
