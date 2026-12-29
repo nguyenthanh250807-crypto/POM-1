@@ -22,7 +22,7 @@ describe('osceStorage helpers', () => {
     });
     expect(clean.latePolicy).toBe('deduct');
     expect(clean.defaultLatePenaltyRatio).toBe(0.5);
-    expect(clean.matchThreshold).toBe(0.55);
+    expect(clean.matchThreshold).toBe(0.6);
     expect(clean.hintsEnabled).toBe(true);
   });
 

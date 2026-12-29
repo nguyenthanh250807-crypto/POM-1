@@ -1,9 +1,15 @@
-import type { ItemOutcome, PatientFact, RubricConfig } from '../types/osce';
+import type {
+  FactDirection,
+  ItemOutcome,
+  PatientFact,
+  RubricConfig,
+} from '../types/osce';
 
 export interface RubricItemState {
   factId: string;
   stage: string;
   order: number;
+  direction: FactDirection;
   required: boolean;
   maxPoints: number;
   outcome: ItemOutcome;
@@ -42,6 +48,12 @@ export interface RubricSummary {
   lateRecoveredIds: string[];
   outOfOrderIds: string[];
   duplicateCount: number;
+  /** Tỉ lệ % các mục đã hoàn thành đúng thứ tự (on_time / tổng mục đã hỏi), null nếu chưa hỏi mục nào */
+  sequenceAccuracy: number | null;
+  /** Danh sách các mục Bệnh nhân chủ động hỏi lại (BN -> BS) */
+  patientQuestionIds: string[];
+  /** Danh sách các mục BN hỏi lại mà Bác sĩ đã trả lời được */
+  patientAnsweredIds: string[];
 }
 
 const SCORED_OUTCOMES: ReadonlySet<ItemOutcome> = new Set([
@@ -140,6 +152,7 @@ export function createInitialRubricState(facts: PatientFact[]): RubricState {
       factId: fact.id,
       stage: fact.stage,
       order: fact.order,
+      direction: fact.direction ?? 'doctor_asks',
       required: fact.required,
       maxPoints,
       outcome: 'pending',
@@ -292,13 +305,18 @@ export function applyTurnMatches(
       });
     }
 
-    // 5. Nếu vừa hỏi bước cao hơn, tạm đánh dấu các mục thấp hơn đang pending là `skipped`.
+    // 5. Nếu vừa hỏi bước cao hơn, tạm đánh dấu các mục BS hỏi (doctor_asks) thấp hơn đang pending là `skipped`.
+    // Không đánh dấu sớm các mục `patient_asks` chưa được bệnh nhân kích hoạt hỏi.
     for (const orderedId of state.orderedFactIds) {
       const otherItem = nextItems[orderedId];
       if (!otherItem || otherItem.factId === factId) {
         continue;
       }
-      if (otherItem.outcome === 'pending' && otherItem.order < fact.order) {
+      if (
+        otherItem.direction === 'doctor_asks' &&
+        otherItem.outcome === 'pending' &&
+        otherItem.order < fact.order
+      ) {
         otherItem.outcome = 'skipped';
         otherItem.skippedAfterOrder = fact.order;
         otherItem.reason = `Tạm bỏ qua khi chuyển sang bước ${fact.order}`;
@@ -331,17 +349,69 @@ export function applyTurnMatches(
   };
 }
 
+/**
+ * Đánh dấu tường minh 1 mục đang `pending` thành `skipped` (ví dụ: Bác sĩ phớt lờ câu Bệnh nhân vừa hỏi lại).
+ */
+export function markSkippedFact(
+  state: RubricState,
+  factId: string,
+  reason: string,
+  afterOrder?: number,
+): { nextState: RubricState; outcome: RubricTurnOutcome | null } {
+  const existing = state.items[factId];
+  if (!existing || existing.outcome !== 'pending') {
+    return { nextState: state, outcome: null };
+  }
+
+  const nextItems: Record<string, RubricItemState> = {};
+  for (const [id, item] of Object.entries(state.items)) {
+    nextItems[id] = { ...item };
+  }
+
+  const target = nextItems[factId];
+  target.outcome = 'skipped';
+  target.skippedAfterOrder =
+    afterOrder ??
+    (Number.isFinite(state.highestOrderReached)
+      ? state.highestOrderReached
+      : target.order);
+  target.reason = reason;
+
+  return {
+    nextState: {
+      ...state,
+      items: nextItems,
+      totalScore: calculateTotalScore(nextItems),
+    },
+    outcome: {
+      factId,
+      outcome: 'skipped',
+      awardedPoints: 0,
+      maxPoints: target.maxPoints,
+      reason,
+    },
+  };
+}
+
 export function getRubricSummary(state: RubricState): RubricSummary {
   const pendingIds: string[] = [];
   const onTimeIds: string[] = [];
   const skippedIds: string[] = [];
   const lateRecoveredIds: string[] = [];
   const outOfOrderIds: string[] = [];
+  const patientQuestionIds: string[] = [];
+  const patientAnsweredIds: string[] = [];
 
   for (const factId of state.orderedFactIds) {
     const item = state.items[factId];
     if (!item) {
       continue;
+    }
+    if (item.direction === 'patient_asks') {
+      patientQuestionIds.push(factId);
+      if (SCORED_OUTCOMES.has(item.outcome)) {
+        patientAnsweredIds.push(factId);
+      }
     }
     switch (item.outcome) {
       case 'pending':
@@ -365,6 +435,11 @@ export function getRubricSummary(state: RubricState): RubricSummary {
     }
   }
 
+  const totalAnswered =
+    onTimeIds.length + lateRecoveredIds.length + outOfOrderIds.length;
+  const sequenceAccuracy =
+    totalAnswered > 0 ? Math.round((onTimeIds.length / totalAnswered) * 100) : null;
+
   return {
     totalScore: state.totalScore,
     maxScore: state.maxScore,
@@ -374,5 +449,8 @@ export function getRubricSummary(state: RubricState): RubricSummary {
     lateRecoveredIds,
     outOfOrderIds,
     duplicateCount: state.duplicateCount,
+    sequenceAccuracy,
+    patientQuestionIds,
+    patientAnsweredIds,
   };
 }

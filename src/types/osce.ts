@@ -5,6 +5,7 @@
 export const DEFAULT_STATION_DURATION_SEC = 360; // 6 phút đếm ngược
 
 export type StationNumber = 1 | 2 | 3;
+export type FactDirection = 'doctor_asks' | 'patient_asks';
 export type LateOrderPolicy = 'deduct' | 'ignore' | 'full';
 export type ItemOutcome =
   | 'pending'
@@ -51,7 +52,17 @@ export interface PatientFact {
   id: string;
   stage: string;
   order: number;
+  /** Hướng giao tiếp: mặc định 'doctor_asks' (BS hỏi -> BN trả lời); 'patient_asks' (BN chủ động hỏi lại -> BS trả lời để chấm) */
+  direction?: FactDirection;
   dependsOn?: string[];
+  /** Chỉ dùng khi direction === 'patient_asks': câu hỏi nguyên văn BN chủ động hỏi lại BS */
+  patientPrompt?: string;
+  /** Chỉ dùng khi direction === 'patient_asks': tự kích hoạt sau khi BS hoàn tất các factId này */
+  triggerAfterFactIds?: string[];
+  /** Chỉ dùng khi direction === 'patient_asks': tự kích hoạt khi BS đạt tới bước order >= triggerAtOrder */
+  triggerAtOrder?: number;
+  /** Phản hồi trung lập của BN khi BS trả lời chưa đúng/chưa đủ ý câu BN hỏi lại */
+  patientReplyOnMiss?: string;
   required: boolean;
   /** Điểm mục lấy từ bảng kiểm gốc (để trống nếu chưa có bảng kiểm chấm điểm) */
   points?: number;
@@ -59,11 +70,11 @@ export interface PatientFact {
   latePenalty?: number;
   /** Câu hỏi gợi ý — mặc định ẨN, chỉ hiện khi người học bật công tắc Gợi ý */
   promptHint?: string;
-  /** Từ khóa / cụm câu hỏi BS có thể gõ */
+  /** Từ khóa / cụm câu hỏi BS (hoặc cụm ý chấm câu trả lời của BS khi direction === 'patient_asks') */
   questionPatterns: string[];
   /** Nhóm ý nâng cao (AND giữa nhóm, OR trong nhóm) */
   intentGroups?: IntentGroup[];
-  /** Lời đáp nguyên văn của bệnh nhân trích từ tài liệu ca bệnh */
+  /** Lời đáp nguyên văn của bệnh nhân (hoặc phản hồi tiếp nhận khi BS trả lời đạt câu BN hỏi lại) */
   patientReply: string;
   sourceRef?: string;
   note?: string;
@@ -97,7 +108,7 @@ export const DEFAULT_RUBRIC_CONFIG: RubricConfig = {
   latePolicy: 'deduct',
   defaultLatePenaltyRatio: 0.5,
   allowMultiIntentPerMessage: true,
-  matchThreshold: 0.55,
+  matchThreshold: 0.6,
   hintsEnabled: false,
 };
 
@@ -109,6 +120,12 @@ export interface SessionTurn {
   text: string;
   matchedFactIds?: string[];
   outOfScript?: boolean;
+  /** True nếu lượt này là câu Bệnh nhân chủ động hỏi lại Bác sĩ */
+  isPatientQuestion?: boolean;
+  /** Mã mục bảng kiểm gắn với câu Bệnh nhân vừa hỏi lại */
+  patientQuestionFactId?: string;
+  /** Mã câu hỏi của Bệnh nhân mà lượt này của Bác sĩ đã trả lời */
+  answeredPatientQuestionId?: string;
   outcomes?: Array<{
     factId: string;
     outcome: ItemOutcome;

@@ -198,4 +198,137 @@ describe('caseEngine & casePromptBuilder (DEMO_SCHEMA_ONLY)', () => {
     expect(reviewPrompt).toContain('KHÔNG');
     expect(reviewPrompt).toContain('Trạm 3');
   });
+
+  it('kích hoạt câu Bệnh nhân hỏi lại (BN -> BS) theo thứ tự bảng kiểm và chấm câu trả lời của Bác sĩ', () => {
+    const TWO_WAY_DEMO: OsceCase = {
+      ...DEMO_CASE,
+      caseId: 'demo_two_way_only',
+      facts: [
+        DEMO_CASE.facts[0],
+        {
+          id: 'demo_patient_q1',
+          stage: 'DEMO_SCHEMA_ONLY · Bệnh nhân hỏi lại sau bước 1',
+          order: 2,
+          direction: 'patient_asks',
+          patientPrompt: 'Bác sĩ ơi, bước tiếp theo tôi cần làm gì [DEMO_SCHEMA_ONLY]?',
+          triggerAfterFactIds: ['demo_step_1'],
+          patientReplyOnMiss: 'Tôi chưa rõ bước tiếp theo, bác sĩ nói lại giúp tôi [DEMO_SCHEMA_ONLY].',
+          required: true,
+          points: 2,
+          latePenalty: 1,
+          questionPatterns: ['giai thich buoc tiep theo', 'huong dan ke hoach tiep theo'],
+          patientReply: 'Vâng tôi đã hiểu kế hoạch bác sĩ vừa giải thích [DEMO_SCHEMA_ONLY].',
+        },
+        {
+          ...DEMO_CASE.facts[1],
+          order: 3,
+        },
+      ],
+    };
+
+    let state = createInitialCaseState(TWO_WAY_DEMO, DEFAULT_RUBRIC_CONFIG, {
+      sessionId: 'sess_two_way_pass',
+      startedAt: '2026-12-29T08:00:00.000Z',
+    });
+    expect(state.activePatientQuestionId).toBeNull();
+
+    // Lượt 1: BS hoàn thành bước 1 -> BN trả lời bước 1 VÀ tự động hỏi lại demo_patient_q1
+    const turn1 = processDoctorMessage(
+      state,
+      'Chào hỏi và xác nhận tên.',
+      10,
+      '2026-12-29T08:00:10.000Z',
+    );
+    state = turn1.nextState;
+    expect(turn1.activePatientQuestionId).toBe('demo_patient_q1');
+    expect(turn1.patientQuestionTurn?.isPatientQuestion).toBe(true);
+    expect(turn1.patientQuestionTurn?.text).toContain('bước tiếp theo tôi cần làm gì');
+
+    // Lượt 2: BS trả lời chưa trúng ý -> BN nhắc bằng patientReplyOnMiss và giữ câu hỏi mở
+    const turnMiss = processDoctorMessage(
+      state,
+      'Thời tiết hôm nay đẹp quá.',
+      20,
+      '2026-12-29T08:00:20.000Z',
+    );
+    state = turnMiss.nextState;
+    expect(turnMiss.outOfScript).toBe(true);
+    expect(turnMiss.patientReply).toContain('chưa rõ bước tiếp theo');
+    expect(state.activePatientQuestionId).toBe('demo_patient_q1');
+
+    // Lượt 3: BS trả lời trúng ý câu BN hỏi -> chấm on_time đủ 2/2 điểm và đóng câu hỏi
+    const turnAnswer = processDoctorMessage(
+      state,
+      'Tôi xin giải thích bước tiếp theo cho bác.',
+      30,
+      '2026-12-29T08:00:30.000Z',
+    );
+    state = turnAnswer.nextState;
+    expect(turnAnswer.answeredPatientQuestionId).toBe('demo_patient_q1');
+    expect(state.activePatientQuestionId).toBeNull();
+    expect(state.rubricState.items['demo_patient_q1'].outcome).toBe('on_time');
+    expect(state.rubricState.items['demo_patient_q1'].awardedPoints).toBe(2);
+  });
+
+  it('BS phớt lờ câu Bệnh nhân hỏi lại -> đánh dấu skipped, sau đó trả lời bù -> late_recovered trừ điểm (deduct)', () => {
+    const TWO_WAY_DEMO: OsceCase = {
+      ...DEMO_CASE,
+      caseId: 'demo_two_way_skip',
+      facts: [
+        DEMO_CASE.facts[0],
+        {
+          id: 'demo_patient_q1',
+          stage: 'DEMO_SCHEMA_ONLY · Bệnh nhân hỏi lại',
+          order: 2,
+          direction: 'patient_asks',
+          patientPrompt: 'Câu hỏi kiểm tra từ bệnh nhân [DEMO_SCHEMA_ONLY]?',
+          triggerAfterFactIds: ['demo_step_1'],
+          required: true,
+          points: 2,
+          latePenalty: 1,
+          questionPatterns: ['giai thich buoc tiep theo'],
+          patientReply: 'Cảm ơn bác sĩ đã giải thích [DEMO_SCHEMA_ONLY].',
+        },
+        {
+          ...DEMO_CASE.facts[1],
+          order: 3,
+        },
+      ],
+    };
+
+    let state = createInitialCaseState(TWO_WAY_DEMO, DEFAULT_RUBRIC_CONFIG, {
+      sessionId: 'sess_two_way_skip',
+      startedAt: '2026-12-29T08:00:00.000Z',
+    });
+
+    // Bước 1 -> kích hoạt demo_patient_q1
+    state = processDoctorMessage(state, 'Chào hỏi và xác nhận tên.', 10).nextState;
+    expect(state.activePatientQuestionId).toBe('demo_patient_q1');
+
+    // BS phớt lờ câu BN hỏi, nhảy thẳng sang hỏi mục 3 (thời gian bắt đầu)
+    const turnSkip = processDoctorMessage(state, 'Thời gian bắt đầu khi nào?', 25);
+    state = turnSkip.nextState;
+    expect(state.activePatientQuestionId).toBeNull();
+    expect(state.rubricState.items['demo_patient_q1'].outcome).toBe('skipped');
+    expect(state.rubricState.items['demo_step_2'].outcome).toBe('on_time');
+
+    // BS quay lại trả lời bù câu BN hỏi -> late_recovered và trừ latePenalty (2 - 1 = 1 điểm)
+    const turnRecover = processDoctorMessage(
+      state,
+      'Xin lỗi tôi giải thích bước tiếp theo cho bác nhé.',
+      40,
+    );
+    state = turnRecover.nextState;
+    expect(turnRecover.answeredPatientQuestionId).toBe('demo_patient_q1');
+    expect(state.rubricState.items['demo_patient_q1'].outcome).toBe('late_recovered');
+    expect(state.rubricState.items['demo_patient_q1'].awardedPoints).toBe(1);
+
+    const finalized = finalizeSession(state, 320);
+    expect(finalized.summary.patientQuestionIds).toEqual(['demo_patient_q1']);
+    expect(finalized.summary.patientAnsweredIds).toEqual(['demo_patient_q1']);
+    expect(finalized.summary.sequenceAccuracy).toBe(67);
+    const md = exportTranscriptMarkdown(finalized.record, TWO_WAY_DEMO);
+    expect(md).toContain('[Bệnh nhân hỏi lại]');
+    expect(md).toContain('BN → BS');
+  });
 });

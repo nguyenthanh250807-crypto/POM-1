@@ -8,13 +8,26 @@ import {
 
 function formatFactRules(fact: PatientFact): string {
   const parts: string[] = [];
-  parts.push(`### Bước ${fact.order} | ${fact.stage} | Mã: \`${fact.id}\``);
+  const isPatientAsk = (fact.direction ?? 'doctor_asks') === 'patient_asks';
+  parts.push(
+    `### Bước ${fact.order} | ${isPatientAsk ? '[Bệnh nhân chủ động hỏi lại] ' : ''}${fact.stage} | Mã: \`${fact.id}\``,
+  );
+  if (isPatientAsk) {
+    if (fact.patientPrompt) {
+      parts.push(`- **Câu BN chủ động hỏi lại BS:** "${fact.patientPrompt}"`);
+    }
+    if (fact.triggerAfterFactIds && fact.triggerAfterFactIds.length > 0) {
+      parts.push(`- **Kích hoạt sau khi BS hoàn thành:** ${fact.triggerAfterFactIds.join(', ')}`);
+    } else if (typeof fact.triggerAtOrder === 'number') {
+      parts.push(`- **Kích hoạt khi BS đạt bước:** ≥ ${fact.triggerAtOrder}`);
+    }
+  }
   if (fact.dependsOn && fact.dependsOn.length > 0) {
     parts.push(`- **Tiên quyết (dependsOn):** ${fact.dependsOn.join(', ')}`);
   }
   if (fact.questionPatterns.length > 0) {
     parts.push(
-      `- **Mẫu ý hỏi:** ${fact.questionPatterns.map((p) => `"${p}"`).join('; ')}`,
+      `- **${isPatientAsk ? 'Tiêu chí ý chấm câu trả lời của BS' : 'Mẫu ý hỏi'}:** ${fact.questionPatterns.map((p) => `"${p}"`).join('; ')}`,
     );
   }
   if (fact.intentGroups && fact.intentGroups.length > 0) {
@@ -23,7 +36,12 @@ function formatFactRules(fact: PatientFact): string {
       .join(' AND ');
     parts.push(`- **Nhóm ý định (intentGroups):** ${groupsText}`);
   }
-  parts.push(`- **Phản hồi chuẩn (patientReply):** ${fact.patientReply}`);
+  parts.push(
+    `- **${isPatientAsk ? 'Phản hồi BN khi BS trả lời đạt' : 'Phản hồi chuẩn (patientReply)'}:** ${fact.patientReply}`,
+  );
+  if (isPatientAsk && fact.patientReplyOnMiss) {
+    parts.push(`- **Phản hồi BN nếu BS trả lời chưa đạt:** ${fact.patientReplyOnMiss}`);
+  }
   if (fact.sourceRef) {
     parts.push(`- **Nguồn tài liệu:** ${fact.sourceRef}`);
   }
@@ -65,7 +83,8 @@ export function buildRoleplayPrompt(osceCase: OsceCase): string {
     `2. Nếu Bác sĩ hỏi bất kỳ ý nào **không có** trong \`facts\`, bắt buộc trả lời nguyên văn thông điệp trung lập: \`${OUT_OF_SCRIPT_REPLY}\``,
     '3. Nếu 1 tin nhắn của Bác sĩ hỏi gộp nhiều ý: trả lời lần lượt các ý có trong `facts` (đúng nội dung `patientReply`, giữ thứ tự `order`); với ý nào không có trong `facts`, ghi kèm đúng thông điệp trung lập ở quy tắc 2.',
     '4. Không tự tiết lộ trước những dữ kiện chưa được hỏi.',
-    '5. Không chấm điểm, không nhắc bài, không đưa gợi ý câu hỏi tiếp theo và không chuyển sang dạng câu hỏi trắc nghiệm khi đang đóng vai.',
+    '5. Với các mục `[Bệnh nhân chủ động hỏi lại]`, CHỈ đặt câu hỏi đúng nguyên văn khi Bác sĩ đã đạt điều kiện kích hoạt tương ứng, sau đó chờ Bác sĩ trả lời và phản hồi đúng theo kịch bản.',
+    '6. Không chấm điểm, không nhắc bài, không đưa gợi ý câu hỏi tiếp theo và không chuyển sang dạng câu hỏi trắc nghiệm khi đang đóng vai.',
     '',
     '## Danh sách dữ kiện được phép tiết lộ (`facts`)',
     '',

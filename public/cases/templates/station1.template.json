@@ -11,8 +11,9 @@
   "facts": [
     {
       "id": "s1_item_01",
-      "stage": "[Điền tên bước theo bảng kiểm Trạm 1]",
+      "stage": "[Điền tên bước 1 theo bảng kiểm Trạm 1]",
       "order": 1,
+      "direction": "doctor_asks",
       "required": true,
       "points": 1,
       "latePenalty": 0,
@@ -20,6 +21,24 @@
       "questionPatterns": [],
       "intentGroups": [],
       "patientReply": "[Điền lời đáp nguyên văn trích từ ca bệnh gốc]",
+      "sourceRef": "",
+      "note": ""
+    },
+    {
+      "id": "s1_patient_q1",
+      "stage": "[Câu Bệnh nhân chủ động hỏi lại Bác sĩ — Trạm 1]",
+      "order": 2,
+      "direction": "patient_asks",
+      "patientPrompt": "[Điền nguyên văn câu Bệnh nhân hỏi lại Bác sĩ theo kịch bản gốc]",
+      "triggerAfterFactIds": ["s1_item_01"],
+      "patientReplyOnMiss": "",
+      "required": true,
+      "points": 1,
+      "latePenalty": 0,
+      "promptHint": "[Tiêu chí ý Bác sĩ cần trả lời — mặc định ẨN khi Gợi ý TẮT]",
+      "questionPatterns": [],
+      "intentGroups": [],
+      "patientReply": "[Điền phản hồi của Bệnh nhân khi Bác sĩ trả lời đạt]",
       "sourceRef": "",
       "note": ""
     }
