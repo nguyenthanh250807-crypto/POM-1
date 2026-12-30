@@ -89,6 +89,12 @@ export function sanitizeRubricConfig(raw: unknown): RubricConfig {
         : DEFAULT_RUBRIC_CONFIG.matchThreshold,
     hintsEnabled:
       typeof obj.hintsEnabled === 'boolean' ? obj.hintsEnabled : DEFAULT_RUBRIC_CONFIG.hintsEnabled,
+    showTimer:
+      typeof obj.showTimer === 'boolean' ? obj.showTimer : DEFAULT_RUBRIC_CONFIG.showTimer,
+    deductTimeOnPatientReply:
+      typeof obj.deductTimeOnPatientReply === 'boolean'
+        ? obj.deductTimeOnPatientReply
+        : DEFAULT_RUBRIC_CONFIG.deductTimeOnPatientReply,
   };
 }
 
@@ -152,6 +158,26 @@ export function saveSessionRecord(store: OsceStore, session: OsceSessionRecord):
     ...store,
     updatedAt: new Date().toISOString(),
     sessions: [session, ...store.sessions].slice(0, MAX_SESSIONS),
+  };
+  saveOsceStore(updated);
+  return updated;
+}
+
+export function deleteSessionRecord(store: OsceStore, sessionId: string): OsceStore {
+  const updated: OsceStore = {
+    ...store,
+    updatedAt: new Date().toISOString(),
+    sessions: store.sessions.filter((s) => s.sessionId !== sessionId),
+  };
+  saveOsceStore(updated);
+  return updated;
+}
+
+export function clearSessionRecords(store: OsceStore): OsceStore {
+  const updated: OsceStore = {
+    ...store,
+    updatedAt: new Date().toISOString(),
+    sessions: [],
   };
   saveOsceStore(updated);
   return updated;

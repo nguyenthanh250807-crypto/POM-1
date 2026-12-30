@@ -2,6 +2,7 @@ import type {
   FactDirection,
   ItemOutcome,
   PatientFact,
+  PenaltyEvent,
   RubricConfig,
 } from '../types/osce';
 
@@ -9,6 +10,7 @@ export interface RubricItemState {
   factId: string;
   stage: string;
   order: number;
+  orderGroup?: string;
   direction: FactDirection;
   required: boolean;
   maxPoints: number;
@@ -35,6 +37,9 @@ export interface RubricState {
   highestOrderReached: number;
   turnCount: number;
   duplicateCount: number;
+  penaltyTotal: number;
+  penaltyEvents: PenaltyEvent[];
+  triggeredPenaltyRuleIds: string[];
   totalScore: number;
   maxScore: number;
 }
@@ -42,6 +47,8 @@ export interface RubricState {
 export interface RubricSummary {
   totalScore: number;
   maxScore: number;
+  penaltyTotal: number;
+  penaltyEvents: PenaltyEvent[];
   pendingIds: string[];
   onTimeIds: string[];
   skippedIds: string[];
@@ -82,12 +89,15 @@ function sortFactsByOrder(facts: PatientFact[]): PatientFact[] {
   });
 }
 
-function calculateTotalScore(items: Record<string, RubricItemState>): number {
+function calculateTotalScore(
+  items: Record<string, RubricItemState>,
+  penaltyTotal = 0,
+): number {
   let sum = 0;
   for (const item of Object.values(items)) {
     sum += item.awardedPoints;
   }
-  return roundPoints(sum);
+  return roundPoints(Math.max(0, sum - Math.max(0, penaltyTotal)));
 }
 
 /**
@@ -152,6 +162,7 @@ export function createInitialRubricState(facts: PatientFact[]): RubricState {
       factId: fact.id,
       stage: fact.stage,
       order: fact.order,
+      ...(fact.orderGroup ? { orderGroup: fact.orderGroup } : {}),
       direction: fact.direction ?? 'doctor_asks',
       required: fact.required,
       maxPoints,
@@ -167,6 +178,9 @@ export function createInitialRubricState(facts: PatientFact[]): RubricState {
     highestOrderReached: Number.NEGATIVE_INFINITY,
     turnCount: 0,
     duplicateCount: 0,
+    penaltyTotal: 0,
+    penaltyEvents: [],
+    triggeredPenaltyRuleIds: [],
     totalScore: 0,
     maxScore: roundPoints(maxScore),
   };
@@ -229,6 +243,31 @@ export function applyTurnMatches(
       return !SCORED_OUTCOMES.has(depItem.outcome);
     });
 
+    // Kiểm tra xem đã từng hỏi vượt qua bước này ra NGOÀI cùng orderGroup hay chưa.
+    // Lưu ý: với mục `patient_asks` (BN chủ động hỏi lại), chỉ tính là hỏi bù muộn
+    // khi `item.outcome === 'skipped'` (tức BS đã phớt lờ sau khi BN hỏi), KHÔNG phạt
+    // chỉ vì BS đã hỏi 1 mục có `order` cao hơn trước khi BN kịp đặt câu hỏi.
+    let jumpedPastOutsideGroup = false;
+    let highestOutsideGroupOrder: number | null = null;
+    if (item.direction === 'doctor_asks') {
+      for (const orderedId of state.orderedFactIds) {
+        const otherItem = nextItems[orderedId];
+        if (!otherItem || otherItem.askCount === 0) {
+          continue;
+        }
+        if (otherItem.order <= fact.order) {
+          continue;
+        }
+        if (item.orderGroup && otherItem.orderGroup === item.orderGroup) {
+          continue;
+        }
+        jumpedPastOutsideGroup = true;
+        if (highestOutsideGroupOrder === null || otherItem.order > highestOutsideGroupOrder) {
+          highestOutsideGroupOrder = otherItem.order;
+        }
+      }
+    }
+
     if (unmetDeps.length > 0) {
       const { awardedPoints, appliedPenalty } = computeLateRecoveryPoints(
         fact,
@@ -257,10 +296,11 @@ export function applyTurnMatches(
         maxPoints: item.maxPoints,
         reason,
       });
-    } else if (item.outcome === 'skipped' || fact.order < highestOrderReached) {
+    } else if (item.outcome === 'skipped' || jumpedPastOutsideGroup) {
       // 3. Hỏi bù mục đã bị bỏ qua trước đó -> late_recovered.
       const stepRef =
         item.skippedAfterOrder ??
+        highestOutsideGroupOrder ??
         (Number.isFinite(highestOrderReached) ? highestOrderReached : fact.order);
       const { awardedPoints, appliedPenalty } = computeLateRecoveryPoints(
         fact,
@@ -288,13 +328,15 @@ export function applyTurnMatches(
         reason,
       });
     } else {
-      // 4. Hỏi đúng thứ tự -> on_time, đủ điểm.
+      // 4. Hỏi đúng thứ tự (hoặc đảo trong cùng orderGroup cho phép) -> on_time, đủ điểm.
       item.outcome = 'on_time';
       item.awardedPoints = item.maxPoints;
       item.askCount += 1;
       item.firstAskedTurnIndex = nextTurnIndex;
       item.firstAskedElapsedSec = elapsedSec;
-      item.reason = 'Đúng thứ tự bảng kiểm';
+      item.reason = item.orderGroup
+        ? 'Đạt (trong nhóm cho phép đảo thứ tự)'
+        : 'Đúng thứ tự bảng kiểm';
 
       outcomes.push({
         factId,
@@ -306,10 +348,17 @@ export function applyTurnMatches(
     }
 
     // 5. Nếu vừa hỏi bước cao hơn, tạm đánh dấu các mục BS hỏi (doctor_asks) thấp hơn đang pending là `skipped`.
-    // Không đánh dấu sớm các mục `patient_asks` chưa được bệnh nhân kích hoạt hỏi.
+    // Không đánh dấu skipped các mục cùng orderGroup (cho phép đảo thứ tự linh hoạt trong nhóm)
+    // và không đánh dấu sớm các mục `patient_asks` chưa được bệnh nhân kích hoạt hỏi.
     for (const orderedId of state.orderedFactIds) {
       const otherItem = nextItems[orderedId];
       if (!otherItem || otherItem.factId === factId) {
+        continue;
+      }
+      if (
+        item.orderGroup &&
+        otherItem.orderGroup === item.orderGroup
+      ) {
         continue;
       }
       if (
@@ -342,7 +391,10 @@ export function applyTurnMatches(
       highestOrderReached,
       turnCount: nextTurnIndex,
       duplicateCount,
-      totalScore: calculateTotalScore(nextItems),
+      penaltyTotal: state.penaltyTotal,
+      penaltyEvents: state.penaltyEvents,
+      triggeredPenaltyRuleIds: state.triggeredPenaltyRuleIds,
+      totalScore: calculateTotalScore(nextItems, state.penaltyTotal),
       maxScore: state.maxScore,
     },
     outcomes,
@@ -381,7 +433,7 @@ export function markSkippedFact(
     nextState: {
       ...state,
       items: nextItems,
-      totalScore: calculateTotalScore(nextItems),
+      totalScore: calculateTotalScore(nextItems, state.penaltyTotal),
     },
     outcome: {
       factId,
@@ -390,6 +442,38 @@ export function markSkippedFact(
       maxPoints: target.maxPoints,
       reason,
     },
+  };
+}
+
+/**
+ * Cộng dồn các vi phạm quy tắc bị trừ điểm (mỗi ruleId chỉ trừ tối đa 1 lần mỗi phiên).
+ */
+export function applyPenaltyEvents(
+  state: RubricState,
+  events: PenaltyEvent[],
+): RubricState {
+  if (events.length === 0) {
+    return state;
+  }
+  const seen = new Set(state.triggeredPenaltyRuleIds);
+  const nextEvents = [...state.penaltyEvents];
+  let nextPenaltyTotal = state.penaltyTotal;
+
+  for (const ev of events) {
+    if (seen.has(ev.ruleId)) {
+      continue;
+    }
+    seen.add(ev.ruleId);
+    nextEvents.push({ ...ev });
+    nextPenaltyTotal = roundPoints(nextPenaltyTotal + Math.max(0, ev.penalty));
+  }
+
+  return {
+    ...state,
+    penaltyTotal: nextPenaltyTotal,
+    penaltyEvents: nextEvents,
+    triggeredPenaltyRuleIds: Array.from(seen),
+    totalScore: calculateTotalScore(state.items, nextPenaltyTotal),
   };
 }
 
@@ -443,6 +527,8 @@ export function getRubricSummary(state: RubricState): RubricSummary {
   return {
     totalScore: state.totalScore,
     maxScore: state.maxScore,
+    penaltyTotal: state.penaltyTotal,
+    penaltyEvents: state.penaltyEvents,
     pendingIds,
     onTimeIds,
     skippedIds,
@@ -453,4 +539,47 @@ export function getRubricSummary(state: RubricState): RubricSummary {
     patientQuestionIds,
     patientAnsweredIds,
   };
+}
+
+/**
+ * Tìm mục chưa hoàn thành có `order` nhỏ nhất (bước tiếp theo đúng thứ tự bảng kiểm).
+ * Ưu tiên mục `pending` / `skipped` theo đúng `order`, bỏ qua mục `patient_asks` chưa kích hoạt
+ * trừ khi đó là câu đang chờ trả lời (`activePatientQuestionId`).
+ */
+export function getNextExpectedFact(
+  state: RubricState,
+  facts: PatientFact[],
+  activePatientQuestionId?: string | null,
+): PatientFact | null {
+  const byId = new Map(facts.map((f) => [f.id, f]));
+  if (activePatientQuestionId) {
+    const active = byId.get(activePatientQuestionId);
+    if (active) return active;
+  }
+  for (const factId of state.orderedFactIds) {
+    const item = state.items[factId];
+    if (!item) continue;
+    if (item.outcome !== 'pending' && item.outcome !== 'skipped') continue;
+    if (item.direction === 'patient_asks' && item.outcome === 'pending') continue;
+    return byId.get(factId) ?? null;
+  }
+  return null;
+}
+
+/**
+ * Rút gọn gợi ý bước tiếp theo còn ĐÚNG 2–3 từ ngắn (tuyệt đối không lộ dài).
+ */
+export function getShortNextStepHint(fact: PatientFact): string {
+  const explicit = fact.shortHint?.trim();
+  const source = explicit && explicit.length > 0
+    ? explicit
+    : fact.stage
+        .replace(/^\s*(?:bước|mục|phần)\s*\d+\s*[·.:–—-]\s*/i, '')
+        .split(/[·,&/()—–:-]/)[0]
+        .trim();
+  const words = source.split(/\s+/).filter(Boolean);
+  if (words.length <= 3) {
+    return words.join(' ');
+  }
+  return words.slice(0, 3).join(' ');
 }

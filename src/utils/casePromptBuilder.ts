@@ -3,6 +3,7 @@ import {
   OUT_OF_SCRIPT_REPLY,
   computeChecklistFromRecord,
   extractOutOfScriptQuestions,
+  extractPenaltyEventsFromRecord,
   formatClockSec,
 } from './caseEngine';
 
@@ -21,6 +22,9 @@ function formatFactRules(fact: PatientFact): string {
     } else if (typeof fact.triggerAtOrder === 'number') {
       parts.push(`- **Kích hoạt khi BS đạt bước:** ≥ ${fact.triggerAtOrder}`);
     }
+  }
+  if (fact.orderGroup) {
+    parts.push(`- **Nhóm thứ tự linh hoạt:** \`${fact.orderGroup}\` (được phép đảo thứ tự trong cùng nhóm)`);
   }
   if (fact.dependsOn && fact.dependsOn.length > 0) {
     parts.push(`- **Tiên quyết (dependsOn):** ${fact.dependsOn.join(', ')}`);
@@ -117,6 +121,9 @@ export function buildReviewPrompt(
 ): string {
   const checklist = computeChecklistFromRecord(record, osceCase);
   const outOfScriptQuestions = extractOutOfScriptQuestions(record);
+  const penaltyEvents = extractPenaltyEventsFromRecord(record);
+  const penaltyTotal =
+    record.penaltyTotal ?? penaltyEvents.reduce((sum, p) => sum + p.penalty, 0);
 
   const lines: string[] = [
     'Bạn là người góp ý kỹ năng giao tiếp lâm sàng cho buổi luyện tập OSCE (đóng vai cố vấn đọc lại transcript).',
@@ -168,6 +175,13 @@ export function buildReviewPrompt(
   } else {
     for (const question of outOfScriptQuestions) {
       lines.push(`- ${question}`);
+    }
+  }
+
+  if (penaltyEvents.length > 0) {
+    lines.push('', `## Vi phạm quy tắc bị trừ điểm (-${penaltyTotal}đ)`);
+    for (const p of penaltyEvents) {
+      lines.push(`- **${p.label}** (\`-${p.penalty}đ\`): "${p.matchedClause}" — ${p.reason}`);
     }
   }
 

@@ -168,4 +168,37 @@ describe('answerIdeaMatcher (DEMO_SCHEMA_ONLY)', () => {
     expect(clusters[0]?.coreKeywords).toContain('thoi');
     expect(clusters[1]?.mergedCount).toBe(1);
   });
+
+  it('nhận diện câu hỏi tự nhiên qua từ điển đồng nghĩa và từ viết tắt tiếng Việt', () => {
+    const facts: PatientFact[] = [
+      {
+        id: 'demo_reason',
+        stage: 'DEMO_SCHEMA_ONLY · Lý do đến gặp',
+        order: 3,
+        required: true,
+        questionPatterns: ['lý do đến khám', 'lý do hôm nay'],
+        patientReply: 'Phản hồi lý do [DEMO_SCHEMA_ONLY].',
+      },
+      {
+        id: 'demo_onset',
+        stage: 'DEMO_SCHEMA_ONLY · Thời gian bắt đầu',
+        order: 4,
+        required: true,
+        questionPatterns: ['thời gian bắt đầu', 'bắt đầu khi nào'],
+        patientReply: 'Phản hồi thời gian [DEMO_SCHEMA_ONLY].',
+      },
+    ];
+
+    expect(matchMessageToFacts('tại sao bác đến', facts).map((m) => m.factId)).toEqual([
+      'demo_reason',
+    ]);
+    expect(matchMessageToFacts('vì sao đến', facts).map((m) => m.factId)).toEqual([
+      'demo_reason',
+    ]);
+    expect(matchMessageToFacts('bđ khi nào', facts).map((m) => m.factId)).toEqual([
+      'demo_onset',
+    ]);
+    // Câu thực sự ngoài kịch bản vẫn phải trả về rỗng
+    expect(matchMessageToFacts('Hôm nay trời có mưa không?', facts)).toEqual([]);
+  });
 });

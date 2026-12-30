@@ -1,0 +1,1440 @@
+{
+  "caseId": "s1_sot_b",
+  "station": 1,
+  "title": "Trạm 1 · Sốt + Đau đầu (Ca B · Lâm Minh Quân)",
+  "durationSec": 360,
+  "primarySymptom": "sot",
+  "caseVariant": "B",
+  "isPool16": true,
+  "patientProfile": {
+    "displayName": "Lâm Minh Quân (44 tuổi, nông dân trồng rau)",
+    "openingLine": "Chào cháu/bác sĩ. Hôm nay chú ghé viện khám vì thấy trong người không khỏe.",
+    "personaNote": "Tình huống 2 triệu chứng chính luyện khai thác bệnh sử (dữ kiện mô phỏng, không phải bệnh án thật)."
+  },
+  "forbiddenRules": [
+    {
+      "id": "forbid_loc_sot",
+      "label": "Hỏi vị trí của sốt",
+      "contextKeywords": [
+        "sot"
+      ],
+      "regex": "(\\b(?:vi tri|huong lan)\\b.{0,15}\\bsot\\b|\\bsot\\b.{0,15}\\b(?:vi tri|o dau|cho nao|vung nao|huong lan)\\b)",
+      "penalty": 1,
+      "reason": "Theo Untitled 2.md: tránh hỏi vị trí cho các triệu chứng toàn thân (sốt, khó thở, nôn, tiểu tiện, đại tiện, ho).",
+      "patientNaturalReply": "Sốt thì thấy người nóng lên chung chứ không phải ở một chỗ nào đâu ạ.",
+      "sourceRef": "Untitled 2.md · Bảng kiểm vị trí"
+    },
+    {
+      "id": "forbid_blame_why",
+      "label": "Hỏi trách móc / 'vì sao' đầu câu",
+      "regex": "(?:^|[\\s,.;:?!])(?:vi sao|tai sao|sao lai|sao khong|sao\\s+(?:bac|anh|chi|co|chu|ong|ba|em|ban)\\s+(?:khong|chua|lai|cu|biet|di|an|uong|lam))\\b.{0,80}\\b(?:khong di kham|khong chiu di kham|chua di kham|khong vao vien|chua vao vien|khong di vien|khong bao con dua di kham|moi chiu di kham|tu mua thuoc|tu y mua|tu uong thuoc|tu y uong|khong uong thuoc|khong mua thuoc|khong boi thuoc|khong deo khau trang|goi song|tai song|nuoc da|mat ve sinh|boc kien hang|ngoi may tinh suot ngay|dung gan xuong|do dau mo|uong tra gung lam gi|lam vay|lam the|xu tri vay|khong kham som|de muon|tu chua|ra nong noi nay|de bi dau bung|ban the)\\b",
+      "penalty": 1,
+      "reason": "Theo Untitled 2.md: tránh hỏi trách móc khiến người bệnh thấy bản thân có lỗi (như bắt đầu bằng 'vì sao...' khi hỏi việc chưa đi khám / tự xử trí).",
+      "patientNaturalReply": "Nghe bạn hỏi vậy tôi hơi ngại... chắc tại lúc đó tôi hơi chủ quan ạ.",
+      "sourceRef": "Untitled 2.md · Hỏi về cách xử trí"
+    }
+  ],
+  "facts": [
+    {
+      "id": "b1a_chao_hoi",
+      "stage": "Bước 1a · Chào hỏi bệnh nhân (xưng hô phù hợp lứa tuổi)",
+      "order": 1,
+      "orderGroup": "s1_b1_chao",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 0.5,
+      "latePenalty": 0.25,
+      "shortHint": "Chào hỏi BN",
+      "promptHint": "Chào hỏi bệnh nhân với xưng hô lịch sự, phù hợp lứa tuổi.",
+      "questionPatterns": [
+        "xin chào",
+        "chào bác",
+        "chào anh",
+        "chào chị",
+        "chào cô",
+        "chào chú",
+        "chào bà",
+        "chào ông",
+        "chào em",
+        "chào bạn",
+        "chào cháu",
+        "em chào",
+        "cháu chào",
+        "tôi chào",
+        "mình chào",
+        "con chào",
+        "chào ạ",
+        "lời chào",
+        "chào nhé",
+        "chào"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "xin chào",
+            "chào bác",
+            "chào anh",
+            "chào chị",
+            "chào cô",
+            "chào chú",
+            "chào bà",
+            "chào ông",
+            "chào em",
+            "chào bạn",
+            "chào cháu",
+            "em chào",
+            "cháu chào",
+            "tôi chào",
+            "mình chào",
+            "con chào",
+            "chào ạ",
+            "lời chào",
+            "chào nhé"
+          ]
+        }
+      ],
+      "patientReply": "Chào cháu/bác sĩ nhé.",
+      "sourceRef": "Untitled 2.md · Bước 1",
+      "excludePhrases": [
+        "ăn cháo",
+        "bát cháo",
+        "cháo sáng",
+        "cháo loãng"
+      ]
+    },
+    {
+      "id": "b1b_gioi_thieu_nvyt",
+      "stage": "Bước 1b · Tự giới thiệu là nhân viên y tế / sinh viên y",
+      "order": 2,
+      "orderGroup": "s1_b1_chao",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 0.5,
+      "latePenalty": 0.25,
+      "shortHint": "Giới thiệu NVYT",
+      "promptHint": "Tự giới thiệu bản thân là nhân viên y tế / sinh viên y / bác sĩ phụ trách thăm khám.",
+      "questionPatterns": [
+        "em là nhân viên y tế",
+        "cháu là sinh viên y",
+        "tôi là bác sĩ phụ trách thăm khám",
+        "giới thiệu",
+        "tự giới thiệu"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "tôi là",
+            "em là",
+            "cháu là",
+            "mình là",
+            "con là",
+            "là bác sĩ",
+            "là sinh viên",
+            "là nhân viên y tế",
+            "là y sĩ",
+            "là điều dưỡng",
+            "phụ trách thăm khám",
+            "phụ trách khám",
+            "được phân công"
+          ]
+        },
+        {
+          "anyOf": [
+            "bác sĩ",
+            "sinh viên",
+            "nhân viên y tế",
+            "y tế",
+            "y sĩ",
+            "điều dưỡng",
+            "phụ trách",
+            "thăm khám",
+            "phân công"
+          ]
+        }
+      ],
+      "patientReply": "Ừ cảm ơn cháu đã giới thiệu.",
+      "sourceRef": "Untitled 2.md · Bước 1"
+    },
+    {
+      "id": "b2a_xin_phep",
+      "stage": "Bước 2a · Xin phép thăm khám / hỏi bệnh / ghi chép bệnh án",
+      "order": 3,
+      "orderGroup": "s1_b2_phep",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 0.5,
+      "latePenalty": 0.25,
+      "shortHint": "Xin phép khám",
+      "promptHint": "Xin phép bệnh nhân được thăm khám, hỏi bệnh hoặc ghi chép vào bệnh án.",
+      "questionPatterns": [
+        "xin phép thăm khám cho bác",
+        "xin phép hỏi bệnh ghi chép bệnh án",
+        "xin phép",
+        "cho phép"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "xin phép",
+            "cho phép",
+            "có được phép",
+            "được phép",
+            "đồng ý để"
+          ]
+        },
+        {
+          "anyOf": [
+            "thăm khám",
+            "hỏi bệnh",
+            "hỏi thăm",
+            "trao đổi",
+            "ghi chép",
+            "bệnh án",
+            "hồ sơ",
+            "khám cho",
+            "khám bệnh",
+            "khám",
+            "thăm",
+            "hỏi"
+          ]
+        }
+      ],
+      "patientReply": "Được cháu ạ, cháu cứ hỏi và ghi chép bình thường.",
+      "sourceRef": "Untitled 2.md · Bước 2; PDF 3 tr. 166"
+    },
+    {
+      "id": "b2b_bao_mat",
+      "stage": "Bước 2b · Cam kết bảo mật thông tin bệnh nhân",
+      "order": 4,
+      "orderGroup": "s1_b2_phep",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 0.5,
+      "latePenalty": 0.25,
+      "shortHint": "Hứa bảo mật",
+      "promptHint": "Cam kết giữ kín / bảo mật mọi thông tin người bệnh chia sẻ.",
+      "questionPatterns": [
+        "hứa bảo mật thông tin",
+        "cam kết bảo mật thông tin",
+        "giữ kín thông tin"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "bảo mật",
+            "giữ kín",
+            "bí mật",
+            "riêng tư",
+            "không tiết lộ",
+            "tuyệt đối kín"
+          ]
+        }
+      ],
+      "patientReply": "Nghe cháu hứa bảo mật chú yên tâm kể rồi.",
+      "sourceRef": "Untitled 2.md · Bước 2"
+    },
+    {
+      "id": "b3a_ten",
+      "stage": "Bước 3a · Hành chính — Họ và tên",
+      "order": 5,
+      "orderGroup": "s1_b3_hanh_chinh",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "excludePhrases": [
+        "tên thuốc",
+        "thuốc gì",
+        "không nhớ tên"
+      ],
+      "required": true,
+      "points": 0.5,
+      "latePenalty": 0.25,
+      "shortHint": "Hỏi họ tên",
+      "promptHint": "Hỏi họ và tên đầy đủ của bệnh nhân.",
+      "questionPatterns": [
+        "họ và tên đầy đủ",
+        "tên gì",
+        "tên là gì",
+        "tên",
+        "họ tên"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "tên gì",
+            "tên là gì",
+            "tên đầy đủ",
+            "họ tên",
+            "họ và tên",
+            "tên bác",
+            "tên anh",
+            "tên chị",
+            "tên cô",
+            "tên chú",
+            "tên bà",
+            "tên ông",
+            "tên em",
+            "tên bạn",
+            "quý danh",
+            "cho hỏi tên",
+            "xin tên",
+            "cho biết tên",
+            "tên tuổi",
+            "tên bác là",
+            "tên cô là",
+            "tên chú là",
+            "tên anh là",
+            "tên chị là",
+            "tên ông là",
+            "tên bà là",
+            "tên bạn là",
+            "tên em là",
+            "tên cháu là"
+          ]
+        }
+      ],
+      "patientReply": "Chú tên là Lâm Minh Quân. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Bước 3"
+    },
+    {
+      "id": "b3b_tuoi",
+      "stage": "Bước 3b · Hành chính — Tuổi / năm sinh",
+      "order": 6,
+      "orderGroup": "s1_b3_hanh_chinh",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 0.5,
+      "latePenalty": 0.25,
+      "shortHint": "Hỏi tuổi",
+      "promptHint": "Hỏi tuổi hoặc năm sinh của bệnh nhân.",
+      "questionPatterns": [
+        "bao nhiêu tuổi",
+        "mấy tuổi",
+        "sinh năm nào",
+        "tuổi",
+        "năm sinh"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "bao nhiêu tuổi",
+            "mấy tuổi",
+            "nhiêu tuổi",
+            "tuổi bao nhiêu",
+            "sinh năm",
+            "năm sinh",
+            "tuổi ạ",
+            "tuổi rồi",
+            "cho hỏi tuổi",
+            "tuổi của bác",
+            "tuổi của anh",
+            "tuổi của chị",
+            "tuổi của cô",
+            "tuổi của chú",
+            "tuổi của ông",
+            "tuổi của bà",
+            "tuổi của em",
+            "tuổi của bạn",
+            "tuổi bác",
+            "tuổi anh",
+            "tuổi chị",
+            "tuổi cô",
+            "tuổi chú",
+            "tên tuổi",
+            "hiện bao nhiêu tuổi"
+          ]
+        }
+      ],
+      "patientReply": "Chú 44 tuổi. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Bước 3",
+      "excludePhrases": [
+        "tuổi thơ",
+        "lớn tuổi",
+        "tuổi già",
+        "độ tuổi",
+        "tuổi cao"
+      ]
+    },
+    {
+      "id": "b3c_nghe_nghiep",
+      "stage": "Bước 3c · Hành chính — Nghề nghiệp hiện tại",
+      "order": 7,
+      "orderGroup": "s1_b3_hanh_chinh",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "excludePhrases": [
+        "trước khi nghỉ hưu",
+        "trước hưu",
+        "trước lúc về hưu",
+        "trước khi về hưu",
+        "lúc chưa nghỉ hưu",
+        "hồi còn đi làm",
+        "ảnh hưởng công việc",
+        "đến công việc",
+        "tới công việc",
+        "vào công việc",
+        "làm việc bình thường",
+        "đi làm được",
+        "nghỉ làm",
+        "làm gì để",
+        "làm gì thì đỡ",
+        "làm gì đỡ",
+        "làm gì cho đỡ",
+        "làm gì thì tăng",
+        "làm gì thì giảm",
+        "làm gì thì nặng",
+        "làm gì khi",
+        "làm gì ở nhà",
+        "làm gì chưa"
+      ],
+      "required": true,
+      "points": 0.5,
+      "latePenalty": 0.25,
+      "shortHint": "Hỏi nghề nghiệp",
+      "promptHint": "Hỏi nghề nghiệp / công việc hiện tại (nếu đã nghỉ hưu phải hỏi thêm việc trước nghỉ hưu).",
+      "questionPatterns": [
+        "làm nghề gì",
+        "nghề nghiệp là gì",
+        "công việc hiện tại",
+        "nghề",
+        "nghề nghiệp"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "làm nghề",
+            "nghề nghiệp",
+            "nghề gì",
+            "làm công việc gì",
+            "công việc gì",
+            "công việc hiện tại",
+            "đang làm việc gì",
+            "hiện làm gì",
+            "hiện tại làm gì",
+            "nghề của bác",
+            "nghề của anh",
+            "nghề của chị",
+            "nghề của cô",
+            "nghề của chú",
+            "nghề của ông",
+            "nghề của bà",
+            "nghề của em",
+            "nghề của bạn",
+            "nghề bác",
+            "nghề anh",
+            "nghề chị",
+            "nghề cô",
+            "nghề chú",
+            "bác làm gì",
+            "anh làm gì",
+            "chị làm gì",
+            "cô làm gì",
+            "chú làm gì",
+            "ông làm gì",
+            "bà làm gì",
+            "em làm gì",
+            "bạn làm gì",
+            "công việc của bác",
+            "công việc của anh",
+            "công việc của chị",
+            "công việc của cô",
+            "công việc của chú",
+            "công việc của ông",
+            "công việc của bà",
+            "công việc của em",
+            "công việc của bạn",
+            "làm công việc"
+          ]
+        }
+      ],
+      "patientReply": "Chú làm nông dân trồng rau màu. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Bước 3"
+    },
+    {
+      "id": "b3d_dia_chi",
+      "stage": "Bước 3d · Hành chính — Địa chỉ hiện tại",
+      "order": 8,
+      "orderGroup": "s1_b3_hanh_chinh",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "excludePhrases": [
+        "đau đầu",
+        "đau ngực",
+        "đau bụng",
+        "nhức đầu",
+        "tức ngực",
+        "nôn",
+        "ói",
+        "mửa",
+        "khó thở",
+        "hụt hơi",
+        "tiêu chảy",
+        "đi ngoài",
+        "đi cầu",
+        "đi tiêu",
+        "sốt",
+        "bị ho",
+        "cơn ho",
+        "khám ở đâu",
+        "vị trí",
+        "vùng nào",
+        "chỗ nào đau"
+      ],
+      "required": true,
+      "points": 0.5,
+      "latePenalty": 0.25,
+      "shortHint": "Hỏi địa chỉ",
+      "promptHint": "Hỏi địa chỉ / nơi ở hiện tại (hỗ trợ khoanh vùng dịch tễ nếu có).",
+      "questionPatterns": [
+        "địa chỉ hiện tại",
+        "nhà ở đâu",
+        "sống ở đâu"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "địa chỉ",
+            "nơi ở",
+            "nơi sống",
+            "chỗ ở",
+            "sống ở đâu",
+            "nhà ở đâu",
+            "ở đâu",
+            "quê ở",
+            "đang ở khu",
+            "đang ở quận",
+            "đang ở phường",
+            "đang ở tỉnh",
+            "đang ở huyện"
+          ]
+        }
+      ],
+      "patientReply": "Nhà chú ở vùng đồng bằng ven biển. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Bước 3"
+    },
+    {
+      "id": "b4_ly_do",
+      "stage": "Bước 4 · Lý do vào viện",
+      "order": 9,
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Lý do vào viện",
+      "promptHint": "Hỏi lý do người bệnh đến khám; chú ý ghi nhận ĐỦ CẢ 2 triệu chứng chính để khai thác độc lập.",
+      "questionPatterns": [
+        "lý do vào viện hôm nay",
+        "hôm nay bị làm sao mà đi khám",
+        "đến khám vì vấn đề gì"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "lý do",
+            "bị làm sao",
+            "bị sao",
+            "đến khám",
+            "đi khám",
+            "tới khám",
+            "đến gặp",
+            "vào viện",
+            "khó chịu gì",
+            "triệu chứng gì",
+            "vấn đề gì",
+            "tại sao bác đến",
+            "tại sao anh đến",
+            "tại sao chị đến",
+            "tại sao cô đến",
+            "tại sao chú đến",
+            "tại sao ông đến",
+            "tại sao bà đến",
+            "tại sao bạn đến",
+            "tại sao em đến",
+            "tại sao đến",
+            "vì sao đến",
+            "sao bác đến",
+            "sao lại đến",
+            "sao đến khám",
+            "vào viện vì",
+            "đi khám vì",
+            "đến khám vì",
+            "tới khám vì",
+            "tới đây vì",
+            "đến đây vì",
+            "mô tả triệu chứng",
+            "mô tả các triệu chứng",
+            "các triệu chứng",
+            "kể triệu chứng",
+            "có những triệu chứng",
+            "những triệu chứng",
+            "kể rõ triệu chứng",
+            "kể giúp",
+            "bị những gì",
+            "kể lại tình trạng"
+          ]
+        }
+      ],
+      "patientReply": "Chú ghé khám vì bị sốt với đau đầu cháu ạ.",
+      "sourceRef": "Untitled 2.md · Bước 4",
+      "excludePhrases": [
+        "đi khám ở đâu",
+        "khám ở đâu",
+        "từng đi khám",
+        "đã đi khám",
+        "chưa đi khám",
+        "không đi khám",
+        "lý do chưa",
+        "lý do tự",
+        "khám sức khỏe",
+        "trước khi vào viện",
+        "ai đưa đi khám",
+        "đưa đi khám",
+        "đi cùng ai",
+        "người nhà đi cùng"
+      ]
+    },
+    {
+      "id": "tc1_sot_thoi_gian",
+      "stage": "TC1 · Sốt — Thời gian xuất hiện",
+      "order": 10,
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "dependsOn": [
+        "b4_ly_do"
+      ],
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Sốt từ khi nào",
+      "promptHint": "Hỏi sốt bắt đầu từ khi nào, thời điểm liên quan / cố định trong ngày.",
+      "questionPatterns": [
+        "sốt bắt đầu từ khi nào",
+        "bị sốt từ bao giờ",
+        "hay sốt lúc nào trong ngày"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "sốt"
+          ]
+        },
+        {
+          "anyOf": [
+            "khi nào",
+            "bao giờ",
+            "từ lúc nào",
+            "bắt đầu",
+            "xuất hiện",
+            "hôm nào",
+            "mấy ngày",
+            "mấy hôm",
+            "thời điểm",
+            "cố định",
+            "buổi nào",
+            "buổi chiều",
+            "buổi tối",
+            "chiều tối",
+            "lúc nào",
+            "mấy giờ",
+            "giờ nào",
+            "thường lúc",
+            "hay bị lúc",
+            "thời điểm nào",
+            "buổi sáng",
+            "sáng sớm",
+            "ban đêm",
+            "ban ngày",
+            "từ bao giờ",
+            "từ khi nào",
+            "lâu chưa",
+            "mấy hôm rồi",
+            "mấy ngày rồi"
+          ]
+        }
+      ],
+      "patientReply": "Bắt đầu sốt 2 ngày nay, hay lên cơn vào gần trưa và chập tối. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
+      "orderGroup": "s1_main_symptoms",
+      "excludePhrases": [
+        "cái nào xuất hiện trước",
+        "xuất hiện trước"
+      ]
+    },
+    {
+      "id": "tc1_sot_muc_do_dien_tien",
+      "stage": "TC1 · Sốt — Mức độ (bao nhiêu độ) & liên tục / cơn",
+      "order": 11,
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "dependsOn": [
+        "b4_ly_do"
+      ],
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Sốt bao độ",
+      "promptHint": "Hỏi sốt bao nhiêu độ, liên tục hay từng cơn, tăng/giảm thế nào.",
+      "questionPatterns": [
+        "sốt bao nhiêu độ",
+        "nhiệt độ cao nhất là bao nhiêu",
+        "sốt liên tục hay từng cơn",
+        "sốt như nào",
+        "sốt thế nào",
+        "mấy độ",
+        "bao nhiêu độ",
+        "nhiệt độ",
+        "cặp nhiệt"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "sốt",
+            "nhiệt độ",
+            "cặp nhiệt",
+            "nhiệt kế"
+          ]
+        },
+        {
+          "anyOf": [
+            "bao nhiêu độ",
+            "mấy độ",
+            "đo được",
+            "liên tục",
+            "từng cơn",
+            "ngắt quãng",
+            "cao nhất",
+            "tăng lên",
+            "giảm đi",
+            "hạ sốt",
+            "mức độ",
+            "nhiều lần",
+            "bao nhiêu lần",
+            "một ngày mấy",
+            "ngày mấy",
+            "mỗi ngày mấy",
+            "mỗi ngày bao nhiêu",
+            "mấy cơn",
+            "bao nhiêu cơn",
+            "lần trong ngày",
+            "có hay bị",
+            "thường xuyên",
+            "làm gì đỡ",
+            "làm gì thì đỡ",
+            "làm gì thì tăng",
+            "làm gì thì giảm",
+            "nghỉ ngơi",
+            "nằm xuống",
+            "kéo dài",
+            "mấy phút",
+            "mấy tiếng",
+            "bao lâu",
+            "mấy lần trong ngày",
+            "nhiều lần trong ngày",
+            "cơn trong ngày",
+            "ngày mấy lần",
+            "thì đỡ đau",
+            "cho đỡ đau",
+            "giảm đau",
+            "như nào",
+            "thế nào",
+            "ra sao",
+            "kiểu gì",
+            "tính chất"
+          ]
+        }
+      ],
+      "patientReply": "Cặp nhiệt kế cao nhất là 38,6 độ C, sốt từng cơn chứ không liên tục cả ngày, giữa các cơn có thấy bớt hơn. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Mức độ & Diễn ra sốt",
+      "orderGroup": "s1_main_symptoms",
+      "excludePhrases": [
+        "mức độ đau",
+        "liên quan"
+      ]
+    },
+    {
+      "id": "tc1_sot_tinh_chat",
+      "stage": "TC1 · Sốt — Tính chất (sốt nóng / sốt rét)",
+      "order": 12,
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "dependsOn": [
+        "b4_ly_do"
+      ],
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Sốt nóng rét",
+      "promptHint": "Hỏi bệnh nhân sốt nóng hay sốt rét (có thể mô tả qua để bệnh nhân chọn).",
+      "questionPatterns": [
+        "sốt nóng hay sốt rét",
+        "có ớn lạnh rét run đắp chăn hay nóng bừng vã mồ hôi không"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "sốt nóng",
+            "sốt rét",
+            "nóng bừng",
+            "nóng người",
+            "vã mồ hôi",
+            "rét run",
+            "ớn lạnh",
+            "gai lạnh",
+            "lạnh run",
+            "đắp chăn"
+          ]
+        }
+      ],
+      "patientReply": "Lúc bắt đầu lên cơn thì chú thấy ớn lạnh gai người muốn đắp chăn, một lúc sau mới nóng bừng rồi ra mồ hôi ạ. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Tính chất sốt",
+      "orderGroup": "s1_main_symptoms",
+      "excludePhrases": [
+        "xét nghiệm sốt rét"
+      ]
+    },
+    {
+      "id": "tc2_dau_dau_thoi_gian",
+      "stage": "TC2 · Đau đầu — Thời gian xuất hiện",
+      "order": 13,
+      "orderGroup": "s1_main_symptoms",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "dependsOn": [
+        "b4_ly_do"
+      ],
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Đau đầu khi nào",
+      "promptHint": "Hỏi đau đầu bắt đầu từ khi nào, thời điểm trong ngày.",
+      "questionPatterns": [
+        "đau đầu bắt đầu từ khi nào",
+        "bị đau đầu từ bao giờ"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "đau đầu",
+            "nhức đầu",
+            "đau ở đầu",
+            "cơn đau đầu"
+          ]
+        },
+        {
+          "anyOf": [
+            "khi nào",
+            "bao giờ",
+            "từ lúc nào",
+            "bắt đầu",
+            "xuất hiện",
+            "hôm nào",
+            "mấy ngày",
+            "mấy hôm",
+            "thời điểm",
+            "cố định",
+            "buổi nào",
+            "lúc nào",
+            "mấy giờ",
+            "giờ nào",
+            "thường lúc",
+            "hay bị lúc",
+            "thời điểm nào",
+            "buổi sáng",
+            "buổi chiều",
+            "buổi tối",
+            "chiều tối",
+            "sáng sớm",
+            "ban đêm",
+            "ban ngày",
+            "sau ăn",
+            "trước ăn",
+            "từ bao giờ",
+            "từ khi nào",
+            "lâu chưa",
+            "mấy hôm rồi",
+            "mấy ngày rồi"
+          ]
+        }
+      ],
+      "patientReply": "Đau đầu xuất hiện cùng lúc mỗi khi lên cơn sốt từ 2 ngày nay. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
+    },
+    {
+      "id": "tc2_dau_dau_vi_tri",
+      "stage": "TC2 · Đau đầu — Vị trí & hướng lan",
+      "order": 14,
+      "orderGroup": "s1_main_symptoms",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "dependsOn": [
+        "b4_ly_do"
+      ],
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Vị trí đau đầu",
+      "promptHint": "Hỏi vùng đau nhất và hướng lan của đau đầu.",
+      "questionPatterns": [
+        "đau đầu ở vị trí nào",
+        "đau đầu có lan đi đâu không"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "đau đầu",
+            "nhức đầu",
+            "đau ở đầu",
+            "cơn đau đầu"
+          ]
+        },
+        {
+          "anyOf": [
+            "vị trí",
+            "ở đâu",
+            "vùng nào",
+            "chỗ nào",
+            "khu trú",
+            "hướng lan",
+            "lan đi đâu",
+            "lan ra",
+            "lan sang",
+            "lan lên",
+            "lan xuống",
+            "bên nào",
+            "trán",
+            "thái dương",
+            "gáy",
+            "đỉnh đầu",
+            "quanh mắt",
+            "vùng má",
+            "đau nhất",
+            "có lan"
+          ]
+        }
+      ],
+      "patientReply": "Đau nhiều nhất ở vùng trán và phía sau hai mắt cháu ạ. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Vị trí"
+    },
+    {
+      "id": "tc2_dau_dau_dien_tien_muc_do",
+      "stage": "TC2 · Đau đầu — Diễn tiến, mức độ & tư thế giảm đau",
+      "order": 15,
+      "orderGroup": "s1_main_symptoms",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "dependsOn": [
+        "b4_ly_do"
+      ],
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Mức độ đau đầu",
+      "promptHint": "Hỏi liên tục/từng cơn, kiểu đau và tư thế giảm đau.",
+      "questionPatterns": [
+        "đau đầu liên tục hay từng cơn",
+        "đau đầu âm ỉ dữ dội đau tức hay đau nhói"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "đau đầu",
+            "nhức đầu",
+            "đau ở đầu",
+            "cơn đau đầu"
+          ]
+        },
+        {
+          "anyOf": [
+            "liên tục",
+            "từng cơn",
+            "ngắt quãng",
+            "thi thoảng",
+            "mấy lần",
+            "bao lâu",
+            "âm ỉ",
+            "dữ dội",
+            "đau tức",
+            "đau nhói",
+            "nhói",
+            "mức độ",
+            "tăng lên",
+            "làm tăng",
+            "giảm đi",
+            "làm giảm",
+            "tư thế",
+            "nằm nghỉ",
+            "cúi đầu",
+            "nặng đầu",
+            "đau giật",
+            "như nào",
+            "thế nào",
+            "ra sao",
+            "kiểu gì",
+            "cảm giác",
+            "tính chất",
+            "mô tả"
+          ]
+        }
+      ],
+      "patientReply": "Đau từng đợt kiểu căng tức nặng vừa phải tầm 5 đến 6 trên 10 điểm theo cơn sốt; chườm mát và nằm yên thì dễ chịu hơn. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Diễn ra & Mức độ đau"
+    },
+    {
+      "id": "flex_lien_ket",
+      "stage": "Linh hoạt · Sự liên quan / liên kết giữa các triệu chứng",
+      "order": 16,
+      "orderGroup": "s1_flexible_context",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Liên kết triệu chứng",
+      "promptHint": "Hỏi liên kết giữa sốt với cơn ớn lạnh/vã mồ hôi, đau đầu, ho hay tiêu chảy.",
+      "questionPatterns": [
+        "sốt có kèm ớn lạnh đau đầu hay ho không",
+        "các biểu hiện xảy ra trước sau thế nào"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "liên quan",
+            "liên kết",
+            "trước sau",
+            "rét run",
+            "vã mồ hôi",
+            "cùng lúc",
+            "khi đói",
+            "lúc đói",
+            "bụng đói",
+            "gần lúc",
+            "lúc hít thở",
+            "khi hít thở"
+          ]
+        }
+      ],
+      "patientReply": "Cứ gai lạnh một lúc là nóng sốt lên rồi đầu đau tức theo. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
+    },
+    {
+      "id": "flex_xu_tri",
+      "stage": "Linh hoạt · Cách bệnh nhân đã xử trí trước đó",
+      "order": 17,
+      "orderGroup": "s1_flexible_context",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Xử trí trước",
+      "promptHint": "Hỏi người bệnh đã xử trí gì ở nhà, uống thuốc gì / khám ở đâu chưa, có đỡ không.",
+      "questionPatterns": [
+        "ở nhà đã xử trí gì chưa",
+        "đã uống thuốc gì hoặc đi khám ở đâu chưa"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "xử trí",
+            "đã làm gì",
+            "làm gì chưa",
+            "làm gì để",
+            "làm gì ở nhà",
+            "uống thuốc",
+            "mua thuốc",
+            "dùng thuốc",
+            "khám ở đâu",
+            "chữa trị",
+            "đi chữa",
+            "tự chữa",
+            "nghỉ ngơi",
+            "chườm ấm",
+            "bù nước",
+            "có đỡ"
+          ]
+        }
+      ],
+      "patientReply": "Chú có uống nước chanh ấm và nghỉ ngơi, chưa tự mua thuốc ngoài hiệu. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
+      "excludePhrases": [
+        "lúc nghỉ ngơi hay",
+        "nghỉ ngơi hay vận động",
+        "khó thở lúc nghỉ",
+        "lý do chưa",
+        "khó khăn gì khiến",
+        "điều gì khiến"
+      ]
+    },
+    {
+      "id": "flex_ly_do_xu_tri",
+      "stage": "Linh hoạt (không bắt buộc) · Hỏi lịch sự lý do tự xử trí / chưa đi khám sớm",
+      "order": 18,
+      "orderGroup": "s1_flexible_context",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": false,
+      "points": 0.5,
+      "latePenalty": 0,
+      "shortHint": "Lý do tự xử trí",
+      "promptHint": "Không bắt buộc: hỏi lịch sự lý do chưa đi khám sớm hoặc tự xử trí (tránh dùng 'vì sao' trách móc đầu câu).",
+      "questionPatterns": [
+        "điều gì khiến chưa đi khám sớm hơn",
+        "có khó khăn gì khiến tự mua thuốc trước"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "điều gì khiến",
+            "khó khăn gì",
+            "thuận tiện",
+            "vướng mắc",
+            "chia sẻ thêm",
+            "lý do gì"
+          ]
+        },
+        {
+          "anyOf": [
+            "mua thuốc",
+            "đi khám",
+            "chưa đi khám",
+            "không đi khám",
+            "chưa vào viện",
+            "xử trí",
+            "ở nhà",
+            "đợi",
+            "chờ",
+            "tự uống"
+          ]
+        }
+      ],
+      "patientReply": "Hôm qua thấy hạ sốt đỡ đỡ nên chú tưởng cảm nắng nhẹ, hôm nay lại lên cơn tiếp nên chú vào viện. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
+    },
+    {
+      "id": "flex_tc_phu",
+      "stage": "Linh hoạt (nên hỏi) · Triệu chứng phụ kèm theo",
+      "order": 19,
+      "orderGroup": "s1_flexible_context",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": false,
+      "points": 0.5,
+      "latePenalty": 0,
+      "shortHint": "Triệu chứng phụ",
+      "promptHint": "Hỏi xem có triệu chứng phụ nào khác kèm theo không (sốt, ho, buồn nôn, đau bụng, chóng mặt, mệt mỏi...).",
+      "questionPatterns": [
+        "có triệu chứng phụ nào khác kèm theo không",
+        "ngoài triệu chứng chính còn biểu hiện gì khác không"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "triệu chứng phụ",
+            "triệu chứng khác",
+            "biểu hiện khác",
+            "biểu hiện gì khác",
+            "kèm theo",
+            "chóng mặt",
+            "sổ mũi",
+            "đau họng",
+            "khát nước",
+            "phù chân",
+            "hồi hộp",
+            "mệt mỏi"
+          ]
+        }
+      ],
+      "patientReply": "Chú hơi mỏi khớp nhẹ thôi. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
+      "excludePhrases": [
+        "liên quan",
+        "liên kết",
+        "bữa ăn",
+        "có kèm tiêu chảy không",
+        "dầu mỡ hay buồn nôn",
+        "nhìn mờ",
+        "khó thở hay ho",
+        "có kèm buồn nôn"
+      ]
+    },
+    {
+      "id": "flex_anh_huong",
+      "stage": "Linh hoạt · Ảnh hưởng đến cuộc sống, công việc, ăn uống",
+      "order": 20,
+      "orderGroup": "s1_flexible_context",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Ảnh hưởng sinh hoạt",
+      "promptHint": "Hỏi tình trạng hiện tại ảnh hưởng đến cuộc sống, công việc, vận động, ăn uống, giấc ngủ thế nào.",
+      "questionPatterns": [
+        "có ảnh hưởng đến cuộc sống công việc không",
+        "ảnh hưởng sinh hoạt ăn uống vận động thế nào"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "ảnh hưởng",
+            "sinh hoạt",
+            "cuộc sống",
+            "vận động",
+            "đi lại",
+            "ăn uống",
+            "ngủ nghỉ",
+            "ngủ được",
+            "đi làm được",
+            "nghỉ làm",
+            "ảnh hưởng công việc",
+            "đến công việc",
+            "tới công việc",
+            "vào công việc",
+            "công việc bị",
+            "làm việc được",
+            "làm việc bình thường",
+            "khó làm việc"
+          ]
+        }
+      ],
+      "patientReply": "Chú không ra đồng làm được 2 hôm nay, ăn uống kém ngon hơn. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
+      "excludePhrases": [
+        "làm nghề gì",
+        "nghề nghiệp",
+        "công việc gì",
+        "công việc hiện tại",
+        "lúc nghỉ ngơi hay",
+        "nghỉ ngơi hay vận động",
+        "vận động gắng sức"
+      ]
+    },
+    {
+      "id": "flex_dich_te",
+      "stage": "Linh hoạt · Dịch tễ & yếu tố nguy cơ (đồ lạ, dị ứng, môi trường)",
+      "order": 21,
+      "orderGroup": "s1_flexible_context",
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Dịch tễ nguy cơ",
+      "promptHint": "Hỏi ăn đồ lạ (lần đầu ăn gần đây), dị ứng, không khí/môi trường sống, tiếp xúc xung quanh.",
+      "questionPatterns": [
+        "gần đây có ăn đồ lạ gì không",
+        "có dị ứng với gì không",
+        "không khí môi trường sống thế nào"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "dịch tễ",
+            "yếu tố nguy cơ",
+            "đồ lạ",
+            "ăn uống gì lạ",
+            "lần đầu ăn",
+            "dị ứng",
+            "môi trường",
+            "không khí",
+            "nhiều bụi",
+            "khói bụi",
+            "bụi bẩn",
+            "khói thuốc",
+            "thời tiết",
+            "tiếp xúc",
+            "công tác",
+            "nước uống",
+            "xung quanh",
+            "có bụi",
+            "bụi không",
+            "bụi bặm",
+            "ô nhiễm",
+            "quanh nhà",
+            "gần nhà",
+            "ẩm mốc",
+            "khói xe",
+            "chỗ làm có bụi",
+            "ăn gì lạ",
+            "ăn lạ",
+            "đồ ăn lạ",
+            "món lạ",
+            "uống gì lạ",
+            "nước lạ",
+            "dị ứng gì"
+          ]
+        }
+      ],
+      "patientReply": "Vùng ruộng đợt này mưa ngập ẩm ướt nên nhiều muỗi và côn trùng lắm cháu ạ. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
+      "excludePhrases": [
+        "tiền sử dị ứng"
+      ]
+    },
+    {
+      "id": "tiensu_ban_than",
+      "stage": "Tiền sử · Bản thân, đợt trước & bệnh nền đang điều trị",
+      "order": 22,
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Tiền sử bản thân",
+      "promptHint": "Hỏi trước đây từng bị đợt tương tự chưa hay đây là lần đầu, và bệnh nền / dị ứng thuốc.",
+      "questionPatterns": [
+        "tiền sử bản thân thế nào",
+        "trước đây đã từng bị như thế này chưa",
+        "có bệnh nền hoặc đang trị bệnh khác không",
+        "tiền sử"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "tiền sử bệnh",
+            "tiền sử bản thân",
+            "tiền sử dị ứng",
+            "tiền sử dùng thuốc",
+            "tiền sử gì",
+            "có tiền sử",
+            "lần đầu",
+            "từng bị",
+            "bệnh nền",
+            "bệnh khác",
+            "đã từng điều trị",
+            "trị bệnh",
+            "bản thân",
+            "dị ứng thuốc",
+            "trước đây có bị",
+            "trước đây từng",
+            "trước đây bị",
+            "trước đây đã",
+            "trước đây có bệnh",
+            "trước đây có đi khám",
+            "trước đây có điều trị",
+            "trước đây có uống"
+          ]
+        }
+      ],
+      "patientReply": "Trước giờ chú khỏe, chưa có bệnh gì phải uống thuốc đều đâu cháu. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Tiền sử bản thân",
+      "excludePhrases": [
+        "gia đình",
+        "tsgd",
+        "người thân",
+        "bố mẹ",
+        "anh chị em",
+        "họ hàng",
+        "trước đây ở",
+        "trước đây sống",
+        "trước đây nhà",
+        "trước đây làm",
+        "trước đây nghề"
+      ]
+    },
+    {
+      "id": "tiensu_gia_dinh",
+      "stage": "Tiền sử · Gia đình / người thân (yếu tố di truyền)",
+      "order": 23,
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 1,
+      "latePenalty": 0.5,
+      "shortHint": "Tiền sử gia đình",
+      "promptHint": "Hỏi trong gia đình / người thân có ai có triệu chứng / bệnh tương tự hoặc yếu tố di truyền không.",
+      "questionPatterns": [
+        "tiền sử gia đình có ai bị tương tự không",
+        "người thân có triệu chứng giống vậy không"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "gia đình",
+            "người thân",
+            "bố mẹ",
+            "anh chị em",
+            "di truyền",
+            "ai ở nhà",
+            "trong nhà có ai",
+            "nhà có ai",
+            "ai bị tương tự",
+            "ai bị giống",
+            "có ai bị",
+            "người trong nhà",
+            "tiền sử nhà",
+            "họ hàng",
+            "tsgd"
+          ]
+        }
+      ],
+      "patientReply": "Ở nhà vợ con đều khỏe, chưa ai sốt giống chú. [dữ kiện luyện tập]",
+      "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
+    },
+    {
+      "id": "b_tom_tat_cls",
+      "stage": "Kết thúc · Tóm tắt thông tin & đề xuất xét nghiệm / cận lâm sàng",
+      "order": 24,
+      "direction": "doctor_asks",
+      "strictPatterns": true,
+      "required": true,
+      "points": 2,
+      "latePenalty": 1,
+      "shortHint": "Tóm tắt cận lâm sàng",
+      "promptHint": "Bắt buộc tóm tắt/tổng hợp lại thông tin (mời xác nhận bổ sung) và hướng dẫn đi xét nghiệm / làm cận lâm sàng.",
+      "questionPatterns": [
+        "xin tóm tắt lại thông tin vừa chia sẻ",
+        "tổng hợp lại xem đúng đủ chưa",
+        "mời đi xét nghiệm làm cận lâm sàng",
+        "tóm tắt",
+        "xét nghiệm"
+      ],
+      "intentGroups": [
+        {
+          "anyOf": [
+            "tóm tắt",
+            "tổng hợp",
+            "tổng kết",
+            "điểm lại",
+            "nhắc lại thông tin",
+            "chốt lại",
+            "ghi nhận lại"
+          ]
+        },
+        {
+          "anyOf": [
+            "xét nghiệm",
+            "cận lâm sàng",
+            "cls",
+            "chụp",
+            "kiểm tra thêm",
+            "đúng chưa",
+            "đầy đủ chưa",
+            "bổ sung",
+            "cảm ơn"
+          ]
+        }
+      ],
+      "patientReply": "Đầy đủ chính xác rồi cháu ạ. Chú đi làm xét nghiệm nhé, cảm ơn cháu!",
+      "sourceRef": "Untitled 2.md · Tóm tắt & cho đi xét nghiệm / CLS",
+      "excludePhrases": [
+        "giá xét nghiệm",
+        "bao nhiêu tiền",
+        "hết bao nhiêu",
+        "chi phí",
+        "tốn bao nhiêu",
+        "kết quả xét nghiệm",
+        "xét nghiệm máu",
+        "xét nghiệm cũ",
+        "đã làm xét nghiệm chưa"
+      ]
+    }
+  ],
+  "sourceFile": "Ngân hàng 16 ca Trạm 1 (8 triệu chứng × 2 ca khác biệt hoàn toàn) theo Untitled 2.md; dữ kiện đóng vai mô phỏng luyện tập — không phải bệnh án hay đáp án chấm thi chính thức.",
+  "secondarySymptom": "dau_dau"
+}

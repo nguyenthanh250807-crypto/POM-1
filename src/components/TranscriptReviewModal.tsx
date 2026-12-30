@@ -2,13 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
+  CheckCircle2,
+  ClipboardList,
   Copy,
   Download,
   FileJson,
   FileText,
   Info,
+  Lightbulb,
   MessageSquare,
+  NotebookPen,
   Stethoscope,
+  TrendingUp,
   User,
   X,
 } from 'lucide-react';
@@ -21,6 +26,17 @@ import {
   type FinalizedSession,
 } from '../utils/caseEngine';
 import { buildReviewPrompt } from '../utils/casePromptBuilder';
+import {
+  evaluateDoctorTurnQuality,
+  evaluateStation1Session,
+  formatEvaluationMarkdown,
+} from '../utils/station1Evaluator';
+import {
+  ManualReassignPanel,
+  type ManualReassignApplyResult,
+} from './ManualReassignPanel';
+import { PrintableReportButton } from './PrintableReportButton';
+import { SequenceTimelineView } from './SequenceTimelineView';
 
 export interface TranscriptReviewModalProps {
   isOpen: boolean;
@@ -29,6 +45,7 @@ export interface TranscriptReviewModalProps {
   osceCase: OsceCase;
   endedByTimeout?: boolean;
   onContinueFreeText?: () => void;
+  onApplyReassign?: (result: ManualReassignApplyResult) => void;
 }
 
 const OUTCOME_LABELS: Record<ItemOutcome, { label: string; badgeClass: string }> =
@@ -117,9 +134,13 @@ export function TranscriptReviewModal({
   osceCase,
   endedByTimeout = false,
   onContinueFreeText,
+  onApplyReassign,
 }: TranscriptReviewModalProps) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>(
     'idle',
+  );
+  const [activeTab, setActiveTab] = useState<'eval' | 'overview' | 'timeline' | 'reassign'>(
+    'eval',
   );
   const copyTimerRef = useRef<number | null>(null);
 
@@ -151,7 +172,14 @@ export function TranscriptReviewModal({
     return computeChecklistFromRecord(finalized.record, osceCase);
   }, [finalized, osceCase]);
 
-  if (!isOpen || !finalized) {
+  const evaluation = useMemo(() => {
+    if (!finalized) {
+      return null;
+    }
+    return evaluateStation1Session(finalized.record, osceCase);
+  }, [finalized, osceCase]);
+
+  if (!isOpen || !finalized || !evaluation) {
     return null;
   }
 
@@ -164,7 +192,7 @@ export function TranscriptReviewModal({
   const baseSlug = safeFileSlug(`${record.caseId}_${record.sessionId}`);
 
   const handleDownloadMarkdown = () => {
-    const markdown = exportTranscriptMarkdown(record, osceCase);
+    const markdown = `${exportTranscriptMarkdown(record, osceCase)}\n\n${formatEvaluationMarkdown(evaluation, osceCase)}`;
     triggerTextDownload(
       `${baseSlug}.md`,
       markdown,
@@ -233,9 +261,18 @@ export function TranscriptReviewModal({
       value: finalized.outOfScriptQuestions.length,
       tone:
         finalized.outOfScriptQuestions.length > 0
-          ? 'border-rose-400/35 bg-rose-500/10 text-rose-200'
+          ? 'border-amber-400/35 bg-amber-500/10 text-amber-200'
           : 'border-slate-700 bg-[#0b0f17] text-slate-300',
     },
+    ...(finalized.penaltyEvents.length > 0
+      ? [
+          {
+            label: `Vi phạm (-${finalized.penaltyTotal}đ)`,
+            value: finalized.penaltyEvents.length,
+            tone: 'border-rose-400/45 bg-rose-500/15 text-rose-200',
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -253,10 +290,19 @@ export function TranscriptReviewModal({
               <span className="rounded-md border border-[#7DD1FF]/35 bg-[#7DD1FF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#7DD1FF]">
                 Trạm {record.station}
               </span>
+              {record.mode === 'exam' ? (
+                <span className="rounded-md border border-violet-400/45 bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-200">
+                  Phần thi ẩn danh (đã mở đề)
+                </span>
+              ) : (
+                <span className="rounded-md border border-emerald-400/40 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">
+                  Phần học
+                </span>
+              )}
               {endedByTimeout ? (
                 <span className="inline-flex items-center gap-1 rounded-md border border-rose-400/40 bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-200">
                   <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                  Hết giờ 00:00
+                  Hết 06:00 (tự dừng)
                 </span>
               ) : null}
             </div>
@@ -283,6 +329,197 @@ export function TranscriptReviewModal({
 
         {/* Body */}
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4">
+          {/* Nút nổi bật quay lại xem chat trực tiếp đã bật đánh giá Tốt/Xấu/Hỏi lặp */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#7DD1FF]/40 bg-[#7DD1FF]/10 px-4 py-2.5 text-xs">
+            <div className="text-slate-100">
+              <strong className="text-[#7DD1FF]">{evaluation.overallVerdict}</strong> · Tổng điểm{' '}
+              <strong className="font-mono">{evaluation.overallScore}/{evaluation.maxScore}đ ({evaluation.percentScore}%)</strong>
+              {evaluation.replyTimeDeductedSec > 0 ? (
+                <span className="ml-2 text-amber-200">
+                  (BN trả lời: -{evaluation.replyTimeDeductedSec}s)
+                </span>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7DD1FF] px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-300"
+            >
+              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              Xem lại đoạn chat (đã bật đánh giá từng tin)
+            </button>
+          </div>
+
+          {/* Sub-tabs: Đánh giá & Cải thiện / Tổng quan & Bảng kiểm / Timeline / Gắn lại ý */}
+          <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-800 bg-[#0f1623] p-1">
+            {(
+              [
+                { id: 'eval', label: 'Đánh giá & Hướng cải thiện' },
+                { id: 'overview', label: 'Bảng kiểm & Hội thoại' },
+                { id: 'timeline', label: 'Timeline thứ tự (Chuẩn vs Thực tế)' },
+                {
+                  id: 'reassign',
+                  label: `Gắn lại ý (${finalized.outOfScriptQuestions.length})`,
+                },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  activeTab === tab.id
+                    ? 'bg-[#7DD1FF]/20 text-[#7DD1FF] ring-1 ring-[#7DD1FF]/50'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === 'eval' ? (
+            <div className="space-y-4">
+              {/* Điểm tổng theo mảng kỹ năng */}
+              <section className="rounded-2xl border border-slate-800 bg-[#0f1623] p-4">
+                <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-[#7DD1FF]">
+                  <TrendingUp className="h-4 w-4" aria-hidden="true" />
+                  Phân rã điểm theo từng mảng kỹ năng
+                </h3>
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {evaluation.domains.map((d) => {
+                    const barColor =
+                      d.status === 'good'
+                        ? 'bg-emerald-400'
+                        : d.status === 'partial'
+                          ? 'bg-amber-400'
+                          : 'bg-rose-400';
+                    const badgeTone =
+                      d.status === 'good'
+                        ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+                        : d.status === 'partial'
+                          ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
+                          : 'border-rose-400/40 bg-rose-500/15 text-rose-200';
+                    return (
+                      <article
+                        key={d.key}
+                        className="rounded-xl border border-slate-800 bg-[#0b0f17] p-3 text-xs"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-semibold text-slate-100">{d.label}</span>
+                          <span className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ${badgeTone}`}>
+                            {d.earnedPoints}/{d.maxPoints}đ ({d.percent}%)
+                          </span>
+                        </div>
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${d.percent}%` }} />
+                        </div>
+                        {d.missingItemStages.length > 0 ? (
+                          <p className="mt-1.5 text-[11px] text-slate-400">
+                            Thiếu: <span className="text-amber-200">{d.missingItemStages.join(' · ')}</span>
+                          </p>
+                        ) : (
+                          <p className="mt-1.5 text-[11px] text-emerald-300">Đủ tất cả mục trong mảng này.</p>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <div className="grid gap-3 md:grid-cols-2">
+                {/* Điểm làm tốt */}
+                <section className="rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-3.5 text-xs">
+                  <h4 className="mb-2 flex items-center gap-1.5 font-semibold text-emerald-200">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    Điểm làm tốt ({evaluation.strengths.length})
+                  </h4>
+                  {evaluation.strengths.length > 0 ? (
+                    <ul className="space-y-1.5 text-emerald-50">
+                      {evaluation.strengths.map((s, idx) => (
+                        <li key={idx}>• {s}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-slate-300">Chưa có mảng nào đạt ≥ 80% — luyện thêm từng triệu chứng trong Phần học nhé.</p>
+                  )}
+                </section>
+
+                {/* Còn thiếu / Vi phạm */}
+                <section className="rounded-2xl border border-rose-400/35 bg-rose-500/10 p-3.5 text-xs">
+                  <h4 className="mb-2 flex items-center gap-1.5 font-semibold text-rose-200">
+                    <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                    Còn thiếu &amp; vi phạm ({evaluation.gaps.length})
+                  </h4>
+                  {evaluation.gaps.length > 0 ? (
+                    <ul className="space-y-1.5 text-rose-50">
+                      {evaluation.gaps.map((g, idx) => (
+                        <li key={idx}>• {g}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-emerald-200">Không bỏ sót đáng kể và không vi phạm quy tắc nào!</p>
+                  )}
+                </section>
+              </div>
+
+              {/* Hướng cải thiện */}
+              <section className="rounded-2xl border border-sky-400/35 bg-sky-500/10 p-3.5 text-xs">
+                <h4 className="mb-2 flex items-center gap-1.5 font-semibold text-sky-200">
+                  <Lightbulb className="h-4 w-4" aria-hidden="true" />
+                  Gợi ý phát triển &amp; cải thiện lần sau
+                </h4>
+                {evaluation.improvements.length > 0 ? (
+                  <ul className="space-y-1.5 text-sky-50">
+                    {evaluation.improvements.map((imp, idx) => (
+                      <li key={idx}>→ {imp}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-emerald-200">Đã rất tốt! Hãy thử sức thêm ở chế độ Phần thi ngẫu nhiên (1/16) để luyện phản xạ.</p>
+                )}
+              </section>
+
+              {/* Bản nháp đã ghi */}
+              {record.scratchpadText && record.scratchpadText.trim().length > 0 ? (
+                <section className="rounded-2xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs">
+                  <h4 className="mb-2 flex items-center gap-1.5 font-semibold text-amber-200">
+                    <NotebookPen className="h-4 w-4" aria-hidden="true" />
+                    Bản nháp bạn đã ghi trong phiên
+                  </h4>
+                  <pre className="whitespace-pre-wrap break-words rounded-xl border border-amber-400/20 bg-[#0b0f17]/70 p-3 font-sans text-xs leading-relaxed text-amber-50">
+                    {record.scratchpadText}
+                  </pre>
+                </section>
+              ) : null}
+
+              <div className="flex items-start gap-2 rounded-xl border border-slate-700/80 bg-[#0f1623] p-3 text-[11px] text-slate-300">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7DD1FF]" aria-hidden="true" />
+                <span>{evaluation.honestyNote}</span>
+              </div>
+            </div>
+          ) : null}
+
+          {activeTab === 'timeline' ? (
+            <SequenceTimelineView record={record} osceCase={osceCase} />
+          ) : null}
+
+          {activeTab === 'reassign' ? (
+            onApplyReassign ? (
+              <ManualReassignPanel
+                record={record}
+                osceCase={osceCase}
+                onApplyReassign={onApplyReassign}
+              />
+            ) : (
+              <div className="rounded-xl border border-slate-800 bg-[#0f1623] p-4 text-xs text-slate-400">
+                Chế độ gắn lại ý chỉ khả dụng khi phiên được mở từ màn hình chính.
+              </div>
+            )
+          ) : null}
+
+          {activeTab === 'overview' ? (
+          <>
           {/* Điểm số & thời gian */}
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border border-[#7DD1FF]/35 bg-[#0f1623] p-3.5">
@@ -295,6 +532,11 @@ export function TranscriptReviewModal({
                   {percentScore !== null ? `(${percentScore}%)` : '(—)'}
                 </span>
               </div>
+              {finalized.penaltyTotal > 0 ? (
+                <div className="mt-1 text-[11px] text-rose-300">
+                  Đã trừ <strong className="font-mono">-{finalized.penaltyTotal}đ</strong> ({finalized.penaltyEvents.length} vi phạm quy tắc)
+                </div>
+              ) : null}
               {finalized.summary.sequenceAccuracy !== null ? (
                 <div className="mt-1 text-[11px] text-emerald-300">
                   Đúng thứ tự: <strong className="font-mono">{finalized.summary.sequenceAccuracy}%</strong>
@@ -454,6 +696,36 @@ export function TranscriptReviewModal({
             )}
           </section>
 
+          {/* Vi phạm quy tắc bị trừ điểm */}
+          {finalized.penaltyEvents.length > 0 ? (
+            <section className="rounded-2xl border border-rose-400/45 bg-rose-500/10 p-3.5 text-xs">
+              <h3 className="mb-2 flex items-center gap-1.5 font-semibold text-rose-200">
+                <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                Vi phạm quy tắc bị trừ điểm ({finalized.penaltyEvents.length} · -{finalized.penaltyTotal}đ)
+              </h3>
+              <ul className="space-y-2 text-rose-100">
+                {finalized.penaltyEvents.map((p) => (
+                  <li
+                    key={p.ruleId}
+                    className="rounded-xl border border-rose-400/30 bg-rose-950/35 px-3 py-2"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-rose-200">
+                      <span>{p.label}</span>
+                      <span className="font-mono tabular-nums">-{p.penalty}đ</span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-rose-100/90">
+                      Mệnh đề: <code>&ldquo;{p.matchedClause}&rdquo;</code>
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-rose-200/85">
+                      {p.reason}
+                      {p.sourceRef ? ` · Nguồn: ${p.sourceRef}` : ''}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           {/* Câu hỏi ngoài kịch bản */}
           {finalized.outOfScriptQuestions.length > 0 ? (
             <section className="rounded-2xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs">
@@ -513,9 +785,20 @@ export function TranscriptReviewModal({
                         <span className="font-mono text-[10px] text-slate-500 tabular-nums">
                           [{formatClockSec(turn.elapsedSec)}]
                         </span>
-                        {isDoctor && turn.outOfScript ? (
-                          <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-200">
-                            Ngoài kịch bản
+                        {isDoctor ? (() => {
+                          const q = evaluateDoctorTurnQuality(turn);
+                          return (
+                            <span
+                              title={q.detail}
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${q.badgeClass}`}
+                            >
+                              {q.shortLabel}
+                            </span>
+                          );
+                        })() : null}
+                        {!isDoctor && turn.replyTimeCostSec ? (
+                          <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
+                            -{turn.replyTimeCostSec}s
                           </span>
                         ) : null}
                       </div>
@@ -546,11 +829,14 @@ export function TranscriptReviewModal({
               </div>
             )}
           </section>
+          </>
+          ) : null}
         </div>
 
-        {/* Footer 3 nút xuất + Tiếp tục gõ tự do */}
+        {/* Footer 3 nút xuất + In A4 / Copy tóm tắt + Tiếp tục gõ tự do */}
         <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-[#0f1623] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="flex flex-wrap items-center gap-2">
+            <PrintableReportButton record={record} osceCase={osceCase} />
             <button
               type="button"
               onClick={handleDownloadMarkdown}

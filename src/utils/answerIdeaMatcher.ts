@@ -1,8 +1,117 @@
 import type { IntentGroup, PatientFact } from '../types/osce';
+import synonymsData from '../data/synonyms.vi.json';
 import { getAcceptedNormalizedPhrases, normalizeAnswer } from './matching';
 
 export const DEFAULT_MATCH_THRESHOLD = 0.6;
 export const DEFAULT_MERGE_JACCARD_THRESHOLD = 0.6;
+
+/**
+ * Mở rộng một số từ viết tắt giao tiếp tiếng Việt phổ thông trước khi so khớp.
+ * Chạy trên chuỗi đã bỏ dấu/đặc biệt để tránh lỗi `\b` của RegExp với ký tự tiếng Việt (`đ`).
+ */
+const VIETNAMESE_ABBREVIATIONS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/(^|\s)(?:ko|k|hok|khum)(?=\s|$)/, '$1khong'],
+  [/(^|\s)dc(?=\s|$)/, '$1duoc'],
+  [/(^|\s)bd(?=\s|$)/, '$1bat dau'],
+  [/(^|\s)bn(?=\s|$)/, '$1benh nhan'],
+  [/(^|\s)bs(?=\s|$)/, '$1bac si'],
+  [/(^|\s)sv(?=\s|$)/, '$1sinh vien'],
+  [/(^|\s)nvyt(?=\s|$)/, '$1nhan vien y te'],
+  [/(^|\s)tsbt(?=\s|$)/, '$1tien su ban than'],
+  [/(^|\s)tsgd(?=\s|$)/, '$1tien su gia dinh'],
+  [/(^|\s)ts(?=\s|$)/, '$1tien su'],
+  [/(^|\s)trc(?=\s|$)/, '$1truoc'],
+  [/(^|\s)(?:hqua|hqa)(?=\s|$)/, '$1hom qua'],
+  [/(^|\s)hnay(?=\s|$)/, '$1hom nay'],
+  [/(^|\s)htrc(?=\s|$)/, '$1hom truoc'],
+  [/(^|\s)(?:bnh|bnhieu|bnhiu)(?=\s|$)/, '$1bao nhieu'],
+  [/(^|\s)bjo(?=\s|$)/, '$1bao gio'],
+  [/(^|\s)sdt(?=\s|$)/, '$1so dien thoai'],
+  [/(^|\s)tg(?=\s|$)/, '$1thoi gian'],
+  [/(^|\s)gd(?=\s|$)/, '$1gia dinh'],
+  [/(^|\s)ntn(?=\s|$)/, '$1nhu the nao'],
+  [/(^|\s)bh(?=\s|$)/, '$1bao gio'],
+  [/(^|\s)bth(?=\s|$)/, '$1binh thuong'],
+  [/(^|\s)(?:dzi|dzay)(?=\s|$)/, '$1vay'],
+];
+
+/**
+ * Chuẩn hóa phương ngữ 3 miền và teencode an toàn (chỉ thay đúng cụm có dấu / cụm đa từ
+ * để tuyệt đối không đụng nghĩa từ phổ thông như "họng"/"hồng" ≠ "hông", "dám" ≠ "đàm", "mấy" ≠ "mày").
+ */
+const ACCENTED_DIALECT_PHRASES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/(^|[\s,.;:?!])hông(?=$|[\s,.;:?!])/gi, '$1không'],
+  [/(^|[\s,.;:?!])đàm(?=$|[\s,.;:?!])/gi, '$1đờm'],
+  [/(^|[\s,.;:?!])dzị(?=$|[\s,.;:?!])/gi, '$1vậy'],
+  [/(^|[\s,.;:?!])mắc\s+ói(?=$|[\s,.;:?!])/gi, '$1buồn nôn'],
+  [/(^|[\s,.;:?!])ói\s+mửa(?=$|[\s,.;:?!])/gi, '$1nôn'],
+  [/(^|[\s,.;:?!])đi\s+cầu(?=$|[\s,.;:?!])/gi, '$1đi ngoài'],
+  [/(^|[\s,.;:?!])đi\s+ỉa(?=$|[\s,.;:?!])/gi, '$1đi ngoài'],
+  [/(^|[\s,.;:?!])tào\s+tháo\s+rượt(?=$|[\s,.;:?!])/gi, '$1tiêu chảy'],
+  [/(^|[\s,.;:?!])bựa\s+ni(?=$|[\s,.;:?!])/gi, '$1hôm nay'],
+  [/(^|[\s,.;:?!])hôm\s+ni(?=$|[\s,.;:?!])/gi, '$1hôm nay'],
+  [/(^|[\s,.;:?!])bữa\s+nay(?=$|[\s,.;:?!])/gi, '$1hôm nay'],
+  [/(^|[\s,.;:?!])hồi\s+hôm(?=$|[\s,.;:?!])/gi, '$1tối qua'],
+  [/(^|[\s,.;:?!])răng\s+rứa(?=$|[\s,.;:?!])/gi, '$1sao vậy'],
+  [/(^|[\s,.;:?!])bị\s+chi(?=$|[\s,.;:?!])/gi, '$1bị gì'],
+  [/(^|[\s,.;:?!])ngợp\s+thở(?=$|[\s,.;:?!])/gi, '$1khó thở'],
+  [/(^|[\s,.;:?!])bn\s+(tuổi|lần|ngày|độ|phút|tiếng|giờ|điểm)(?=$|[\s,.;:?!])/gi, '$1bao nhiêu $2'],
+  [/(^|[\s,.;:?!])(bị|có|hay)\s+răng(?=$|[\s,.;:?!])/gi, '$1$2 sao'],
+  [/(^|[\s,.;:?!])mắc\s+oi(?=$|[\s,.;:?!])/gi, '$1buon non'],
+  [/(^|[\s,.;:?!])oi\s+mua(?=$|[\s,.;:?!])/gi, '$1non'],
+  [/(^|[\s,.;:?!])di\s+cau(?=$|[\s,.;:?!])/gi, '$1di ngoai'],
+  [/(^|[\s,.;:?!])di\s+ia(?=$|[\s,.;:?!])/gi, '$1di ngoai'],
+  [/(^|[\s,.;:?!])tao\s+thao\s+ruot(?=$|[\s,.;:?!])/gi, '$1tieu chay'],
+  [/(^|[\s,.;:?!])bua\s+ni(?=$|[\s,.;:?!])/gi, '$1hom nay'],
+  [/(^|[\s,.;:?!])hom\s+ni(?=$|[\s,.;:?!])/gi, '$1hom nay'],
+  [/(^|[\s,.;:?!])hoi\s+hom(?=$|[\s,.;:?!])/gi, '$1toi qua'],
+  [/(^|[\s,.;:?!])rang\s+rua(?=$|[\s,.;:?!])/gi, '$1sao vay'],
+  [/(^|[\s,.;:?!])ngop\s+tho(?=$|[\s,.;:?!])/gi, '$1kho tho'],
+  [/(^|[\s,.;:?!])bn\s+(tuoi|lan|ngay|do|phut|tieng|gio|diem)(?=$|[\s,.;:?!])/gi, '$1bao nhieu $2'],
+];
+
+const SYNONYM_GROUP_PHRASES: ReadonlyArray<ReadonlyArray<string>> = (
+  synonymsData.groups ?? []
+).map((g) => g.phrases.map((p) => normalizeAnswer(p)).filter(Boolean));
+
+export function expandVietnameseAbbreviations(input: string): string {
+  // Bước 1: chuẩn hóa phương ngữ đa từ & từ có dấu không xung đột nghĩa
+  let preExpanded = input;
+  for (const [pattern, replacement] of ACCENTED_DIALECT_PHRASES) {
+    preExpanded = preExpanded.replace(pattern, replacement);
+  }
+  // Bước 2: chuẩn hóa token viết tắt đơn lẻ trong từng đoạn bằng cách giữ nguyên dấu câu ngoài biên
+  return preExpanded
+    .split(/(\s+|[,.;:?!()[\]/\\\-–—]+)/)
+    .map((part) => {
+      const n = normalizeAnswer(part);
+      if (!n) return part;
+      for (const [pattern, replacement] of VIETNAMESE_ABBREVIATIONS) {
+        const replaced = n.replace(pattern, replacement);
+        if (replaced !== n) {
+          return replaced;
+        }
+      }
+      return part;
+    })
+    .join('');
+}
+
+function expandWithSynonymGroups(acceptedPatterns: string[]): string[] {
+  const expanded = new Set<string>();
+  for (const group of SYNONYM_GROUP_PHRASES) {
+    const patternHitsGroup = acceptedPatterns.some((p) =>
+      group.some((gp) => p === gp || containsNormalizedPhrase(p, gp) || containsNormalizedPhrase(gp, p)),
+    );
+    if (!patternHitsGroup) continue;
+    for (const gp of group) {
+      if (!acceptedPatterns.includes(gp)) {
+        expanded.add(gp);
+      }
+    }
+  }
+  return Array.from(expanded);
+}
 
 const MIN_FUZZY_TOKEN_LENGTH = 4;
 const INTENT_GROUP_FALLBACK_RECALL = 0.75;
@@ -70,6 +179,7 @@ const SUB_CLAUSE_SPLIT_REGEX =
   /(?:,\s*|\s+(?:đồng\s+thời|dong\s+thoi|ngoài\s+ra|ngoai\s+ra|bên\s+cạnh\s+đó|ben\s+canh\s+do|tiếp\s+theo|tiep\s+theo|sau\s+đó|sau\s+do|thêm\s+vào\s+đó|them\s+vao\s+do|còn\s+nữa|con\s+nua|cho\s+(?:em|mình|tôi)\s+hỏi\s+thêm|cho\s+hoi\s+them|và\s+cho\s+(?:em|mình|tôi)\s+hỏi|va\s+cho\s+hoi|và\s+cũng|va\s+cung|và|va)\s+)/iu;
 
 export type IdeaMatchMethod = 'exact_phrase' | 'intent_group' | 'token_overlap';
+export type MatchConfidence = 'high' | 'medium' | 'low';
 
 export interface FactMatch {
   factId: string;
@@ -77,9 +187,35 @@ export interface FactMatch {
   order: number;
   stage: string;
   score: number;
+  /** Mức độ tự tin (kế thừa từ Bản A) */
+  confidence?: MatchConfidence;
+  /** Giải thích ngắn lý do khớp (kế thừa từ Bản A) */
+  explanation?: string;
   method: IdeaMatchMethod;
   matchedClause: string;
   matchedPattern?: string;
+}
+
+function scoreToConfidence(score: number): MatchConfidence {
+  if (score >= 0.85) return 'high';
+  if (score >= 0.7) return 'medium';
+  return 'low';
+}
+
+const NEGATION_PREFIX_REGEX = /\b(?:khong|chua|dung|chang)\s+$/;
+
+/**
+ * Chống khớp ngược nghĩa kiểu "không bảo mật" -> "bảo mật" (kế thừa từ Bản C)
+ * khi mẫu gốc là khẳng định (không chứa phủ định).
+ */
+function hasOppositeNegation(clauseNormalized: string, patternNormalized: string): boolean {
+  if (/\b(?:khong|chua|dung|chang)\b/.test(patternNormalized)) {
+    return false;
+  }
+  const idx = clauseNormalized.indexOf(patternNormalized);
+  if (idx <= 0) return false;
+  const prefix = clauseNormalized.slice(Math.max(0, idx - 12), idx);
+  return NEGATION_PREFIX_REGEX.test(prefix);
 }
 
 export interface MatchOptions {
@@ -220,51 +356,6 @@ function containsNormalizedPhrase(
   return ` ${haystackNorm} `.includes(` ${needleNorm} `);
 }
 
-function containsPhraseTokensFuzzy(
-  haystackTokens: string[],
-  needleTokens: string[],
-): { matched: boolean; fuzzy: boolean } {
-  if (needleTokens.length === 0 || haystackTokens.length < needleTokens.length) {
-    return { matched: false, fuzzy: false };
-  }
-
-  let foundFuzzy = false;
-  const maxStart = haystackTokens.length - needleTokens.length;
-
-  for (let start = 0; start <= maxStart; start++) {
-    let allMatched = true;
-    let windowUsedFuzzy = false;
-
-    for (let offset = 0; offset < needleTokens.length; offset++) {
-      const hToken = haystackTokens[start + offset];
-      const nToken = needleTokens[offset];
-      if (hToken === undefined || nToken === undefined) {
-        allMatched = false;
-        break;
-      }
-      const res = matchTokens(hToken, nToken);
-      if (!res.matched) {
-        allMatched = false;
-        break;
-      }
-      if (res.fuzzy) {
-        windowUsedFuzzy = true;
-      }
-    }
-
-    if (allMatched) {
-      if (!windowUsedFuzzy) {
-        return { matched: true, fuzzy: false };
-      }
-      foundFuzzy = true;
-    }
-  }
-
-  return foundFuzzy
-    ? { matched: true, fuzzy: true }
-    : { matched: false, fuzzy: false };
-}
-
 function splitMajorClauses(message: string): string[] {
   const parts = message.split(MAJOR_CLAUSE_SPLIT_REGEX);
   const result: string[] = [];
@@ -355,7 +446,6 @@ function evaluateIntentGroups(
     return null;
   }
 
-  let anyFuzzy = false;
   const matchedLabels: string[] = [];
 
   for (const group of intentGroups) {
@@ -365,43 +455,30 @@ function evaluateIntentGroups(
     }
 
     let groupMatched = false;
-    let groupExactMatched = false;
     let groupMatchedLabel = '';
 
     for (const phrase of phrases) {
-      if (containsNormalizedPhrase(clause.normalized, phrase)) {
+      // Dùng khớp cụm token chuẩn hóa CHÍNH XÁC trong intentGroups để tránh va chạm
+      // đồng âm / gần giống 4–5 ký tự tiếng Việt không dấu (vd: "dau khong" ~ "dau hong",
+      // "dau nhuc" ~ "dau nguc", "chay" ~ "chao", "nghi" ~ "nghe").
+      if (
+        containsNormalizedPhrase(clause.normalized, phrase) &&
+        !hasOppositeNegation(clause.normalized, phrase)
+      ) {
         groupMatched = true;
-        groupExactMatched = true;
         groupMatchedLabel = phrase;
         break;
-      }
-
-      const phraseTokens = tokenizeNormalized(phrase);
-      const fuzzyRes = containsPhraseTokensFuzzy(clause.tokens, phraseTokens);
-      if (fuzzyRes.matched) {
-        if (!groupMatched) {
-          groupMatched = true;
-          groupMatchedLabel = phrase;
-        }
-        if (!fuzzyRes.fuzzy) {
-          groupExactMatched = true;
-          groupMatchedLabel = phrase;
-          break;
-        }
       }
     }
 
     if (!groupMatched) {
       return null;
     }
-    if (!groupExactMatched) {
-      anyFuzzy = true;
-    }
     matchedLabels.push(groupMatchedLabel);
   }
 
   return {
-    score: anyFuzzy ? 0.92 : 0.95,
+    score: 0.95,
     matchedPattern: matchedLabels.join(' & '),
   };
 }
@@ -514,21 +591,44 @@ function evaluateFact(
   fullMessage: ClauseCandidate,
   threshold: number,
 ): FactMatch | null {
+  const normExcludes =
+    fact.excludePhrases && fact.excludePhrases.length > 0
+      ? getAcceptedNormalizedPhrases(fact.excludePhrases)
+      : [];
+  const isExcluded = (clause: ClauseCandidate): boolean =>
+    normExcludes.length > 0 &&
+    normExcludes.some((ex) => containsNormalizedPhrase(clause.normalized, ex));
+
+  const validSubClauses = normExcludes.length > 0 ? subClauses.filter((c) => !isExcluded(c)) : subClauses;
+  const validMajorClauses = normExcludes.length > 0 ? majorClauses.filter((c) => !isExcluded(c)) : majorClauses;
+  const allowFullMessage = !isExcluded(fullMessage);
+
+  if (normExcludes.length > 0 && validSubClauses.length === 0 && validMajorClauses.length === 0 && !allowFullMessage) {
+    return null;
+  }
+
   const acceptedPatterns = getAcceptedNormalizedPhrases(fact.questionPatterns);
   const intentGroups = fact.intentGroups ?? [];
   let best: FactMatch | null = null;
 
   // 1. Exact/phrase match theo questionPatterns (ưu tiên mệnh đề con trước).
-  const phraseScopes = [...subClauses, ...majorClauses, fullMessage];
+  const phraseScopes = allowFullMessage
+    ? [...validSubClauses, ...validMajorClauses, fullMessage]
+    : [...validSubClauses, ...validMajorClauses];
   for (const pattern of acceptedPatterns) {
     for (const clause of phraseScopes) {
-      if (containsNormalizedPhrase(clause.normalized, pattern)) {
+      if (
+        containsNormalizedPhrase(clause.normalized, pattern) &&
+        !hasOppositeNegation(clause.normalized, pattern)
+      ) {
         best = pickBetterMatch(best, {
           factId: fact.id,
           fact,
           order: fact.order,
           stage: fact.stage,
           score: 1,
+          confidence: 'high',
+          explanation: `Khớp trực tiếp cụm "${pattern}"`,
           method: 'exact_phrase',
           matchedClause: clause.raw,
           matchedPattern: pattern,
@@ -544,7 +644,9 @@ function evaluateFact(
 
   // 2. intentGroups (AND giữa các nhóm, OR trong từng nhóm) trong phạm vi mệnh đề chính.
   if (intentGroups.length > 0) {
-    const groupScopes = [...majorClauses, fullMessage];
+    const groupScopes = allowFullMessage
+      ? [...validMajorClauses, fullMessage]
+      : [...validMajorClauses];
     for (const clause of groupScopes) {
       const groupResult = evaluateIntentGroups(clause, intentGroups);
       if (groupResult) {
@@ -554,6 +656,8 @@ function evaluateFact(
           order: fact.order,
           stage: fact.stage,
           score: groupResult.score,
+          confidence: scoreToConfidence(groupResult.score),
+          explanation: `Khớp đủ nhóm ý (${groupResult.matchedPattern})`,
           method: 'intent_group',
           matchedClause: clause.raw,
           matchedPattern: groupResult.matchedPattern,
@@ -567,13 +671,49 @@ function evaluateFact(
     return best;
   }
 
-  // 3. Weighted token overlap có trọng số (kèm stopword filter + Levenshtein <= 1 cho từ >= 4 ký tự).
-  // Nếu fact có intentGroups nhưng chưa thỏa AND, yêu cầu độ phủ từ khóa cao hơn để tránh khớp mảnh lẻ.
+  // Khi fact đặt strictPatterns: true và đã khai báo intentGroups cụ thể (vd tách riêng 2 triệu chứng độc lập),
+  // dừng ở exact_phrase + intent_group (fuzzy <= 1) để tránh mở rộng đồng nghĩa/overlap làm khớp chéo triệu chứng.
+  if (fact.strictPatterns && intentGroups.length > 0) {
+    return null;
+  }
+
+  // 3. Mở rộng qua từ điển đồng nghĩa giao tiếp tiếng Việt (synonyms.vi.json).
+  // Điểm nhân 0.92 để câu khớp trực tiếp luôn được ưu tiên cao hơn câu đồng nghĩa.
+  const synonymPatterns = expandWithSynonymGroups(acceptedPatterns);
+  for (const synPattern of synonymPatterns) {
+    for (const clause of phraseScopes) {
+      if (
+        containsNormalizedPhrase(clause.normalized, synPattern) &&
+        !hasOppositeNegation(clause.normalized, synPattern)
+      ) {
+        best = pickBetterMatch(best, {
+          factId: fact.id,
+          fact,
+          order: fact.order,
+          stage: fact.stage,
+          score: 0.92,
+          confidence: 'high',
+          explanation: `Khớp qua đồng nghĩa giao tiếp "${synPattern}"`,
+          method: 'exact_phrase',
+          matchedClause: clause.raw,
+          matchedPattern: synPattern,
+        });
+        break;
+      }
+    }
+  }
+
+  if (best !== null) {
+    return best;
+  }
+
+  // 4. Weighted token overlap có trọng số (kèm stopword filter + Levenshtein <= 1 cho từ >= 4 ký tự).
+  // CHỈ chạy trên pattern gốc (không chạy fuzzy trên cụm đồng nghĩa mở rộng để tránh false positive kiểu "xang" ~ "nang").
   const minRecallRequired =
     intentGroups.length > 0
       ? Math.max(threshold, INTENT_GROUP_FALLBACK_RECALL)
       : 0;
-  const overlapScopes = [...subClauses, ...majorClauses];
+  const overlapScopes = [...validSubClauses, ...validMajorClauses];
 
   for (const pattern of acceptedPatterns) {
     const patternTokens = tokenizeNormalized(pattern);
@@ -590,6 +730,8 @@ function evaluateFact(
           order: fact.order,
           stage: fact.stage,
           score: overlap.score,
+          confidence: scoreToConfidence(overlap.score),
+          explanation: `Khớp tương đồng từ khóa (${Math.round(overlap.score * 100)}%) với "${pattern}"`,
           method: 'token_overlap',
           matchedClause: clause.raw,
           matchedPattern: pattern,
@@ -612,7 +754,8 @@ export function matchMessageToFacts(
   facts: PatientFact[],
   options?: MatchOptions,
 ): FactMatch[] {
-  const fullMessage = buildClauseCandidate(message.trim());
+  const preprocessedMessage = expandVietnameseAbbreviations(message.trim());
+  const fullMessage = buildClauseCandidate(preprocessedMessage);
   if (!fullMessage || facts.length === 0) {
     return [];
   }
@@ -620,8 +763,8 @@ export function matchMessageToFacts(
   const allowMultiIntent = options?.allowMultiIntentPerMessage ?? true;
   const threshold = clampThreshold(options?.matchThreshold, DEFAULT_MATCH_THRESHOLD);
 
-  const majorRaw = splitMajorClauses(message);
-  const subRaw = splitIntoClauses(message);
+  const majorRaw = splitMajorClauses(preprocessedMessage);
+  const subRaw = splitIntoClauses(preprocessedMessage);
   const majorClauses = buildUniqueCandidates(
     majorRaw.length > 0 ? majorRaw : [message],
   );

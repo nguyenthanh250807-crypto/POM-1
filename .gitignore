@@ -8,4 +8,6 @@ dist/
 
 # File tạm cho quy trình Antigravity <-> Gemini Web
 task_brief.md
+gemini_brief_*.md
+gemini_compare_*.md
 SETUP_GEMINI_WORKFLOW.md

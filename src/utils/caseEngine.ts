@@ -1,18 +1,32 @@
 import {
   DEFAULT_RUBRIC_CONFIG,
   type FactDirection,
+  type ForbiddenRule,
   type ItemOutcome,
   type OsceCase,
   type OsceSessionRecord,
   type PatientFact,
+  type PenaltyEvent,
   type RubricConfig,
   type SessionTurn,
 } from '../types/osce';
 import {
+  expandVietnameseAbbreviations,
   matchMessageToFacts,
+  splitIntoClauses,
   type FactMatch,
 } from './answerIdeaMatcher';
+import { normalizeAnswer } from './matching';
 import {
+  evaluateEtiquetteRules,
+  matchMainSymptomPresenceQuestion,
+} from './etiquetteRules';
+import {
+  matchEmbeddedGenderQuestion,
+  matchUnexpectedQuestionFallback,
+} from './unexpectedFallbacks';
+import {
+  applyPenaltyEvents,
   applyTurnMatches,
   createInitialRubricState,
   getFactMaxPoints,
@@ -46,6 +60,8 @@ export interface CaseEngineState {
   pendingPatientQuestionIds: string[];
   /** Mã câu bệnh nhân vừa hỏi lại và đang chờ bác sĩ trả lời */
   activePatientQuestionId: string | null;
+  /** Nhóm triệu chứng chính gần nhất BS đang khai thác ('tc1' | 'tc2') để hiểu câu hỏi nối tiếp không lặp lại tên triệu chứng */
+  lastSymptomTopic?: 'tc1' | 'tc2' | null;
 }
 
 export interface CreateCaseStateOptions {
@@ -62,10 +78,28 @@ export interface ProcessTurnResult {
   patientQuestionTurn?: SessionTurn | null;
   matches: FactMatch[];
   outcomes: RubricTurnOutcome[];
+  penalties: PenaltyEvent[];
   outOfScript: boolean;
   patientReply: string;
+  /** Số giây trừ thêm (5–10s) tỷ lệ theo độ dài câu trả lời của bệnh nhân ở lượt này */
+  replyTimeCostSec: number;
   activePatientQuestionId: string | null;
   answeredPatientQuestionId: string | null;
+}
+
+/**
+ * Tính số giây trừ thêm (5–10 giây) mỗi khi bệnh nhân trả lời, dựa trên độ dài câu trả lời.
+ * Câu ngắn (<= 45 ký tự) trừ 5s; câu dài (>= 245 ký tự) trừ 10s; nội suy tuyến tính ở giữa.
+ */
+export function computePatientReplyTimeCostSec(replyText: string): number {
+  const cleanLen = replyText.trim().length;
+  if (cleanLen <= 0) return 0;
+  const minCost = 5;
+  const maxCost = 10;
+  if (cleanLen <= 45) return minCost;
+  if (cleanLen >= 245) return maxCost;
+  const ratio = (cleanLen - 45) / (245 - 45);
+  return Math.round(minCost + ratio * (maxCost - minCost));
 }
 
 export interface FinalizedSession {
@@ -76,8 +110,92 @@ export interface FinalizedSession {
   outOfOrderIds: string[];
   pendingIds: string[];
   duplicateCount: number;
+  penaltyTotal: number;
+  penaltyEvents: PenaltyEvent[];
   outOfScriptQuestions: string[];
   summary: RubricSummary;
+}
+
+/**
+ * Kiểm tra các quy tắc cấm / bị trừ điểm trên từng mệnh đề con của câu Bác sĩ.
+ * Mỗi `rule.id` chỉ trừ tối đa 1 lần trong 1 phiên.
+ */
+export function evaluateForbiddenRules(
+  message: string,
+  rules: ReadonlyArray<ForbiddenRule> | undefined,
+  alreadyTriggeredRuleIds: ReadonlyArray<string>,
+): { events: PenaltyEvent[]; fallbackPatientReplies: string[] } {
+  if (!rules || rules.length === 0) {
+    return { events: [], fallbackPatientReplies: [] };
+  }
+
+  const expandedMessage = expandVietnameseAbbreviations(message);
+  const clauses = splitIntoClauses(expandedMessage);
+  const candidateClauses = clauses.length > 0 ? clauses : [expandedMessage];
+  const seen = new Set(alreadyTriggeredRuleIds);
+  const events: PenaltyEvent[] = [];
+  const fallbackPatientReplies: string[] = [];
+
+  for (const rule of rules) {
+    if (seen.has(rule.id)) {
+      continue;
+    }
+
+    const normContexts = (rule.contextKeywords ?? [])
+      .map((k) => normalizeAnswer(k))
+      .filter(Boolean);
+    const normPatterns = (rule.patterns ?? [])
+      .map((p) => normalizeAnswer(p))
+      .filter(Boolean);
+    let compiledRegex: RegExp | null = null;
+    if (rule.regex && rule.regex.trim().length > 0) {
+      try {
+        compiledRegex = new RegExp(rule.regex, 'i');
+      } catch {
+        compiledRegex = null;
+      }
+    }
+
+    let matchedClause: string | null = null;
+    for (const rawClause of candidateClauses) {
+      const normClause = normalizeAnswer(rawClause);
+      if (!normClause) continue;
+
+      if (normContexts.length > 0) {
+        const hasContext = normContexts.some((kw) =>
+          ` ${normClause} `.includes(` ${kw} `),
+        );
+        if (!hasContext) continue;
+      }
+
+      const patternHit = normPatterns.some((p) =>
+        ` ${normClause} `.includes(` ${p} `),
+      );
+      const regexHit = compiledRegex ? compiledRegex.test(normClause) : false;
+
+      if (patternHit || regexHit) {
+        matchedClause = rawClause;
+        break;
+      }
+    }
+
+    if (matchedClause !== null) {
+      seen.add(rule.id);
+      events.push({
+        ruleId: rule.id,
+        label: rule.label,
+        penalty: Math.max(0, rule.penalty),
+        matchedClause,
+        reason: rule.reason,
+        ...(rule.sourceRef ? { sourceRef: rule.sourceRef } : {}),
+      });
+      if (rule.patientNaturalReply?.trim()) {
+        fallbackPatientReplies.push(rule.patientNaturalReply.trim());
+      }
+    }
+  }
+
+  return { events, fallbackPatientReplies };
 }
 
 export interface ChecklistSnapshotItem {
@@ -112,6 +230,204 @@ export function formatClockSec(seconds: number): string {
 
 function makeTurnId(sessionId: string, seq: number): string {
   return `${sessionId}_t${seq}`;
+}
+
+const CONTEXT_FALLBACK_EXCLUDE_PHRASES: ReadonlyArray<string> = [
+  'thoi tiet',
+  'gia xang',
+  'ke don',
+  'ung thu',
+  'xet nghiem het',
+  'bao nhieu tien',
+  'chao',
+  'xin phep',
+  'bao mat',
+  'dia chi',
+  'nha o dau',
+  'song o dau',
+  'ten gi',
+  'bao nhieu tuoi',
+  'lam nghe',
+  'nghe nghiep',
+  'tien su',
+  'gia dinh',
+  'tom tat',
+  'di ung',
+  'thuoc gi',
+  'tu mua thuoc',
+];
+
+const AMBIGUOUS_LOCATION_ONLY_PHRASES: ReadonlySet<string> = new Set([
+  'o dau',
+  'dau',
+  'ben nao',
+  'cho nao',
+  'vung nao',
+]);
+
+function inferSymptomTopicFromFactId(factId: string): 'tc1' | 'tc2' | null {
+  if (factId.startsWith('tc1_')) return 'tc1';
+  if (factId.startsWith('tc2_')) return 'tc2';
+  return null;
+}
+
+function isPainSymptomKey(prefix: 'tc1' | 'tc2', facts: PatientFact[]): boolean {
+  return facts.some(
+    (f) => f.id.startsWith(`${prefix}_dau_`) || f.id.includes(`_${prefix}_dau_`),
+  );
+}
+
+/**
+ * Fallback ngữ cảnh khi câu hỏi nối tiếp của Bác sĩ lược bỏ tên triệu chứng
+ * (vd: sau khi hỏi "đau ngực ở đâu?", BS hỏi tiếp "bác đau nhiều lần trong ngày không ạ?",
+ * "mỗi cơn kéo dài bao lâu?", "có lan đi đâu không?", "bị từ bao giờ?").
+ * - Chỉ chạy khi khớp chuẩn trả về [] VÀ không có vi phạm forbiddenRules.
+ * - Chỉ khớp CHÍNH XÁC cụm thuộc nhóm thuộc tính (`intentGroups[1]`) của đúng triệu chứng đang nói tới.
+ */
+function matchSymptomContextFallback(
+  message: string,
+  doctorFacts: PatientFact[],
+  lastSymptomTopic: 'tc1' | 'tc2' | null | undefined,
+): FactMatch[] {
+  const expanded = expandVietnameseAbbreviations(message);
+  const norm = normalizeAnswer(expanded);
+  if (!norm) return [];
+
+  for (const ex of CONTEXT_FALLBACK_EXCLUDE_PHRASES) {
+    if (` ${norm} `.includes(` ${ex} `)) {
+      return [];
+    }
+  }
+
+  const tc1Pain = isPainSymptomKey('tc1', doctorFacts);
+  const tc2Pain = isPainSymptomKey('tc2', doctorFacts);
+  const hasDauWord = ` ${norm} `.includes(' dau ');
+  const hasPainAttributeWord =
+    hasDauWord &&
+    /\b(?:lan|vi tri|vung nao|cho nao|am i|du doi|nhoi|nhuc|kieu|muc do|cuong do|tu the|nhieu lan|may lan|bao nhieu lan|keo dai|bao lau|tu bao gio|tu khi nao|tu luc nao|luc nao|do dau|tang|giam|lien tuc|tung con|thuong xuyen|de ep|bop nghet|nhu nao|the nao|ra sao|kieu gi|cam giac|tinh chat)\b/.test(
+      norm,
+    );
+
+  // Nếu câu hỏi nhắc tường minh một triệu chứng khác (vd "nôn", "tiêu chảy", "khó thở", "sốt", "ho"),
+  // KHÔNG được fallback chéo sang thuộc tính của triệu chứng còn lại!
+  const allSymptomWordGroups: Array<{ match: (id: string) => boolean; regex: RegExp }> = [
+    { match: (id) => id.includes('_non_'), regex: /\b(?:non|oi|mua)\b/ },
+    { match: (id) => id.includes('_tieu_chay_'), regex: /\b(?:tieu chay|di ngoai|di cau|di tieu)\b/ },
+    { match: (id) => id.includes('_kho_tho_'), regex: /\b(?:kho tho|hut hoi|ngat tho)\b/ },
+    { match: (id) => id.includes('_sot_'), regex: /\bsot\b/ },
+    { match: (id) => id.includes('_ho_'), regex: /\b(?:bi ho|con ho|khac dom)\b/ },
+    { match: (id) => id.includes('_dau_dau_'), regex: /\b(?:dau dau|nhuc dau)\b/ },
+    { match: (id) => id.includes('_dau_nguc_'), regex: /\b(?:dau nguc|tuc nguc)\b/ },
+    { match: (id) => id.includes('_dau_bung_'), regex: /\b(?:dau bung)\b/ },
+  ];
+  const mentionedSymPreds = allSymptomWordGroups.filter((g) => g.regex.test(norm));
+
+  // Xác định triệu chứng đích
+  let candidatePrefixes: Array<'tc1' | 'tc2'> = [];
+  if (mentionedSymPreds.length > 0) {
+    const matchedPrefixes = (['tc1', 'tc2'] as const).filter((prefix) =>
+      doctorFacts.some(
+        (f) =>
+          f.id.startsWith(`${prefix}_`) &&
+          mentionedSymPreds.some((pred) => pred.match(f.id)),
+      ),
+    );
+    if (matchedPrefixes.length === 0) {
+      return [];
+    }
+    candidatePrefixes = matchedPrefixes;
+  } else if (hasPainAttributeWord && tc1Pain !== tc2Pain) {
+    candidatePrefixes = [tc1Pain ? 'tc1' : 'tc2'];
+  } else if (lastSymptomTopic) {
+    candidatePrefixes = [lastSymptomTopic];
+  } else if (hasPainAttributeWord && tc1Pain) {
+    candidatePrefixes = ['tc1'];
+  } else {
+    candidatePrefixes = ['tc1', 'tc2'];
+  }
+
+  const scored: Array<{ fact: PatientFact; phrase: string; prefix: 'tc1' | 'tc2' }> = [];
+
+  for (const prefix of candidatePrefixes) {
+    const groupFacts = doctorFacts.filter(
+      (f) =>
+        f.id.startsWith(`${prefix}_`) &&
+        f.direction !== 'patient_asks' &&
+        Array.isArray(f.intentGroups) &&
+        f.intentGroups.length >= 2,
+    );
+
+    for (const fact of groupFacts) {
+      const attrGroup = fact.intentGroups?.[1];
+      if (!attrGroup || !Array.isArray(attrGroup.anyOf)) continue;
+
+      let bestPhrase = '';
+      for (const rawPhrase of attrGroup.anyOf) {
+        const pNorm = normalizeAnswer(rawPhrase);
+        if (!pNorm) continue;
+        // Không dùng cụm vị trí mơ hồ ("o dau") trừ khi người hỏi rõ "đau"/"lan"/"vị trí"
+        if (AMBIGUOUS_LOCATION_ONLY_PHRASES.has(pNorm) && !hasPainAttributeWord) {
+          continue;
+        }
+        // Không dùng cụm 1 từ quá ngắn/mơ hồ để tránh false positive
+        if (pNorm.split(' ').length === 1 && pNorm.length < 4) {
+          continue;
+        }
+        // Chặn cụm "nguc"/"nhoi" đơn lẻ nếu không ở ngữ cảnh đau
+        if (` ${norm} `.includes(` ${pNorm} `)) {
+          // Bỏ qua phủ định ngược nghĩa trực tiếp (vd: "không kéo dài")
+          const idx = ` ${norm} `.indexOf(` ${pNorm} `);
+          const before = ` ${norm} `.slice(Math.max(0, idx - 10), idx);
+          if (!/\b(?:khong|chua|dung|chang)\s*$/.test(before) || /\b(?:khong|chua)\b/.test(pNorm)) {
+            if (pNorm.length > bestPhrase.length) {
+              bestPhrase = pNorm;
+            }
+          }
+        }
+      }
+
+      if (bestPhrase) {
+        scored.push({ fact, phrase: bestPhrase, prefix });
+      }
+    }
+  }
+
+  if (scored.length === 0) return [];
+
+  // Nếu chưa có topic cụ thể và chưa hỏi lý do vào viện (`b4_ly_do`),
+  // không tự đoán câu hỏi thang điểm/thuộc tính vào một triệu chứng ẩn danh!
+  if (!lastSymptomTopic && candidatePrefixes.length > 1) {
+    const distinctPrefixes = new Set(scored.map((s) => s.prefix));
+    if (distinctPrefixes.size > 1) {
+      return [];
+    }
+    if (!hasPainAttributeWord && mentionedSymPreds.length === 0) {
+      return [];
+    }
+  }
+
+  scored.sort((a, b) => {
+    if (b.phrase.length !== a.phrase.length) {
+      return b.phrase.length - a.phrase.length;
+    }
+    return a.fact.order - b.fact.order;
+  });
+
+  const best = scored[0];
+  return [
+    {
+      factId: best.fact.id,
+      fact: best.fact,
+      order: best.fact.order,
+      stage: best.fact.stage,
+      score: 0.85,
+      confidence: 'medium',
+      explanation: `Khớp theo ngữ cảnh triệu chứng đang hỏi ("${best.phrase}")`,
+      method: 'intent_group',
+      matchedClause: message,
+      matchedPattern: best.phrase,
+    },
+  ];
 }
 
 function getFactDirection(fact: PatientFact): FactDirection {
@@ -244,6 +560,7 @@ export function createInitialCaseState(
     triggeredPatientQuestionIds: immediateTriggers,
     pendingPatientQuestionIds,
     activePatientQuestionId,
+    lastSymptomTopic: null,
   };
 }
 
@@ -270,8 +587,10 @@ export function processDoctorMessage(
       patientQuestionTurn: null,
       matches: [],
       outcomes: [],
+      penalties: [],
       outOfScript: false,
       patientReply: '',
+      replyTimeCostSec: 0,
       activePatientQuestionId: state.activePatientQuestionId,
       answeredPatientQuestionId: null,
     };
@@ -279,6 +598,27 @@ export function processDoctorMessage(
 
   const nowIso = timestampIso ?? new Date().toISOString();
   const safeElapsed = Math.max(0, elapsedSec);
+
+  // Kiểm tra các quy tắc cấm / bị trừ điểm độc lập theo từng mệnh đề con
+  const penaltyCheck = evaluateForbiddenRules(
+    trimmedMessage,
+    state.osceCase.forbiddenRules,
+    state.rubricState.triggeredPenaltyRuleIds,
+  );
+  // Kiểm tra thêm cách xưng hô & ý thức hỏi lịch sự (giữ nguyên dấu tiếng Việt)
+  const etiquetteCheck = evaluateEtiquetteRules(
+    trimmedMessage,
+    state.osceCase,
+    [
+      ...state.rubricState.triggeredPenaltyRuleIds,
+      ...penaltyCheck.events.map((e) => e.ruleId),
+    ],
+  );
+  const turnPenalties = [...penaltyCheck.events, ...etiquetteCheck.events];
+  const combinedPenaltyReplies = [
+    ...penaltyCheck.fallbackPatientReplies,
+    ...etiquetteCheck.patientNaturalReplies,
+  ];
 
   const factsById = new Map(state.osceCase.facts.map((f) => [f.id, f]));
   const doctorFacts = state.osceCase.facts.filter(
@@ -355,8 +695,10 @@ export function processDoctorMessage(
         // Câu trả lời của BS chưa trúng ý bảng kiểm của câu BN hỏi lại -> giữ câu hỏi mở để BS giải thích lại
         const missReply =
           activeQuestionFact.patientReplyOnMiss?.trim() || DEFAULT_PATIENT_MISS_REPLY;
+        const missCostSec = computePatientReplyTimeCostSec(missReply);
         const doctorSeq = state.turnSeq + 1;
         const patientSeq = state.turnSeq + 2;
+        const penalizedState = applyPenaltyEvents(state.rubricState, turnPenalties);
 
         const doctorTurn: SessionTurn = {
           id: makeTurnId(state.sessionId, doctorSeq),
@@ -366,6 +708,7 @@ export function processDoctorMessage(
           text: trimmedMessage,
           matchedFactIds: [],
           outOfScript: true,
+          ...(turnPenalties.length > 0 ? { penalties: turnPenalties } : {}),
         };
         const patientTurn: SessionTurn = {
           id: makeTurnId(state.sessionId, patientSeq),
@@ -375,12 +718,14 @@ export function processDoctorMessage(
           text: missReply,
           matchedFactIds: [],
           outOfScript: true,
+          replyTimeCostSec: missCostSec,
           patientQuestionFactId: activeQuestionFact.id,
         };
 
         return {
           nextState: {
             ...state,
+            rubricState: penalizedState,
             turns: [...state.turns, doctorTurn, patientTurn],
             outOfScriptQuestions: [...state.outOfScriptQuestions, trimmedMessage],
             turnSeq: patientSeq,
@@ -390,8 +735,10 @@ export function processDoctorMessage(
           patientQuestionTurn: null,
           matches: [],
           outcomes: [],
+          penalties: turnPenalties,
           outOfScript: true,
           patientReply: missReply,
+          replyTimeCostSec: missCostSec,
           activePatientQuestionId: state.activePatientQuestionId,
           answeredPatientQuestionId: null,
         };
@@ -407,12 +754,224 @@ export function processDoctorMessage(
         matchThreshold: state.rubricConfig.matchThreshold,
       },
     );
+
+    // Fallback ngữ cảnh: nếu câu hỏi nối tiếp lược bỏ tên triệu chứng (vd: "đau nhiều lần trong ngày không?",
+    // "mỗi cơn kéo dài bao lâu?", "bị từ bao giờ?") và không vi phạm forbiddenRules (kể cả rule đã lặp trước đó),
+    // thử khớp với nhóm thuộc tính của triệu chứng đang khai thác để tránh lỗi chat máy móc.
+    const hitsAnyForbiddenRule =
+      turnPenalties.length > 0 ||
+      evaluateForbiddenRules(trimmedMessage, state.osceCase.forbiddenRules, []).events.length > 0;
+    if (matchedList.length === 0 && !hitsAnyForbiddenRule) {
+      const bareNorm = normalizeAnswer(trimmedMessage);
+      if (bareNorm === 'o') {
+        const addrFact = doctorFacts.find((f) => f.id === 'b3d_dia_chi');
+        if (addrFact) {
+          matchedList = [
+            {
+              factId: addrFact.id,
+              fact: addrFact,
+              order: addrFact.order,
+              stage: addrFact.stage,
+              score: 0.9,
+              confidence: 'medium',
+              explanation: 'Khớp từ khóa ngắn địa chỉ ("ở")',
+              method: 'exact_phrase',
+              matchedClause: trimmedMessage,
+              matchedPattern: 'o',
+            },
+          ];
+        }
+      } else if (bareNorm === 'trieu chung') {
+        const reasonFact = doctorFacts.find((f) => f.id === 'b4_ly_do');
+        if (reasonFact) {
+          matchedList = [
+            {
+              factId: reasonFact.id,
+              fact: reasonFact,
+              order: reasonFact.order,
+              stage: reasonFact.stage,
+              score: 0.9,
+              confidence: 'medium',
+              explanation: 'Khớp từ khóa ngắn hỏi triệu chứng ("triệu chứng")',
+              method: 'exact_phrase',
+              matchedClause: trimmedMessage,
+              matchedPattern: 'trieu chung',
+            },
+          ];
+        }
+      } else if (bareNorm === 'phan') {
+        const stoolFact = doctorFacts.find((f) => /_tieu_chay_tinh_chat_phan$/.test(f.id));
+        if (stoolFact) {
+          matchedList = [
+            {
+              factId: stoolFact.id,
+              fact: stoolFact,
+              order: stoolFact.order,
+              stage: stoolFact.stage,
+              score: 0.9,
+              confidence: 'medium',
+              explanation: 'Khớp từ khóa ngắn tính chất phân ("phân")',
+              method: 'exact_phrase',
+              matchedClause: trimmedMessage,
+              matchedPattern: 'phan',
+            },
+          ];
+        }
+      } else if (bareNorm === 'an gi') {
+        const epiFact = doctorFacts.find((f) => f.id === 'flex_dich_te');
+        if (epiFact) {
+          matchedList = [
+            {
+              factId: epiFact.id,
+              fact: epiFact,
+              order: epiFact.order,
+              stage: epiFact.stage,
+              score: 0.9,
+              confidence: 'medium',
+              explanation: 'Khớp từ khóa ngắn ăn uống/dịch tễ ("ăn gì")',
+              method: 'exact_phrase',
+              matchedClause: trimmedMessage,
+              matchedPattern: 'an gi',
+            },
+          ];
+        }
+      } else if (bareNorm === 'ngu') {
+        const impactFact = doctorFacts.find((f) => f.id === 'flex_anh_huong');
+        if (impactFact) {
+          matchedList = [
+            {
+              factId: impactFact.id,
+              fact: impactFact,
+              order: impactFact.order,
+              stage: impactFact.stage,
+              score: 0.9,
+              confidence: 'medium',
+              explanation: 'Khớp từ khóa ngắn ảnh hưởng giấc ngủ ("ngủ")',
+              method: 'exact_phrase',
+              matchedClause: trimmedMessage,
+              matchedPattern: 'ngu',
+            },
+          ];
+        }
+      } else if (/^ban manh(?:\s+(?:ko|k|khong))?$/.test(bareNorm)) {
+        const nonFact = doctorFacts.find((f) => /_non_tinh_chat_muc_do$/.test(f.id));
+        if (nonFact) {
+          matchedList = [
+            {
+              factId: nonFact.id,
+              fact: nonFact,
+              order: nonFact.order,
+              stage: nonFact.stage,
+              score: 0.9,
+              confidence: 'medium',
+              explanation: 'Khớp từ khóa ngắn tính chất nôn ("bắn mạnh")',
+              method: 'exact_phrase',
+              matchedClause: trimmedMessage,
+              matchedPattern: 'ban manh',
+            },
+          ];
+        }
+      } else if (/^neu\b.+\bthi sao$/.test(bareNorm)) {
+        const linkFact = doctorFacts.find((f) => f.id === 'flex_lien_ket');
+        if (linkFact) {
+          matchedList = [
+            {
+              factId: linkFact.id,
+              fact: linkFact,
+              order: linkFact.order,
+              stage: linkFact.stage,
+              score: 0.85,
+              confidence: 'medium',
+              explanation: 'Khớp câu hỏi điều kiện liên kết ("nếu ... thì sao")',
+              method: 'exact_phrase',
+              matchedClause: trimmedMessage,
+              matchedPattern: bareNorm,
+            },
+          ];
+        }
+      }
+    }
+    if (matchedList.length === 0 && !hitsAnyForbiddenRule) {
+      matchedList = matchSymptomContextFallback(
+        trimmedMessage,
+        doctorFacts,
+        state.lastSymptomTopic,
+      );
+    }
+  }
+
+  // Chặn va chạm bỏ dấu: "nghe" (lắng nghe / nghe tim phổi) ≠ "nghề" (nghề nghiệp)
+  // Đặt TRƯỚC nhánh `matchedList.length === 0` để câu như "nghe tim phổi nhé" rơi đúng vào fallback!
+  const rawLowerMsg = trimmedMessage.toLowerCase();
+  const hasListenNgheOnly =
+    /(?:^|[\s,.;:?!])nghe(?:$|[\s,.;:?!])/i.test(rawLowerMsg) &&
+    !/(?:nghề|công\s+việc|làm\s+nghề|làm\s+gì|làm\s+việc|lam\s+nghe|nghe\s+nghiep|nghe\s+gi)/i.test(
+      rawLowerMsg,
+    );
+  if (hasListenNgheOnly && matchedList.length > 0) {
+    matchedList = matchedList.filter(
+      (m) => !(m.factId === 'b3c_nghe_nghiep' && m.matchedPattern === 'nghe'),
+    );
   }
 
   const doctorSeq = state.turnSeq + 1;
   const patientSeq = state.turnSeq + 2;
 
   if (matchedList.length === 0) {
+    const penalizedState = applyPenaltyEvents(nextRubricState, turnPenalties);
+
+    // Nếu bác sĩ chỉ gõ 1–2 từ thuộc tính mơ hồ (vd: "khi nào", "tần số", "mấy lần", "mức độ", "vị trí")
+    // khi ca có 2 triệu chứng chính và chưa xác định đang hỏi cái nào, cho BN hỏi lại tự nhiên như người thật
+    // (vẫn giữ `outOfScript: true` để không cộng điểm miễn phí).
+    const normShort = normalizeAnswer(trimmedMessage);
+    const isBareAmbiguousAttr =
+      turnPenalties.length === 0 &&
+      /^(?:khi nao|bao gio|tu khi nao|tu bao gio|luc nao|tan so|may lan|bao nhieu lan|muc do|vi tri|o dau|lan|lan ko|lan khong|co lan ko|co lan khong|kieu gi|tinh chat|thoi gian|dien tien|tang giam|bao lau|thuoc|dau)$/.test(
+        normShort,
+      );
+    let clarifyReply: string | null = null;
+    if (isBareAmbiguousAttr) {
+      if (normShort === 'thuoc') {
+        clarifyReply =
+          'Bác sĩ đang hỏi tôi có uống thuốc trị bệnh gì lâu nay hay đợt này đã tự mua thuốc uống chưa ạ?';
+      } else {
+        const symLabels: Record<string, string> = {
+          dau_dau: 'đau đầu',
+          dau_nguc: 'đau ngực',
+          dau_bung: 'đau bụng',
+          ho: 'ho',
+          sot: 'sốt',
+          non: 'nôn',
+          kho_tho: 'khó thở',
+          tieu_chay: 'tiêu chảy',
+        };
+        const pLabel = state.osceCase.primarySymptom ? symLabels[state.osceCase.primarySymptom] : null;
+        const sLabel = state.osceCase.secondarySymptom ? symLabels[state.osceCase.secondarySymptom] : null;
+        const reasonAsked = Boolean(nextRubricState.items['b4_ly_do']?.askCount);
+        if (reasonAsked && pLabel && sLabel) {
+          clarifyReply = `Bác sĩ đang hỏi về cái ${pLabel} hay cái ${sLabel} ạ?`;
+        } else {
+          clarifyReply = 'Tôi chưa rõ bác sĩ muốn hỏi chuyện gì, bác sĩ nói rõ thêm giúp tôi nhé?';
+        }
+      }
+    }
+
+    const reasonAsked = Boolean(nextRubricState.items['b4_ly_do']?.askCount);
+    const presenceHit =
+      turnPenalties.length === 0 && !clarifyReply
+        ? matchMainSymptomPresenceQuestion(trimmedMessage, state.osceCase)
+        : null;
+    const unexpectedFallback =
+      turnPenalties.length === 0 && !clarifyReply && !presenceHit
+        ? matchUnexpectedQuestionFallback(trimmedMessage, state.osceCase, { reasonAsked })
+        : null;
+
+    const naturalReply =
+      combinedPenaltyReplies.length > 0
+        ? combinedPenaltyReplies.join('\n')
+        : presenceHit?.reply ?? clarifyReply ?? unexpectedFallback?.reply ?? OUT_OF_SCRIPT_REPLY;
+    const oosCostSec = computePatientReplyTimeCostSec(naturalReply);
+
     const doctorTurn: SessionTurn = {
       id: makeTurnId(state.sessionId, doctorSeq),
       timestampIso: nowIso,
@@ -421,22 +980,26 @@ export function processDoctorMessage(
       text: trimmedMessage,
       matchedFactIds: [],
       outOfScript: true,
+      ...(turnPenalties.length > 0 ? { penalties: turnPenalties } : {}),
     };
     const patientTurn: SessionTurn = {
       id: makeTurnId(state.sessionId, patientSeq),
       timestampIso: nowIso,
       elapsedSec: safeElapsed,
       role: 'patient',
-      text: OUT_OF_SCRIPT_REPLY,
+      text: naturalReply,
       matchedFactIds: [],
       outOfScript: true,
+      replyTimeCostSec: oosCostSec,
     };
 
     const nextState: CaseEngineState = {
       ...state,
+      rubricState: penalizedState,
       turns: [...state.turns, doctorTurn, patientTurn],
       outOfScriptQuestions: [...state.outOfScriptQuestions, trimmedMessage],
       turnSeq: patientSeq,
+      ...(presenceHit?.topic ? { lastSymptomTopic: presenceHit.topic } : {}),
     };
 
     return {
@@ -446,8 +1009,10 @@ export function processDoctorMessage(
       patientQuestionTurn: null,
       matches: [],
       outcomes: [],
+      penalties: turnPenalties,
       outOfScript: true,
-      patientReply: OUT_OF_SCRIPT_REPLY,
+      patientReply: naturalReply,
+      replyTimeCostSec: oosCostSec,
       activePatientQuestionId: nextActiveQuestionId,
       answeredPatientQuestionId: null,
     };
@@ -472,7 +1037,7 @@ export function processDoctorMessage(
     state.rubricConfig,
     safeElapsed,
   );
-  nextRubricState = scoredRes.nextState;
+  nextRubricState = applyPenaltyEvents(scoredRes.nextState, turnPenalties);
   const allOutcomes = [...collectedOutcomes, ...scoredRes.outcomes];
 
   // Nếu BS vừa trả lời bù 1 câu BN bị `skipped` ở nhánh B, ghi nhận answeredPatientQuestionId
@@ -485,7 +1050,21 @@ export function processDoctorMessage(
     }
   }
 
-  const patientReply = orderedMatches.map((m) => m.fact.patientReply).join('\n');
+  const replyParts = orderedMatches.map((m) => m.fact.patientReply);
+  // Nếu câu hỏi đa ý có kèm "giới tính gì" / "nam hay nữ" (vd: "anh chị bao nhiêu tuổi giới tính gì làm nghề"),
+  // trả thêm câu giới tính tự nhiên nhưng KHÔNG cộng điểm sai bảng kiểm.
+  const embeddedGenderReply = matchEmbeddedGenderQuestion(trimmedMessage, state.osceCase);
+  if (embeddedGenderReply && !replyParts.includes(embeddedGenderReply)) {
+    replyParts.push(embeddedGenderReply);
+  }
+  if (combinedPenaltyReplies.length > 0) {
+    for (const extra of combinedPenaltyReplies) {
+      if (!replyParts.includes(extra)) {
+        replyParts.push(extra);
+      }
+    }
+  }
+  const patientReply = replyParts.join('\n');
 
   const doctorTurn: SessionTurn = {
     id: makeTurnId(state.sessionId, doctorSeq),
@@ -497,6 +1076,7 @@ export function processDoctorMessage(
     outOfScript: false,
     ...(answeredPatientQuestionId ? { answeredPatientQuestionId } : {}),
     outcomes: allOutcomes.map((o) => ({ ...o })),
+    ...(turnPenalties.length > 0 ? { penalties: turnPenalties } : {}),
   };
   const patientTurn: SessionTurn = {
     id: makeTurnId(state.sessionId, patientSeq),
@@ -521,6 +1101,7 @@ export function processDoctorMessage(
 
   let nextTurnSeq = patientSeq;
   let patientQuestionTurn: SessionTurn | null = null;
+  let combinedReplyText = patientReply;
   const nextTurns: SessionTurn[] = [...state.turns, doctorTurn, patientTurn];
 
   if (!nextActiveQuestionId && nextPendingQuestionIds.length > 0) {
@@ -542,7 +1123,19 @@ export function processDoctorMessage(
           patientQuestionFactId: qFact.id,
         };
         nextTurns.push(patientQuestionTurn);
+        combinedReplyText = `${patientReply}\n${qText}`;
       }
+    }
+  }
+
+  const replyTimeCostSec = computePatientReplyTimeCostSec(combinedReplyText);
+  patientTurn.replyTimeCostSec = replyTimeCostSec;
+
+  let nextLastSymptomTopic: 'tc1' | 'tc2' | null = state.lastSymptomTopic ?? null;
+  for (const m of orderedMatches) {
+    const inferred = inferSymptomTopicFromFactId(m.factId);
+    if (inferred) {
+      nextLastSymptomTopic = inferred;
     }
   }
 
@@ -554,6 +1147,7 @@ export function processDoctorMessage(
     triggeredPatientQuestionIds: nextTriggeredIds,
     pendingPatientQuestionIds: nextPendingQuestionIds,
     activePatientQuestionId: nextActiveQuestionId,
+    lastSymptomTopic: nextLastSymptomTopic,
   };
 
   return {
@@ -563,36 +1157,58 @@ export function processDoctorMessage(
     patientQuestionTurn,
     matches: orderedMatches,
     outcomes: allOutcomes,
+    penalties: turnPenalties,
     outOfScript: false,
     patientReply,
+    replyTimeCostSec,
     activePatientQuestionId: nextActiveQuestionId,
     answeredPatientQuestionId,
   };
+}
+
+export interface FinalizeSessionExtras {
+  mode?: 'study' | 'exam';
+  scratchpadText?: string;
+  replyTimeDeductedSec?: number;
 }
 
 export function finalizeSession(
   state: CaseEngineState,
   timeRemainingSec: number,
   endedAt?: string,
+  extras?: FinalizeSessionExtras,
 ): FinalizedSession {
   const safeRemaining = Math.max(
     0,
     Math.min(state.osceCase.durationSec, Math.round(timeRemainingSec)),
   );
   const summary = getRubricSummary(state.rubricState);
+  const computedReplyTimeDeducted = state.turns.reduce(
+    (sum, t) => sum + (t.role === 'patient' && t.replyTimeCostSec ? t.replyTimeCostSec : 0),
+    0,
+  );
+  const replyTimeDeductedSec =
+    extras?.replyTimeDeductedSec !== undefined
+      ? Math.max(0, Math.round(extras.replyTimeDeductedSec))
+      : computedReplyTimeDeducted;
+  const trimmedScratchpad = extras?.scratchpadText?.trim();
 
   const record: OsceSessionRecord = {
     sessionId: state.sessionId,
     caseId: state.osceCase.caseId,
     station: state.osceCase.station,
     caseTitle: state.osceCase.title,
+    ...(extras?.mode ? { mode: extras.mode } : {}),
     startedAt: state.startedAt,
     endedAt: endedAt ?? new Date().toISOString(),
     durationSec: state.osceCase.durationSec,
     timeRemainingSec: safeRemaining,
+    ...(replyTimeDeductedSec > 0 ? { replyTimeDeductedSec } : {}),
+    ...(trimmedScratchpad ? { scratchpadText: extras?.scratchpadText } : {}),
     rubricConfig: { ...state.rubricConfig },
     totalScore: summary.totalScore,
     maxScore: summary.maxScore,
+    ...(summary.penaltyTotal > 0 ? { penaltyTotal: summary.penaltyTotal } : {}),
     turns: state.turns.map((turn) => ({
       ...turn,
       ...(turn.matchedFactIds
@@ -600,6 +1216,9 @@ export function finalizeSession(
         : {}),
       ...(turn.outcomes
         ? { outcomes: turn.outcomes.map((outcome) => ({ ...outcome })) }
+        : {}),
+      ...(turn.penalties
+        ? { penalties: turn.penalties.map((p) => ({ ...p })) }
         : {}),
     })),
   };
@@ -612,6 +1231,8 @@ export function finalizeSession(
     outOfOrderIds: summary.outOfOrderIds,
     pendingIds: summary.pendingIds,
     duplicateCount: summary.duplicateCount,
+    penaltyTotal: summary.penaltyTotal,
+    penaltyEvents: summary.penaltyEvents,
     outOfScriptQuestions: [...state.outOfScriptQuestions],
     summary,
   };
@@ -679,6 +1300,20 @@ export function extractOutOfScriptQuestions(record: OsceSessionRecord): string[]
     .map((turn) => turn.text);
 }
 
+export function extractPenaltyEventsFromRecord(record: OsceSessionRecord): PenaltyEvent[] {
+  const seen = new Set<string>();
+  const events: PenaltyEvent[] = [];
+  for (const turn of record.turns) {
+    if (!turn.penalties) continue;
+    for (const p of turn.penalties) {
+      if (seen.has(p.ruleId)) continue;
+      seen.add(p.ruleId);
+      events.push({ ...p });
+    }
+  }
+  return events;
+}
+
 export function exportSessionJson(record: OsceSessionRecord): string {
   return JSON.stringify(record, null, 2);
 }
@@ -713,6 +1348,9 @@ export function exportTranscriptMarkdown(
     (sum, item) => sum + item.duplicateCount,
     0,
   );
+  const penaltyEvents = extractPenaltyEventsFromRecord(record);
+  const penaltyTotal =
+    record.penaltyTotal ?? penaltyEvents.reduce((sum, p) => sum + p.penalty, 0);
 
   const lines: string[] = [
     `# Transcript OSCE — ${record.caseTitle}`,
@@ -720,7 +1358,7 @@ export function exportTranscriptMarkdown(
     `- **Mã ca bệnh:** \`${record.caseId}\` | **Trạm:** ${record.station}`,
     `- **Phiên:** \`${record.sessionId}\``,
     `- **Thời lượng:** ${formatClockSec(record.durationSec)} | **Còn lại:** ${formatClockSec(record.timeRemainingSec)}`,
-    `- **Điểm số:** ${record.totalScore} / ${record.maxScore}`,
+    `- **Điểm số:** ${record.totalScore} / ${record.maxScore}${penaltyTotal > 0 ? ` (đã trừ ${penaltyTotal}đ vi phạm quy tắc)` : ''}`,
     `- **Cấu hình chấm:** \`latePolicy=${record.rubricConfig.latePolicy}\`, \`defaultLatePenaltyRatio=${record.rubricConfig.defaultLatePenaltyRatio}\`, \`allowMultiIntentPerMessage=${record.rubricConfig.allowMultiIntentPerMessage}\`, \`matchThreshold=${record.rubricConfig.matchThreshold}\`, \`hintsEnabled=${record.rubricConfig.hintsEnabled}\``,
     '',
     '## 1. Diễn biến hội thoại',
@@ -795,6 +1433,18 @@ export function exportTranscriptMarkdown(
         : 'Không có'
     }`,
   );
+  if (penaltyEvents.length > 0) {
+    lines.push('', `## 4. Vi phạm quy tắc bị trừ điểm (-${penaltyTotal}đ)`, '');
+    for (const p of penaltyEvents) {
+      lines.push(
+        `- **${p.label}** (\`-${p.penalty}đ\`): mệnh đề \`${p.matchedClause}\` — ${p.reason}${p.sourceRef ? ` (Nguồn: ${p.sourceRef})` : ''}`,
+      );
+    }
+  }
+
+  if (record.scratchpadText && record.scratchpadText.trim().length > 0) {
+    lines.push('', '## 5. Bản nháp của học viên', '', record.scratchpadText.trim());
+  }
 
   return lines.join('\n');
 }

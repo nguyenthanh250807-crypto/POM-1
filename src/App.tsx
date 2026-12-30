@@ -2,38 +2,69 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Clock,
   Download,
   Edit3,
+  Eye,
+  EyeOff,
   FileJson,
+  FlaskConical,
   History,
+  Package,
   Play,
   Plus,
   Settings2,
+  ShieldCheck,
+  Shuffle,
   Stethoscope,
+  Timer,
   Trash2,
   Upload,
 } from 'lucide-react';
+import { BundleShareModal } from './components/BundleShareModal';
 import { CaseBuilderModal } from './components/CaseBuilderModal';
+import { CaseLinterModal } from './components/CaseLinterModal';
+import {
+  ExamCircuitModal,
+  ExamCircuitStatusBar,
+  type CircuitPlan,
+} from './components/ExamCircuitModal';
+import { LabCompareModal } from './components/LabCompareModal';
+import type { ManualReassignApplyResult } from './components/ManualReassignPanel';
 import QuizPanelShell from './components/QuizPanelShell';
 import { RoleplayWorkspace } from './components/RoleplayWorkspace';
 import { StationChecklistPanel } from './components/StationChecklistPanel';
 import { TranscriptReviewModal } from './components/TranscriptReviewModal';
+import { WeakSpotsSummaryCard } from './components/WeakSpotsSummaryCard';
 import { useQuizPanelLayout } from './hooks/useQuizPanelLayout';
 import {
+  DEFAULT_RUBRIC_CONFIG,
   DEFAULT_STATION_DURATION_SEC,
   STATION_META,
+  SYMPTOM_META,
+  SYMPTOM_ORDER,
+  type LateOrderPolicy,
   type OsceCase,
   type RubricConfig,
+  type SessionMode,
   type StationNumber,
+  type SymptomKey,
 } from './types/osce';
 import {
+  computeChecklistFromRecord,
   createInitialCaseState,
+  extractOutOfScriptQuestions,
+  extractPenaltyEventsFromRecord,
   formatClockSec,
   type CaseEngineState,
   type FinalizedSession,
 } from './utils/caseEngine';
 import {
+  clearSessionRecords,
   deleteCustomCase,
+  deleteSessionRecord,
   downloadJson,
   isValidOsceCase,
   loadOsceStore,
@@ -42,6 +73,11 @@ import {
   upsertCustomCase,
   type OsceStore,
 } from './utils/osceStorage';
+import {
+  isSoundEnabled,
+  playStationChime,
+  setSoundEnabled,
+} from './utils/stationChime';
 
 interface BuiltinCaseIndexEntry {
   caseId: string;
@@ -56,7 +92,13 @@ export default function App() {
   const [store, setStore] = useState<OsceStore>(() => loadOsceStore());
   const [builtinCases, setBuiltinCases] = useState<OsceCase[]>([]);
   const [selectedStation, setSelectedStation] = useState<StationNumber>(1);
+  const [station1Tab, setStation1Tab] = useState<'study' | 'exam'>('study');
+  const [selectedSymptom, setSelectedSymptom] = useState<SymptomKey>('dau_dau');
+  const [showLegacyDualCases, setShowLegacyDualCases] = useState(false);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
+  const [activeSessionMode, setActiveSessionMode] = useState<SessionMode>('study');
+  const [scratchpadText, setScratchpadText] = useState<string>('');
+  const [lastExamCaseId, setLastExamCaseId] = useState<string | null>(null);
   const [engineState, setEngineState] = useState<CaseEngineState | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
@@ -66,11 +108,24 @@ export default function App() {
   // Modals & notifications
   const [builderOpen, setBuilderOpen] = useState(false);
   const [editingCase, setEditingCase] = useState<OsceCase | null>(null);
+  const [bundleOpen, setBundleOpen] = useState(false);
+  const [linterCase, setLinterCase] = useState<OsceCase | null>(null);
+  const [circuitModalOpen, setCircuitModalOpen] = useState(false);
+  const [labCompareOpen, setLabCompareOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [reviewFinalized, setReviewFinalized] = useState<FinalizedSession | null>(null);
+  const [reviewCaseOverride, setReviewCaseOverride] = useState<OsceCase | null>(null);
   const [reviewEndedByTimeout, setReviewEndedByTimeout] = useState(false);
+  const [showAllSessions, setShowAllSessions] = useState(false);
+  const [confirmClearSessions, setConfirmClearSessions] = useState(false);
   const [freeContinueMode, setFreeContinueMode] = useState(false);
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err' | 'info'; text: string } | null>(null);
+
+  // Exam Circuit (multi-station) state
+  const [circuitPlan, setCircuitPlan] = useState<CircuitPlan | null>(null);
+  const [circuitLegIndex, setCircuitLegIndex] = useState<number>(0);
+  const [restRemainingSec, setRestRemainingSec] = useState<number | null>(null);
+  const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -85,7 +140,7 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     const base = import.meta.env.BASE_URL || '/';
-    fetch(`${base}cases/index.json`)
+    fetch(`${base}cases/index.json`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then(async (indexData: { cases?: BuiltinCaseIndexEntry[] } | null) => {
         if (!indexData || !Array.isArray(indexData.cases) || indexData.cases.length === 0) {
@@ -95,7 +150,9 @@ export default function App() {
         for (const entry of indexData.cases) {
           if (!entry || typeof entry.file !== 'string') continue;
           try {
-            const caseRes = await fetch(`${base}cases/${entry.file.replace(/^\/+/, '')}`);
+            const caseRes = await fetch(`${base}cases/${entry.file.replace(/^\/+/, '')}`, {
+              cache: 'no-store',
+            });
             if (!caseRes.ok) continue;
             const json: unknown = await caseRes.json();
             if (isValidOsceCase(json)) loaded.push(json);
@@ -115,7 +172,21 @@ export default function App() {
     };
   }, []);
 
-  // Merge custom cases (taking precedence on matching caseId) with built-in cases
+  // Rest countdown timer between circuit legs
+  useEffect(() => {
+    if (restRemainingSec === null || restRemainingSec <= 0) return;
+    const id = window.setInterval(() => {
+      setRestRemainingSec((prev) => {
+        if (prev === null || prev <= 1) {
+          if (soundOn) playStationChime('transition');
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [restRemainingSec, soundOn]);
+
   const allCases = useMemo<OsceCase[]>(() => {
     const customIds = new Set(store.customCases.map((c) => c.caseId));
     return [
@@ -123,6 +194,12 @@ export default function App() {
       ...builtinCases.filter((c) => !customIds.has(c.caseId)),
     ];
   }, [store.customCases, builtinCases]);
+
+  const casesById = useMemo(() => {
+    const map = new Map<string, OsceCase>();
+    for (const c of allCases) map.set(c.caseId, c);
+    return map;
+  }, [allCases]);
 
   const customCaseIdSet = useMemo(
     () => new Set(store.customCases.map((c) => c.caseId)),
@@ -132,6 +209,24 @@ export default function App() {
   const stationCases = useMemo(
     () => allCases.filter((c) => c.station === selectedStation),
     [allCases, selectedStation],
+  );
+
+  const pool16Cases = useMemo(
+    () => allCases.filter((c) => c.station === 1 && c.isPool16 === true),
+    [allCases],
+  );
+
+  const selectedSymptomCases = useMemo(
+    () =>
+      pool16Cases
+        .filter((c) => c.primarySymptom === selectedSymptom)
+        .sort((a, b) => (a.caseVariant ?? '').localeCompare(b.caseVariant ?? '')),
+    [pool16Cases, selectedSymptom],
+  );
+
+  const legacyStation1Cases = useMemo(
+    () => allCases.filter((c) => c.station === 1 && !c.isPool16),
+    [allCases],
   );
 
   const activeCase = useMemo(
@@ -159,21 +254,84 @@ export default function App() {
   }, []);
 
   const startCaseSession = useCallback(
-    (targetCase: OsceCase) => {
+    (targetCase: OsceCase, mode: SessionMode = 'study') => {
       setSelectedStation(targetCase.station);
       setActiveCaseId(targetCase.caseId);
+      setActiveSessionMode(mode);
+      setScratchpadText('');
       setEngineState(createInitialCaseState(targetCase, store.rubricConfig));
       setReviewFinalized(null);
       setReviewOpen(false);
       setReviewEndedByTimeout(false);
       setFreeContinueMode(false);
+      setPanelOpen(true);
       setNotice(null);
     },
     [store.rubricConfig],
   );
 
+  const startRandomExamSession = useCallback(() => {
+    if (pool16Cases.length === 0) {
+      setNotice({ kind: 'err', text: 'Chưa nạp được ngân hàng 16 tình huống Trạm 1.' });
+      return;
+    }
+    const candidates =
+      pool16Cases.length > 1 && lastExamCaseId
+        ? pool16Cases.filter((c) => c.caseId !== lastExamCaseId)
+        : pool16Cases;
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    setLastExamCaseId(chosen.caseId);
+    startCaseSession(chosen, 'exam');
+  }, [pool16Cases, lastExamCaseId, startCaseSession]);
+
+  const handleStartCircuit = useCallback(
+    (plan: CircuitPlan) => {
+      setCircuitModalOpen(false);
+      if (plan.legs.length === 0) return;
+      setCircuitPlan(plan);
+      setCircuitLegIndex(0);
+      setRestRemainingSec(null);
+      setSoundOn(plan.soundEnabled);
+      setSoundEnabled(plan.soundEnabled);
+      startCaseSession(plan.legs[0].caseItem);
+    },
+    [startCaseSession],
+  );
+
+  const handleNextCircuitStation = useCallback(() => {
+    if (!circuitPlan) return;
+    const nextIdx = circuitLegIndex + 1;
+    if (nextIdx >= circuitPlan.legs.length) {
+      setCircuitPlan(null);
+      setCircuitLegIndex(0);
+      setRestRemainingSec(null);
+      setActiveCaseId(null);
+      setEngineState(null);
+      setNotice({ kind: 'ok', text: 'Đã hoàn tất chuỗi chạy trạm liên hoàn!' });
+      return;
+    }
+    setCircuitLegIndex(nextIdx);
+    setRestRemainingSec(null);
+    if (soundOn) playStationChime('transition');
+    startCaseSession(circuitPlan.legs[nextIdx].caseItem);
+  }, [circuitPlan, circuitLegIndex, soundOn, startCaseSession]);
+
+  // Auto-advance when rest countdown hits 0
+  useEffect(() => {
+    if (restRemainingSec === 0 && circuitPlan) {
+      handleNextCircuitStation();
+    }
+  }, [restRemainingSec, circuitPlan, handleNextCircuitStation]);
+
+  const handleExitCircuit = useCallback(() => {
+    setCircuitPlan(null);
+    setCircuitLegIndex(0);
+    setRestRemainingSec(null);
+  }, []);
+
   const handleResetSession = useCallback(() => {
     if (!activeCase) return;
+    setScratchpadText('');
     setEngineState(createInitialCaseState(activeCase, store.rubricConfig));
     setReviewFinalized(null);
     setReviewOpen(false);
@@ -191,6 +349,38 @@ export default function App() {
     [],
   );
 
+  const handleApplyReassign = useCallback((result: ManualReassignApplyResult) => {
+    setReviewFinalized(result.reassignedSession);
+    setStore((prev) => {
+      const updatedCases = result.learnPattern
+        ? [
+            result.updatedCase,
+            ...prev.customCases.filter((c) => c.caseId !== result.updatedCase.caseId),
+          ]
+        : prev.customCases;
+      const updatedSessions = [
+        result.reassignedSession.record,
+        ...prev.sessions.filter(
+          (s) => s.sessionId !== result.reassignedSession.record.sessionId,
+        ),
+      ];
+      const next: OsceStore = {
+        ...prev,
+        updatedAt: new Date().toISOString(),
+        customCases: updatedCases,
+        sessions: updatedSessions,
+      };
+      saveOsceStore(next);
+      return next;
+    });
+    setNotice({
+      kind: 'ok',
+      text: result.learnPattern
+        ? `Đã gắn lại mục "${result.targetFactId}", chấm lại điểm và học mẫu câu mới.`
+        : `Đã gắn lại mục "${result.targetFactId}" và chấm lại điểm phiên này.`,
+    });
+  }, []);
+
   const handleSaveCase = useCallback(
     (nextCase: OsceCase) => {
       const nextStore = upsertCustomCase(store, nextCase);
@@ -207,6 +397,23 @@ export default function App() {
       }
     },
     [store, activeCaseId],
+  );
+
+  const handleImportBundleCases = useCallback(
+    (nextCases: OsceCase[], summaryText: string) => {
+      setStore((prev) => {
+        const next: OsceStore = {
+          ...prev,
+          updatedAt: new Date().toISOString(),
+          customCases: nextCases,
+        };
+        saveOsceStore(next);
+        return next;
+      });
+      setBundleOpen(false);
+      setNotice({ kind: 'ok', text: summaryText });
+    },
+    [],
   );
 
   const handleImportCaseFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -302,6 +509,92 @@ export default function App() {
     setNotice({ kind: 'info', text: 'Đã xóa tình huống khỏi bộ nhớ cục bộ.' });
   };
 
+  const handleDeleteSession = (sessionId: string) => {
+    const nextStore = deleteSessionRecord(store, sessionId);
+    setStore(nextStore);
+    if (reviewFinalized?.record.sessionId === sessionId) {
+      setReviewOpen(false);
+      setReviewFinalized(null);
+      setReviewCaseOverride(null);
+    }
+    setNotice({ kind: 'info', text: 'Đã xóa phiên thi khỏi lịch sử.' });
+  };
+
+  const handleClearAllSessions = () => {
+    const nextStore = clearSessionRecords(store);
+    setStore(nextStore);
+    setConfirmClearSessions(false);
+    setReviewOpen(false);
+    setReviewFinalized(null);
+    setReviewCaseOverride(null);
+    setNotice({ kind: 'info', text: 'Đã xóa toàn bộ lịch sử phiên thi.' });
+  };
+
+  const handleReviewPastSession = (record: OsceStore['sessions'][number]) => {
+    const targetCase = casesById.get(record.caseId);
+    if (!targetCase) {
+      setNotice({
+        kind: 'err',
+        text: `Không tìm thấy dữ liệu ca "${record.caseId}" để mở lại báo cáo.`,
+      });
+      return;
+    }
+    const checklist = computeChecklistFromRecord(record, targetCase);
+    const onTimeIds = checklist.filter((i) => i.outcome === 'on_time').map((i) => i.factId);
+    const skippedIds = checklist.filter((i) => i.outcome === 'skipped').map((i) => i.factId);
+    const lateRecoveredIds = checklist.filter((i) => i.outcome === 'late_recovered').map((i) => i.factId);
+    const outOfOrderIds = checklist.filter((i) => i.outcome === 'out_of_order').map((i) => i.factId);
+    const pendingIds = checklist.filter((i) => i.outcome === 'pending').map((i) => i.factId);
+    const duplicateCount = checklist.reduce((sum, i) => sum + i.duplicateCount, 0);
+    const penaltyEvents = extractPenaltyEventsFromRecord(record);
+    const penaltyTotal = record.penaltyTotal ?? penaltyEvents.reduce((s, p) => s + p.penalty, 0);
+    const answeredTotal = onTimeIds.length + lateRecoveredIds.length + outOfOrderIds.length;
+    const patientQuestionIds = checklist
+      .filter((i) => i.direction === 'patient_asks')
+      .map((i) => i.factId);
+    const patientAnsweredIds = checklist
+      .filter(
+        (i) =>
+          i.direction === 'patient_asks' &&
+          (i.outcome === 'on_time' ||
+            i.outcome === 'late_recovered' ||
+            i.outcome === 'out_of_order'),
+      )
+      .map((i) => i.factId);
+
+    setReviewCaseOverride(targetCase);
+    setReviewEndedByTimeout(record.timeRemainingSec === 0);
+    setReviewFinalized({
+      record,
+      onTimeIds,
+      skippedIds,
+      lateRecoveredIds,
+      outOfOrderIds,
+      pendingIds,
+      duplicateCount,
+      penaltyTotal,
+      penaltyEvents,
+      outOfScriptQuestions: extractOutOfScriptQuestions(record),
+      summary: {
+        totalScore: record.totalScore,
+        maxScore: record.maxScore,
+        penaltyTotal,
+        penaltyEvents,
+        pendingIds,
+        onTimeIds,
+        skippedIds,
+        lateRecoveredIds,
+        outOfOrderIds,
+        duplicateCount,
+        sequenceAccuracy:
+          answeredTotal > 0 ? Math.round((onTimeIds.length / answeredTotal) * 100) : null,
+        patientQuestionIds,
+        patientAnsweredIds,
+      },
+    });
+    setReviewOpen(true);
+  };
+
   const stationMeta = STATION_META[selectedStation];
 
   return (
@@ -336,7 +629,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <input
             ref={fileInputRef}
             type="file"
@@ -344,6 +637,33 @@ export default function App() {
             onChange={handleImportCaseFile}
             className="hidden"
           />
+          <button
+            type="button"
+            onClick={() => setLabCompareOpen(true)}
+            title="So sánh trực tiếp Prod vs Bản A / B / C"
+            className="inline-flex items-center gap-1 rounded-lg border border-violet-400/40 bg-violet-500/15 px-2.5 py-1.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/25"
+          >
+            <FlaskConical className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">So sánh A/B/C</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setCircuitModalOpen(true)}
+            title="Chạy liên hoàn 3 trạm"
+            className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+          >
+            <Timer className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Chuỗi 3 trạm</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setBundleOpen(true)}
+            title="Xuất/nhập bộ đề nhóm học (Bundle JSON)"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#0b0f17] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-[#7DD1FF]/50 hover:text-[#7DD1FF]"
+          >
+            <Package className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Bộ đề</span>
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -375,6 +695,25 @@ export default function App() {
           ) : null}
         </div>
       </header>
+
+      {/* Active Exam Circuit Status Bar */}
+      {circuitPlan ? (
+        <ExamCircuitStatusBar
+          plan={circuitPlan}
+          currentLegIndex={circuitLegIndex}
+          restRemainingSec={restRemainingSec}
+          isLastLegComplete={
+            circuitLegIndex >= circuitPlan.legs.length - 1 && Boolean(reviewFinalized)
+          }
+          onNextStation={handleNextCircuitStation}
+          onExitCircuit={handleExitCircuit}
+          soundEnabled={soundOn}
+          onToggleSound={(enabled) => {
+            setSoundOn(enabled);
+            setSoundEnabled(enabled);
+          }}
+        />
+      ) : null}
 
       {/* Station tabs bar (shown in library view) */}
       {!activeCase ? (
@@ -429,8 +768,12 @@ export default function App() {
             onEngineStateChange={setEngineState}
             onSessionFinalized={handleSessionFinalized}
             onResetSession={handleResetSession}
+            sessionMode={activeSessionMode}
+            scratchpadText={scratchpadText}
             isFreeContinueMode={freeContinueMode}
+            isSubmitted={Boolean(reviewFinalized)}
             onOpenReview={reviewFinalized ? () => setReviewOpen(true) : undefined}
+            onContinueFreeText={() => setFreeContinueMode(true)}
             className="min-h-0 min-w-0 flex-1"
           />
 
@@ -443,8 +786,14 @@ export default function App() {
               bottomHeight={panelLayout.bottomHeight}
               floatRect={panelLayout.floatRect}
               containerRef={stageRef}
-              title="Bảng kiểm & Cấu hình"
-              compactSummary={`Trạm ${activeCase.station} · ${engineState.rubricState.totalScore}/${engineState.rubricState.maxScore}đ`}
+              title={reviewFinalized ? 'Bản nháp & Kết quả' : 'Bản nháp & Gợi ý'}
+              compactSummary={
+                reviewFinalized
+                  ? `Trạm ${activeCase.station} · ${engineState.rubricState.totalScore}/${engineState.rubricState.maxScore}đ`
+                  : activeSessionMode === 'exam'
+                    ? 'Trạm 1 · Thi ẩn danh'
+                    : `Trạm ${activeCase.station} · Phần học`
+              }
               onChangeDockMode={panelLayout.setDockMode}
               onToggleCollapsed={panelLayout.toggleCollapsed}
               onResizeSide={panelLayout.setSideWidth}
@@ -452,13 +801,16 @@ export default function App() {
               onChangeFloatRect={panelLayout.setFloatRect}
               onResetLayout={panelLayout.resetPanelLayout}
               onClose={() => setPanelOpen(false)}
-              closeTitle="Ẩn khung bảng kiểm"
+              closeTitle="Ẩn khung bên"
             >
               <StationChecklistPanel
                 osceCase={activeCase}
                 rubricState={engineState.rubricState}
                 rubricConfig={store.rubricConfig}
-                onRubricConfigChange={handleRubricConfigChange}
+                isSubmitted={Boolean(reviewFinalized)}
+                sessionMode={activeSessionMode}
+                scratchpadText={scratchpadText}
+                onScratchpadChange={setScratchpadText}
               />
             </QuizPanelShell>
           ) : null}
@@ -495,7 +847,7 @@ export default function App() {
                   <p className="mt-1 text-xs text-slate-400">{stationMeta.description}</p>
                 </div>
                 <span className="rounded-full border border-[#7DD1FF]/35 bg-[#7DD1FF]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#7DD1FF]">
-                  06:00 · Gợi ý TẮT · Hỏi bù: {store.rubricConfig.latePolicy}
+                  06:00 · Đồng hồ: {store.rubricConfig.showTimer ? 'HIỆN' : 'ẨN'} · BN trả lời: {store.rubricConfig.deductTimeOnPatientReply !== false ? '-5→10s' : '0s'}
                 </span>
               </div>
 
@@ -510,8 +862,533 @@ export default function App() {
               ) : null}
             </div>
 
+            {/* Global Settings for ALL 3 Stations (set BEFORE entering a station) */}
+            <section className="rounded-2xl border border-slate-800 bg-[#0f1623] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#7DD1FF]">
+                    <Settings2 className="h-3.5 w-3.5" />
+                    Cài đặt chung cho cả 3 trạm (chọn trước khi thi)
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    Điểm số, đúng thứ tự và lượt hỏi lặp chỉ hiện sau khi hết 6 phút hoặc nộp bài; chính sách hỏi muộn luôn hiển thị nhắc trước.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleRubricConfigChange({ ...DEFAULT_RUBRIC_CONFIG })}
+                  className="rounded-lg border border-slate-700 bg-[#0b0f17] px-2.5 py-1 text-[11px] text-slate-300 hover:border-[#7DD1FF]/50 hover:text-[#7DD1FF]"
+                >
+                  Đặt mặc định
+                </button>
+              </div>
+
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="space-y-1.5 rounded-xl border border-slate-800 bg-[#0b0f17] p-3">
+                  <div className="text-[11px] font-semibold text-slate-200">
+                    Chính sách hỏi muộn
+                  </div>
+                  <div className="grid grid-cols-3 gap-1">
+                    {(
+                      [
+                        { value: 'deduct', label: 'Trừ điểm' },
+                        { value: 'ignore', label: 'Bỏ qua' },
+                        { value: 'full', label: 'Đủ điểm' },
+                      ] as Array<{ value: LateOrderPolicy; label: string }>
+                    ).map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          handleRubricConfigChange({
+                            ...store.rubricConfig,
+                            latePolicy: opt.value,
+                          })
+                        }
+                        className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                          store.rubricConfig.latePolicy === opt.value
+                            ? 'bg-[#7DD1FF]/20 text-[#7DD1FF] ring-1 ring-[#7DD1FF]/60'
+                            : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  {store.rubricConfig.latePolicy === 'deduct' ? (
+                    <label className="block pt-1">
+                      <div className="flex justify-between text-[10px] text-slate-400">
+                        <span>Tỉ lệ trừ khi hỏi muộn</span>
+                        <span className="font-mono font-bold text-[#7DD1FF]">
+                          -{Math.round(store.rubricConfig.defaultLatePenaltyRatio * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={5}
+                        value={Math.round(store.rubricConfig.defaultLatePenaltyRatio * 100)}
+                        onChange={(e) =>
+                          handleRubricConfigChange({
+                            ...store.rubricConfig,
+                            defaultLatePenaltyRatio: Number(e.target.value) / 100,
+                          })
+                        }
+                        className="mt-1 w-full accent-[#7DD1FF]"
+                      />
+                    </label>
+                  ) : null}
+                </div>
+
+                <div className="space-y-2 rounded-xl border border-slate-800 bg-[#0b0f17] p-3 text-[11px]">
+                  <label className="flex cursor-pointer items-center justify-between gap-2 text-slate-200">
+                    <span className="inline-flex items-center gap-1.5">
+                      {store.rubricConfig.showTimer ? (
+                        <Eye className="h-3.5 w-3.5 text-[#7DD1FF]" aria-hidden="true" />
+                      ) : (
+                        <EyeOff className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                      )}
+                      Hiện đồng hồ đếm ngược (06:00)
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={store.rubricConfig.showTimer === true}
+                      onChange={(e) =>
+                        handleRubricConfigChange({
+                          ...store.rubricConfig,
+                          showTimer: e.target.checked,
+                        })
+                      }
+                      className="h-4 w-4 accent-[#7DD1FF]"
+                    />
+                  </label>
+                  <label className="flex cursor-pointer items-center justify-between gap-2 text-slate-200">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                      BN trả lời trừ 5–10 giây
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={store.rubricConfig.deductTimeOnPatientReply !== false}
+                      onChange={(e) =>
+                        handleRubricConfigChange({
+                          ...store.rubricConfig,
+                          deductTimeOnPatientReply: e.target.checked,
+                        })
+                      }
+                      className="h-4 w-4 accent-[#7DD1FF]"
+                    />
+                  </label>
+                  <label className="flex cursor-pointer items-center justify-between gap-2 text-slate-200">
+                    <span>Cho phép nhiều ý / 1 tin nhắn</span>
+                    <input
+                      type="checkbox"
+                      checked={store.rubricConfig.allowMultiIntentPerMessage}
+                      onChange={(e) =>
+                        handleRubricConfigChange({
+                          ...store.rubricConfig,
+                          allowMultiIntentPerMessage: e.target.checked,
+                        })
+                      }
+                      className="h-4 w-4 accent-[#7DD1FF]"
+                    />
+                  </label>
+                  <label className="flex cursor-pointer items-center justify-between gap-2 text-slate-200">
+                    <span>Gợi ý bước tiếp theo (2–3 từ)</span>
+                    <input
+                      type="checkbox"
+                      checked={store.rubricConfig.hintsEnabled}
+                      onChange={(e) =>
+                        handleRubricConfigChange({
+                          ...store.rubricConfig,
+                          hintsEnabled: e.target.checked,
+                        })
+                      }
+                      className="h-4 w-4 accent-[#7DD1FF]"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex flex-col justify-center rounded-xl border border-slate-800 bg-[#0b0f17] p-3">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-medium text-slate-200">Ngưỡng khớp từ khóa</span>
+                    <span className="font-mono font-bold text-[#7DD1FF]">
+                      {store.rubricConfig.matchThreshold.toFixed(2)}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={0.95}
+                    step={0.05}
+                    value={store.rubricConfig.matchThreshold}
+                    onChange={(e) =>
+                      handleRubricConfigChange({
+                        ...store.rubricConfig,
+                        matchThreshold: Number(e.target.value),
+                      })
+                    }
+                    className="mt-2 w-full accent-[#7DD1FF]"
+                  />
+                  <span
+                    className={`mt-1 text-[10px] ${
+                      store.rubricConfig.matchThreshold < 0.5
+                        ? 'font-semibold text-amber-300'
+                        : 'text-slate-500'
+                    }`}
+                  >
+                    {store.rubricConfig.matchThreshold < 0.5
+                      ? 'Cảnh báo: ngưỡng < 0.50 dễ nhận nhầm ý! Bấm "Đặt mặc định" về 0.60.'
+                      : 'Khuyên dùng: 0.55–0.60 (thấp quá dễ nhận nhầm).'}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            {/* Weak Spots Summary Card across completed sessions (thu gọn mặc định) */}
+            <WeakSpotsSummaryCard
+              sessions={store.sessions}
+              casesById={casesById}
+              hideWhenEmpty
+              defaultExpanded={false}
+              onClearHistory={handleClearAllSessions}
+              onSelectCase={(cid) => {
+                const found = casesById.get(cid);
+                if (found) startCaseSession(found);
+              }}
+            />
+
             {/* Station Cases */}
-            {stationCases.length > 0 ? (
+            {selectedStation === 1 ? (
+              <div className="space-y-4">
+                {/* Bộ chuyển Phần học (8 triệu chứng × 2 ca) vs Phần thi (Ngẫu nhiên 1/16 ẩn danh) */}
+                <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-[#0f1623] p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setStation1Tab('study')}
+                    className={`flex flex-col items-center justify-center rounded-xl px-3 py-2.5 text-center transition ${
+                      station1Tab === 'study'
+                        ? 'bg-[#7DD1FF]/20 text-[#7DD1FF] ring-1 ring-[#7DD1FF]/60'
+                        : 'text-slate-300 hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <span className="text-xs font-bold sm:text-sm">Phần học</span>
+                    <span className="text-[10px] opacity-80">
+                      Chọn 1 trong 8 triệu chứng (×2 ca khác biệt)
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStation1Tab('exam')}
+                    className={`flex flex-col items-center justify-center rounded-xl px-3 py-2.5 text-center transition ${
+                      station1Tab === 'exam'
+                        ? 'bg-violet-500/25 text-violet-200 ring-1 ring-violet-400/60'
+                        : 'text-slate-300 hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold sm:text-sm">
+                      <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                      Phần thi
+                    </span>
+                    <span className="text-[10px] opacity-80">
+                      Ngẫu nhiên ẩn danh 1 / {pool16Cases.length} tình huống
+                    </span>
+                  </button>
+                </div>
+
+                {station1Tab === 'exam' ? (
+                  <section className="rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-950/35 to-[#0f1623] p-5">
+                    <div className="mx-auto max-w-xl space-y-4 text-center">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/40 bg-violet-500/15 px-3 py-1 text-[11px] font-semibold text-violet-200">
+                        <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                        Chế độ thi thực tế · {pool16Cases.length} tình huống ẩn danh
+                      </span>
+                      <h3 className="text-lg font-bold text-slate-100">
+                        Trạm 1 · Thi ngẫu nhiên (không biết trước đề)
+                      </h3>
+                      <p className="text-xs leading-relaxed text-slate-300">
+                        Hệ thống sẽ bốc ngẫu nhiên <strong>1 trong 16 tình huống</strong> (8 triệu chứng × 2 ca A/B khác biệt hoàn toàn về tuổi, nghề, địa chỉ; mỗi ca có <strong>2 triệu chứng chính</strong> đi kèm hợp lý). Trong lúc thi bạn sẽ <strong>không thấy tên bệnh nhân hay triệu chứng</strong>, không có gợi ý, không tạm dừng. Đúng phút thứ <strong>06:00</strong> phiên tự động kết thúc, mở báo cáo đánh giá &amp; bật nhãn tốt/xấu/hỏi lặp ngay trên từng tin nhắn.
+                      </p>
+
+                      <div className="flex flex-wrap justify-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleRubricConfigChange({
+                              ...store.rubricConfig,
+                              showTimer: !store.rubricConfig.showTimer,
+                            })
+                          }
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                            store.rubricConfig.showTimer
+                              ? 'border-[#7DD1FF]/55 bg-[#7DD1FF]/15 text-[#7DD1FF]'
+                              : 'border-slate-700 bg-[#0b0f17] text-slate-200 hover:border-slate-500'
+                          }`}
+                        >
+                          {store.rubricConfig.showTimer ? (
+                            <>
+                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                              Hiện đồng hồ: ĐANG BẬT
+                            </>
+                          ) : (
+                            <>
+                              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                              Ẩn đồng hồ (thi thực tế): MẶC ĐỊNH
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleRubricConfigChange({
+                              ...store.rubricConfig,
+                              deductTimeOnPatientReply:
+                                store.rubricConfig.deductTimeOnPatientReply === false,
+                            })
+                          }
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                            store.rubricConfig.deductTimeOnPatientReply !== false
+                              ? 'border-amber-400/50 bg-amber-500/15 text-amber-200'
+                              : 'border-slate-700 bg-[#0b0f17] text-slate-400'
+                          }`}
+                        >
+                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                          BN trả lời -5→10s:{' '}
+                          {store.rubricConfig.deductTimeOnPatientReply !== false ? 'BẬT' : 'TẮT'}
+                        </button>
+                      </div>
+
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={startRandomExamSession}
+                          disabled={pool16Cases.length === 0}
+                          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-violet-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:bg-violet-300 disabled:opacity-45"
+                        >
+                          <Shuffle className="h-4 w-4" aria-hidden="true" />
+                          Bắt đầu thi ngẫu nhiên (1/{pool16Cases.length})
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                ) : (
+                  <div className="space-y-4">
+                    {/* Lưới chọn 1 trong 8 triệu chứng */}
+                    <section className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-slate-200">
+                          Chọn 1 trong 8 triệu chứng chính ({pool16Cases.length} ca)
+                        </span>
+                        <span className="text-[11px] text-slate-400">
+                          Mỗi triệu chứng có 2 ca A/B khác biệt hoàn toàn hành chính &amp; bệnh cảnh
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {SYMPTOM_ORDER.map((symKey) => {
+                          const meta = SYMPTOM_META[symKey];
+                          const active = selectedSymptom === symKey;
+                          const count = pool16Cases.filter((c) => c.primarySymptom === symKey).length;
+                          return (
+                            <button
+                              key={symKey}
+                              type="button"
+                              onClick={() => setSelectedSymptom(symKey)}
+                              className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${
+                                active
+                                  ? 'border-[#7DD1FF]/70 bg-[#7DD1FF]/15 text-[#7DD1FF]'
+                                  : 'border-slate-800 bg-[#0f1623] text-slate-200 hover:border-slate-600'
+                              }`}
+                            >
+                              <div className="flex w-full items-center justify-between gap-1">
+                                <span className="text-xs font-bold">{meta.label}</span>
+                                <span className="rounded bg-slate-800/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                                  {count} ca
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+
+                    {/* 2 ca A & B của triệu chứng đang chọn */}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {selectedSymptomCases.map((c) => {
+                        const patientAskCount = c.facts.filter(
+                          (f) => (f.direction ?? 'doctor_asks') === 'patient_asks',
+                        ).length;
+                        const isRetired = c.facts.some((f) => f.id === 'b3_nghe_truoc_huu');
+                        const isCustom = customCaseIdSet.has(c.caseId);
+                        return (
+                          <article
+                            key={c.caseId}
+                            className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0f1623] p-4 transition hover:border-[#7DD1FF]/45"
+                          >
+                            <div>
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="rounded bg-[#7DD1FF]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#7DD1FF]">
+                                    Ca {c.caseVariant ?? '·'}
+                                  </span>
+                                  <h3 className="text-sm font-semibold text-slate-100">
+                                    {SYMPTOM_META[selectedSymptom].label}
+                                    {c.secondarySymptom
+                                      ? ` + ${SYMPTOM_META[c.secondarySymptom].label}`
+                                      : ''}{' '}
+                                    · {c.patientProfile.displayName}
+                                  </h3>
+                                </div>
+                                <span className="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                                  {formatClockSec(c.durationSec)}
+                                </span>
+                              </div>
+                              <p className="mt-1.5 text-xs text-slate-400">
+                                {c.patientProfile.personaNote}
+                              </p>
+                              <div className="mt-2 flex flex-wrap gap-1.5 text-[10px]">
+                                <span className="rounded-full border border-slate-700 bg-[#0b0f17] px-2 py-0.5 text-slate-300">
+                                  {c.facts.length} mục bảng kiểm
+                                </span>
+                                {isRetired ? (
+                                  <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-amber-200">
+                                    Nghỉ hưu (hỏi việc trước hưu)
+                                  </span>
+                                ) : null}
+                                {patientAskCount > 0 ? (
+                                  <span className="rounded-full border border-violet-400/40 bg-violet-500/15 px-2 py-0.5 text-violet-200">
+                                    {patientAskCount} câu BN hỏi lại
+                                  </span>
+                                ) : null}
+                                {c.forbiddenRules && c.forbiddenRules.length > 0 ? (
+                                  <span className="rounded-full border border-rose-400/40 bg-rose-500/15 px-2 py-0.5 text-rose-200">
+                                    Có quy tắc chống hỏi sai
+                                  </span>
+                                ) : null}
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => startCaseSession(c, 'study')}
+                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#7DD1FF] px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-sky-300"
+                              >
+                                <Play className="h-3.5 w-3.5" />
+                                Vào học Ca {c.caseVariant ?? ''}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setLinterCase(c)}
+                                title="Kiểm tra lỗi bảng kiểm & Dry-run matcher"
+                                className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-[#0b0f17] p-2 text-emerald-300 hover:border-emerald-400/50"
+                              >
+                                <ShieldCheck className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingCase(c);
+                                  setBuilderOpen(true);
+                                }}
+                                title="Chỉnh sửa ca bệnh / bảng kiểm"
+                                className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-[#0b0f17] p-2 text-slate-300 hover:border-[#7DD1FF]/50 hover:text-[#7DD1FF]"
+                              >
+                                <Edit3 className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => downloadJson(`${c.caseId}.json`, c)}
+                                title="Xuất JSON"
+                                className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-[#0b0f17] p-2 text-slate-300 hover:border-[#7DD1FF]/50 hover:text-[#7DD1FF]"
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                              </button>
+                              {isCustom ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteCase(c.caseId)}
+                                  title="Xóa tình huống"
+                                  className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-[#0b0f17] p-2 text-slate-400 hover:border-rose-400/50 hover:text-rose-300"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              ) : null}
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+
+                    {/* 4 tình huống ghép 2 triệu chứng tham khảo thêm */}
+                    {legacyStation1Cases.length > 0 ? (
+                      <section className="rounded-2xl border border-slate-800 bg-[#0f1623]/70">
+                        <button
+                          type="button"
+                          onClick={() => setShowLegacyDualCases((v) => !v)}
+                          className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-slate-300 hover:text-slate-100"
+                        >
+                          <span>
+                            Tình huống ghép 2 triệu chứng / tùy chỉnh ({legacyStation1Cases.length} ca — không nằm trong bốc ngẫu nhiên 1/16)
+                          </span>
+                          {showLegacyDualCases ? (
+                            <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </button>
+                        {showLegacyDualCases ? (
+                          <div className="grid gap-3 border-t border-slate-800 p-3 sm:grid-cols-2">
+                            {legacyStation1Cases.map((c) => {
+                              const isCustom = customCaseIdSet.has(c.caseId);
+                              return (
+                                <article
+                                  key={c.caseId}
+                                  className="flex flex-col justify-between gap-2 rounded-xl border border-slate-800 bg-[#0b0f17] p-3"
+                                >
+                                  <div>
+                                    <h4 className="text-xs font-semibold text-slate-100">{c.title}</h4>
+                                    <p className="mt-0.5 text-[11px] text-slate-400">
+                                      BN: {c.patientProfile.displayName} · {c.facts.length} mục
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => startCaseSession(c, 'study')}
+                                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-[#7DD1FF] hover:bg-slate-700"
+                                    >
+                                      <Play className="h-3 w-3" />
+                                      Luyện ca này
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => downloadJson(`${c.caseId}.json`, c)}
+                                      className="rounded-lg border border-slate-700 p-1.5 text-slate-300 hover:border-[#7DD1FF]/50"
+                                    >
+                                      <Download className="h-3 w-3" />
+                                    </button>
+                                    {isCustom ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteCase(c.caseId)}
+                                        className="rounded-lg border border-slate-700 p-1.5 text-slate-400 hover:text-rose-300"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                </article>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+                      </section>
+                    ) : null}
+                  </div>
+                )}
+              </div>
+            ) : stationCases.length > 0 ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {stationCases.map((c) => {
                   const patientAskCount = c.facts.filter(
@@ -542,6 +1419,11 @@ export default function App() {
                               {patientAskCount} câu BN hỏi lại
                             </span>
                           ) : null}
+                          {c.forbiddenRules && c.forbiddenRules.length > 0 ? (
+                            <span className="rounded-full border border-rose-400/40 bg-rose-500/15 px-2 py-0.5 text-rose-200">
+                              {c.forbiddenRules.length} quy tắc trừ điểm
+                            </span>
+                          ) : null}
                         </div>
                       </div>
 
@@ -553,6 +1435,14 @@ export default function App() {
                         >
                           <Play className="h-3.5 w-3.5" />
                           Vào trạm
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLinterCase(c)}
+                          title="Kiểm tra lỗi bảng kiểm & Dry-run matcher"
+                          className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-[#0b0f17] p-2 text-emerald-300 hover:border-emerald-400/50"
+                        >
+                          <ShieldCheck className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
@@ -595,7 +1485,7 @@ export default function App() {
                   Chưa có tình huống nào cho Trạm {selectedStation}
                 </p>
                 <p className="mt-1 max-w-md text-xs text-slate-400">
-                  Repo giữ trống để tuân thủ quy tắc trung thực y khoa (không tự bịa ca bệnh). Bấm <strong>Tạo ca</strong> để dán danh sách ý từ bảng kiểm vào bộ lọc đa đáp án, hoặc <strong>Nhập JSON</strong>.
+                  Repo giữ trống để tuân thủ quy tắc trung thực y khoa (không tự bịa ca bệnh). Bấm <strong>Tạo ca</strong> để dán danh sách ý vào bộ lọc đa đáp án, <strong>Nhập JSON</strong>, hoặc bấm <strong>So sánh A/B/C</strong> ở thanh trên để thử nghiệm ngay 4 engine!
                 </p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   <button
@@ -611,6 +1501,14 @@ export default function App() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => setLabCompareOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/40 bg-violet-500/15 px-3.5 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/25"
+                  >
+                    <FlaskConical className="h-3.5 w-3.5" />
+                    Mở thử nghiệm A/B/C/Prod
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => handleDownloadTemplate(selectedStation)}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#0b0f17] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-[#7DD1FF]/50 hover:text-[#7DD1FF]"
                   >
@@ -621,30 +1519,86 @@ export default function App() {
               </div>
             )}
 
-            {/* Recent completed sessions */}
+            {/* Recent completed sessions (xem lại & xóa) */}
             {store.sessions.length > 0 ? (
               <section className="rounded-2xl border border-slate-800 bg-[#0f1623] p-4">
-                <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  <History className="h-3.5 w-3.5 text-[#7DD1FF]" />
-                  Các phiên đã hoàn thành gần đây ({store.sessions.length})
-                </h3>
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <History className="h-3.5 w-3.5 text-[#7DD1FF]" />
+                    Lịch sử thi &amp; luyện tập ({store.sessions.length})
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {store.sessions.length > 5 ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllSessions((prev) => !prev)}
+                        className="rounded-lg border border-slate-700 bg-[#0b0f17] px-2 py-1 text-[11px] font-medium text-slate-300 hover:border-[#7DD1FF]/50 hover:text-[#7DD1FF]"
+                      >
+                        {showAllSessions ? 'Thu gọn' : `Xem tất cả (${store.sessions.length})`}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!confirmClearSessions) {
+                          setConfirmClearSessions(true);
+                          window.setTimeout(() => setConfirmClearSessions(false), 3500);
+                          return;
+                        }
+                        handleClearAllSessions();
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+                        confirmClearSessions
+                          ? 'border-rose-400/70 bg-rose-500/20 text-rose-100'
+                          : 'border-slate-700 bg-[#0b0f17] text-slate-400 hover:border-rose-400/50 hover:text-rose-200'
+                      }`}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      {confirmClearSessions ? 'Bấm lần nữa để xóa hết' : 'Xóa tất cả'}
+                    </button>
+                  </div>
+                </div>
                 <div className="space-y-1.5">
-                  {store.sessions.slice(0, 6).map((s) => (
+                  {(showAllSessions ? store.sessions : store.sessions.slice(0, 5)).map((s) => (
                     <div
                       key={s.sessionId}
                       className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#0b0f17] px-3 py-2 text-xs"
                     >
-                      <div className="min-w-0">
-                        <span className="mr-2 rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-[#7DD1FF]">
+                      <div className="min-w-0 flex-1">
+                        <span className="mr-1.5 rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-[#7DD1FF]">
                           Trạm {s.station}
                         </span>
+                        {s.mode === 'exam' ? (
+                          <span className="mr-1.5 rounded border border-violet-400/35 bg-violet-500/15 px-1.5 py-0.5 text-[10px] text-violet-200">
+                            Thi
+                          </span>
+                        ) : null}
                         <span className="font-medium text-slate-200">{s.caseTitle}</span>
                       </div>
-                      <div className="flex items-center gap-3 font-mono text-[11px] text-slate-400">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-400">
                         <span className="text-[#7DD1FF]">
                           {s.totalScore}/{s.maxScore}đ
                         </span>
+                        {s.replyTimeDeductedSec ? (
+                          <span className="text-amber-300">BN -{s.replyTimeDeductedSec}s</span>
+                        ) : null}
                         <span>còn {formatClockSec(s.timeRemainingSec)}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleReviewPastSession(s)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#7DD1FF]/35 bg-[#7DD1FF]/10 px-2 py-1 font-sans text-[11px] font-medium text-[#7DD1FF] hover:bg-[#7DD1FF]/20"
+                        >
+                          <Eye className="h-3 w-3" />
+                          Xem lại
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSession(s.sessionId)}
+                          title="Xóa phiên này"
+                          className="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-[#0f1623] p-1 text-slate-400 hover:border-rose-400/50 hover:text-rose-300"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -655,7 +1609,7 @@ export default function App() {
         </main>
       )}
 
-      {/* Case Builder Modal (with smart multi-idea filter) */}
+      {/* Case Builder Modal */}
       <CaseBuilderModal
         isOpen={builderOpen}
         onClose={() => {
@@ -667,18 +1621,57 @@ export default function App() {
         onSaveCase={handleSaveCase}
       />
 
-      {/* Transcript Review Modal */}
-      {activeCase ? (
+      {/* Bundle Share Modal */}
+      <BundleShareModal
+        isOpen={bundleOpen}
+        onClose={() => setBundleOpen(false)}
+        cases={store.customCases}
+        onImportCases={handleImportBundleCases}
+      />
+
+      {/* Case Linter & Dry-Run Modal */}
+      <CaseLinterModal
+        isOpen={linterCase !== null}
+        onClose={() => setLinterCase(null)}
+        osceCase={linterCase}
+      />
+
+      {/* Exam Circuit Modal */}
+      <ExamCircuitModal
+        isOpen={circuitModalOpen}
+        cases={allCases}
+        onClose={() => setCircuitModalOpen(false)}
+        onStartCircuit={handleStartCircuit}
+      />
+
+      {/* Live A/B/C/Prod Compare Modal */}
+      <LabCompareModal
+        isOpen={labCompareOpen}
+        onClose={() => setLabCompareOpen(false)}
+        activeCase={activeCase}
+        rubricConfig={store.rubricConfig}
+      />
+
+      {/* Transcript Review Modal (with Timeline, Manual Reassign, Print/PDF) */}
+      {(reviewCaseOverride ?? activeCase) ? (
         <TranscriptReviewModal
           isOpen={reviewOpen}
-          onClose={() => setReviewOpen(false)}
-          finalized={reviewFinalized}
-          osceCase={activeCase}
-          endedByTimeout={reviewEndedByTimeout}
-          onContinueFreeText={() => {
-            setFreeContinueMode(true);
+          onClose={() => {
             setReviewOpen(false);
+            setReviewCaseOverride(null);
           }}
+          finalized={reviewFinalized}
+          osceCase={(reviewCaseOverride ?? activeCase)!}
+          endedByTimeout={reviewEndedByTimeout}
+          onContinueFreeText={
+            reviewCaseOverride
+              ? undefined
+              : () => {
+                  setFreeContinueMode(true);
+                  setReviewOpen(false);
+                }
+          }
+          onApplyReassign={reviewCaseOverride ? undefined : handleApplyReassign}
         />
       ) : null}
     </div>

@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "language": "vi",
+  "note": "Từ điển nhóm đồng nghĩa giao tiếp tiếng Việt phổ thông cho pom1-osce. Không chứa chẩn đoán, tên/liều thuốc hay dữ kiện Trạm 3.",
+  "groups": [
+    {
+      "id": "greeting",
+      "label": "Chào hỏi & giới thiệu",
+      "phrases": [
+        "xin chào",
+        "chào hỏi",
+        "chào anh",
+        "chào chị",
+        "chào cô",
+        "chào chú",
+        "chào bác",
+        "tự giới thiệu",
+        "giới thiệu tên"
+      ]
+    },
+    {
+      "id": "identity_name",
+      "label": "Xác nhận họ tên",
+      "phrases": [
+        "họ và tên",
+        "họ tên",
+        "tên đầy đủ",
+        "tên là gì",
+        "xác nhận họ tên",
+        "xác nhận tên"
+      ]
+    },
+    {
+      "id": "identity_age",
+      "label": "Hỏi tuổi & năm sinh",
+      "phrases": [
+        "bao nhiêu tuổi",
+        "mấy tuổi",
+        "năm sinh",
+        "sinh năm bao nhiêu",
+        "tuổi hiện tại"
+      ]
+    },
+    {
+      "id": "identity_occupation",
+      "label": "Hỏi nghề nghiệp & công việc",
+      "phrases": [
+        "nghề nghiệp",
+        "công việc",
+        "làm nghề gì",
+        "làm việc gì",
+        "đang làm công việc gì",
+        "công việc hằng ngày"
+      ]
+    },
+    {
+      "id": "identity_address",
+      "label": "Hỏi địa chỉ & nơi ở",
+      "phrases": [
+        "địa chỉ",
+        "nơi ở",
+        "đang sống ở đâu",
+        "sống ở đâu",
+        "nhà ở đâu",
+        "ở đâu",
+        "chỗ ở hiện tại"
+      ]
+    },
+    {
+      "id": "reason_for_visit",
+      "label": "Hỏi lý do gặp & vấn đề chính",
+      "phrases": [
+        "lý do đến gặp",
+        "lý do đến khám",
+        "lý do đến đây",
+        "lý do hôm nay",
+        "tại sao đến",
+        "tại sao bác đến",
+        "tại sao anh đến",
+        "tại sao chị đến",
+        "vì sao đến",
+        "sao lại đến",
+        "sao bác đến",
+        "đến đây làm gì",
+        "tới đây làm gì",
+        "đến khám vì gì",
+        "đến khám vì sao",
+        "tới khám vì sao",
+        "hôm nay có vấn đề gì",
+        "vấn đề chính là gì",
+        "bị làm sao",
+        "khó chịu gì",
+        "điều gì khiến anh chị lo lắng",
+        "cần hỗ trợ điều gì"
+      ]
+    },
+    {
+      "id": "onset_time",
+      "label": "Hỏi thời gian bắt đầu",
+      "phrases": [
+        "bắt đầu từ khi nào",
+        "bắt đầu khi nào",
+        "khởi phát khi nào",
+        "từ bao giờ",
+        "kéo dài bao lâu",
+        "xảy ra từ lúc nào",
+        "thời điểm bắt đầu",
+        "thời gian bắt đầu"
+      ]
+    },
+    {
+      "id": "frequency_course",
+      "label": "Hỏi tần suất & diễn tiến",
+      "phrases": [
+        "tần suất thế nào",
+        "có thường xuyên không",
+        "diễn tiến ra sao",
+        "thay đổi thế nào theo thời gian",
+        "liên tục hay từng lúc"
+      ]
+    },
+    {
+      "id": "severity_level",
+      "label": "Hỏi mức độ ảnh hưởng",
+      "phrases": [
+        "mức độ thế nào",
+        "mức độ ảnh hưởng",
+        "nặng hay nhẹ",
+        "ảnh hưởng nhiều không",
+        "có ảnh hưởng sinh hoạt không",
+        "mức độ nghiêm trọng"
+      ]
+    },
+    {
+      "id": "triggers_relievers",
+      "label": "Hỏi yếu tố làm tăng / giảm",
+      "phrases": [
+        "yếu tố làm tăng",
+        "lúc nào nặng hơn",
+        "yếu tố làm giảm",
+        "làm gì thì đỡ",
+        "khi nào dễ chịu hơn"
+      ]
+    },
+    {
+      "id": "clarify_repeat",
+      "label": "Hỏi lại cho rõ & xác nhận thông tin",
+      "phrases": [
+        "nói rõ hơn",
+        "mô tả cụ thể hơn",
+        "giải thích thêm",
+        "nhắc lại giúp",
+        "xác nhận lại",
+        "tôi hiểu đúng chưa"
+      ]
+    },
+    {
+      "id": "check_understanding",
+      "label": "Kiểm tra mức độ hiểu & câu hỏi thêm",
+      "phrases": [
+        "anh chị đã rõ chưa",
+        "có chỗ nào chưa hiểu không",
+        "có thắc mắc gì thêm không",
+        "có câu hỏi nào không",
+        "cần giải thích lại không"
+      ]
+    },
+    {
+      "id": "empathy_reassurance",
+      "label": "Đồng cảm & trấn an giao tiếp",
+      "phrases": [
+        "tôi hiểu cảm giác của anh chị",
+        "anh chị đừng quá lo lắng",
+        "cứ bình tĩnh chia sẻ",
+        "tôi đang lắng nghe",
+        "anh chị cứ nói tự nhiên"
+      ]
+    },
+    {
+      "id": "summarize_wrapup",
+      "label": "Tóm tắt nội dung trao đổi",
+      "phrases": [
+        "tóm tắt lại",
+        "điểm lại các ý chính",
+        "xác nhận lại các thông tin vừa trao đổi",
+        "tổng hợp lại thông tin"
+      ]
+    },
+    {
+      "id": "location_character",
+      "label": "Hỏi vị trí & tính chất khó chịu",
+      "phrases": [
+        "khó chịu ở đâu",
+        "đau ở đâu",
+        "ở vị trí nào",
+        "chỗ nào khó chịu",
+        "cảm giác thế nào",
+        "cảm giác ra sao",
+        "tính chất thế nào",
+        "có lan đi đâu không"
+      ]
+    },
+    {
+      "id": "history_meds_allergy",
+      "label": "Hỏi tiền sử, thuốc, dị ứng & thói quen",
+      "phrases": [
+        "tiền sử bệnh",
+        "trước đây có bị",
+        "từng bị chưa",
+        "đang dùng thuốc gì",
+        "có uống thuốc gì không",
+        "dị ứng thuốc",
+        "có dị ứng gì không",
+        "tiền sử gia đình",
+        "người nhà có ai bị",
+        "thói quen sinh hoạt",
+        "ăn uống thế nào",
+        "ngủ nghỉ thế nào"
+      ]
+    },
+    {
+      "id": "patient_concerns",
+      "label": "Hỏi lo lắng & mong muốn của người bệnh",
+      "phrases": [
+        "có lo lắng gì không",
+        "lo lắng nhất điều gì",
+        "mong muốn gì",
+        "nghĩ nguyên nhân do đâu",
+        "tâm trạng thế nào"
+      ]
+    },
+    {
+      "id": "closing_thanks",
+      "label": "Cảm ơn & chào tạm biệt",
+      "phrases": [
+        "xin cảm ơn",
+        "cảm ơn anh chị",
+        "chào tạm biệt",
+        "hẹn gặp lại"
+      ]
+    }
+  ]
+}
