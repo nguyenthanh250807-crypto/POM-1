@@ -329,7 +329,7 @@
           ]
         }
       ],
-      "patientReply": "Chú tên là Chu Văn Thắng. [dữ kiện luyện tập]",
+      "patientReply": "Chú tên là Chu Văn Thắng.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -382,7 +382,7 @@
           ]
         }
       ],
-      "patientReply": "Chú 47 tuổi. [dữ kiện luyện tập]",
+      "patientReply": "Chú 47 tuổi.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -484,7 +484,7 @@
           ]
         }
       ],
-      "patientReply": "Chú làm chủ tiệm tạp hóa nhỏ. [dữ kiện luyện tập]",
+      "patientReply": "Chú làm chủ tiệm tạp hóa nhỏ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -546,7 +546,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà chú ở thôn quê vùng đồi trung du. [dữ kiện luyện tập]",
+      "patientReply": "Nhà chú ở thôn quê vùng đồi trung du.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -703,7 +703,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu đi ngoài phân lỏng từ 2 hôm trước, hay đi sau bữa sáng và bữa tối. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu đi ngoài phân lỏng từ 2 hôm trước, hay đi sau bữa sáng và bữa tối.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -771,7 +771,7 @@
           ]
         }
       ],
-      "patientReply": "Trung bình mỗi ngày chú đi ngoài khoảng 4 lần ạ. [dữ kiện luyện tập]",
+      "patientReply": "Trung bình mỗi ngày chú đi ngoài khoảng 4 lần ạ.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào (tiêu chảy chỉ hỏi số lần)",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -855,7 +855,7 @@
           ]
         }
       ],
-      "patientReply": "Phân lỏng sệt màu vàng nâu lẫn ít nhầy trắng trong, lượng vừa phải, không thấy máu tươi hay phân đen, đi xong hơi muốn đi tiếp chút chứ không đau rặn nhiều. [dữ kiện luyện tập]",
+      "patientReply": "Phân lỏng sệt màu vàng nâu lẫn ít nhầy trắng trong, lượng vừa phải, không thấy máu tươi hay phân đen, đi xong hơi muốn đi tiếp chút chứ không đau rặn nhiều.",
       "sourceRef": "Untitled 2.md · Tính chất phân",
       "orderGroup": "s1_main_symptoms"
     },
@@ -918,7 +918,7 @@
           ]
         }
       ],
-      "patientReply": "Sốt bắt đầu từ tối qua, sau lúc đi ngoài lỏng được 1 ngày. [dữ kiện luyện tập]",
+      "patientReply": "Sốt bắt đầu từ tối qua, sau lúc đi ngoài lỏng được 1 ngày.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "excludePhrases": [
         "cái nào xuất hiện trước",
@@ -1022,7 +1022,7 @@
           ]
         }
       ],
-      "patientReply": "Cặp nhiệt cao nhất là 38,1 độ C, hâm hấp từng đợt nhẹ. [dữ kiện luyện tập]",
+      "patientReply": "Cặp nhiệt cao nhất là 38,1 độ C, hâm hấp từng đợt nhẹ.",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra sốt",
       "excludePhrases": [
         "mức độ đau",
@@ -1064,7 +1064,7 @@
           ]
         }
       ],
-      "patientReply": "Người nóng nhẹ kiểu sốt nóng, không rét run đắp chăn. [dữ kiện luyện tập]",
+      "patientReply": "Người nóng nhẹ kiểu sốt nóng, không rét run đắp chăn.",
       "sourceRef": "Untitled 2.md · Tính chất sốt"
     },
     {
@@ -1103,7 +1103,7 @@
           ]
         }
       ],
-      "patientReply": "Ăn xong chừng một tiếng là muốn đi ngoài, bụng hơi ậm ạch. [dữ kiện luyện tập]",
+      "patientReply": "Ăn xong chừng một tiếng là muốn đi ngoài, bụng hơi ậm ạch.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1144,7 +1144,7 @@
           ]
         }
       ],
-      "patientReply": "Chú chỉ ăn cháo loãng và uống nước ấm ở nhà, chưa tự mua thuốc nào cả. [dữ kiện luyện tập]",
+      "patientReply": "Chú chỉ ăn cháo loãng và uống nước ấm ở nhà, chưa tự mua thuốc nào cả.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1197,7 +1197,7 @@
           ]
         }
       ],
-      "patientReply": "Hôm đầu chú tưởng ăn uống không hợp nên ăn cháo loãng theo dõi, tới tối qua thấy sốt nên nay đi khám. [dữ kiện luyện tập]",
+      "patientReply": "Hôm đầu chú tưởng ăn uống không hợp nên ăn cháo loãng theo dõi, tới tối qua thấy sốt nên nay đi khám.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1234,7 +1234,7 @@
           ]
         }
       ],
-      "patientReply": "Chú hơi chán ăn với mỏi người thôi. [dữ kiện luyện tập]",
+      "patientReply": "Chú hơi chán ăn với mỏi người thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1287,7 +1287,7 @@
           ]
         }
       ],
-      "patientReply": "Chú phải đóng cửa tiệm sớm nghỉ ngơi, ăn uống dè dặt hơn nhiều. [dữ kiện luyện tập]",
+      "patientReply": "Chú phải đóng cửa tiệm sớm nghỉ ngơi, ăn uống dè dặt hơn nhiều.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1355,7 +1355,7 @@
           ]
         }
       ],
-      "patientReply": "Trước đó 3 ngày chú có đi lấy hàng xa và ăn quán cơm dọc đường uống nước đá lạ. [dữ kiện luyện tập]",
+      "patientReply": "Trước đó 3 ngày chú có đi lấy hàng xa và ăn quán cơm dọc đường uống nước đá lạ.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1406,7 +1406,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ chú chưa bị nặng vậy, cũng không có bệnh gì phải uống thuốc đều đâu cháu. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ chú chưa bị nặng vậy, cũng không có bệnh gì phải uống thuốc đều đâu cháu.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1458,7 +1458,7 @@
           ]
         }
       ],
-      "patientReply": "Trong nhà vợ con đều ăn uống bình thường, không ai bị giống chú. [dữ kiện luyện tập]",
+      "patientReply": "Trong nhà vợ con đều ăn uống bình thường, không ai bị giống chú.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

@@ -317,7 +317,7 @@
           ]
         }
       ],
-      "patientReply": "Mình tên là Mai Ngọc Anh ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình tên là Mai Ngọc Anh ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -370,7 +370,7 @@
           ]
         }
       ],
-      "patientReply": "Mình 28 tuổi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình 28 tuổi ạ.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -472,7 +472,7 @@
           ]
         }
       ],
-      "patientReply": "Mình làm giáo viên mầm non. [dữ kiện luyện tập]",
+      "patientReply": "Mình làm giáo viên mầm non.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -534,7 +534,7 @@
           ]
         }
       ],
-      "patientReply": "Mình đang sống ở khu đô thị mới phía Đông. [dữ kiện luyện tập]",
+      "patientReply": "Mình đang sống ở khu đô thị mới phía Đông.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -691,7 +691,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu đi ngoài phân lỏng từ sáng sớm nay khoảng 6 giờ. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu đi ngoài phân lỏng từ sáng sớm nay khoảng 6 giờ.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -759,7 +759,7 @@
           ]
         }
       ],
-      "patientReply": "Từ sáng tới giờ mình đi ngoài khoảng 6 lần rồi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Từ sáng tới giờ mình đi ngoài khoảng 6 lần rồi ạ.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào (tiêu chảy chỉ hỏi số lần)",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -843,7 +843,7 @@
           ]
         }
       ],
-      "patientReply": "Phân lỏng toàn nước màu vàng nhạt, mỗi lần ra khá nhiều, không thấy máu hay nhầy đỏ, đi xong bụng dịu hơn chứ không bị mót rặn. [dữ kiện luyện tập]",
+      "patientReply": "Phân lỏng toàn nước màu vàng nhạt, mỗi lần ra khá nhiều, không thấy máu hay nhầy đỏ, đi xong bụng dịu hơn chứ không bị mót rặn.",
       "sourceRef": "Untitled 2.md · Tính chất phân",
       "orderGroup": "s1_main_symptoms"
     },
@@ -913,7 +913,7 @@
           ]
         }
       ],
-      "patientReply": "Đau bụng bắt đầu từ tối muộn qua trước khi đi ngoài sáng nay. [dữ kiện luyện tập]",
+      "patientReply": "Đau bụng bắt đầu từ tối muộn qua trước khi đi ngoài sáng nay.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "excludePhrases": [
         "liên quan"
@@ -977,7 +977,7 @@
           ]
         }
       ],
-      "patientReply": "Đau nhất vùng quanh rốn ạ. [dữ kiện luyện tập]",
+      "patientReply": "Đau nhất vùng quanh rốn ạ.",
       "sourceRef": "Untitled 2.md · Vị trí",
       "excludePhrases": [
         "liên quan"
@@ -1045,7 +1045,7 @@
           ]
         }
       ],
-      "patientReply": "Đau quặn từng cơn vừa phải tầm 5 trên 10 điểm, mỗi lần đi ngoài xong thì dịu bớt; nằm co người nhẹ đỡ hơn. [dữ kiện luyện tập]",
+      "patientReply": "Đau quặn từng cơn vừa phải tầm 5 trên 10 điểm, mỗi lần đi ngoài xong thì dịu bớt; nằm co người nhẹ đỡ hơn.",
       "sourceRef": "Untitled 2.md · Diễn ra & Mức độ đau",
       "excludePhrases": [
         "liên quan"
@@ -1086,7 +1086,7 @@
           ]
         }
       ],
-      "patientReply": "Trước lúc đi ngoài thì quặn bụng quanh rốn, đi xong lại đỡ hơn chút. [dữ kiện luyện tập]",
+      "patientReply": "Trước lúc đi ngoài thì quặn bụng quanh rốn, đi xong lại đỡ hơn chút.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1127,7 +1127,7 @@
           ]
         }
       ],
-      "patientReply": "Sáng nay mình có tự mua một loại thuốc không nhớ tên ngoài hiệu thuốc uống và uống thêm nước ấm nhưng vẫn chưa đỡ. [dữ kiện luyện tập]",
+      "patientReply": "Sáng nay mình có tự mua một loại thuốc không nhớ tên ngoài hiệu thuốc uống và uống thêm nước ấm nhưng vẫn chưa đỡ.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1217,7 +1217,7 @@
           ]
         }
       ],
-      "patientReply": "Mình hơi khát nước với mệt nhẹ thôi. [dữ kiện luyện tập]",
+      "patientReply": "Mình hơi khát nước với mệt nhẹ thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1270,7 +1270,7 @@
           ]
         }
       ],
-      "patientReply": "Mình phải xin nghỉ dạy lớp mầm non hôm nay và gần như không ăn được gì. [dữ kiện luyện tập]",
+      "patientReply": "Mình phải xin nghỉ dạy lớp mầm non hôm nay và gần như không ăn được gì.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1338,7 +1338,7 @@
           ]
         }
       ],
-      "patientReply": "Tối qua mình có ăn thử một món hải sản tái lạ lần đầu ngoài hàng gần nhà. [dữ kiện luyện tập]",
+      "patientReply": "Tối qua mình có ăn thử một món hải sản tái lạ lần đầu ngoài hàng gần nhà.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1389,7 +1389,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ mình chưa phải uống thuốc trị bệnh gì lâu dài cả. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ mình chưa phải uống thuốc trị bệnh gì lâu dài cả.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1441,7 +1441,7 @@
           ]
         }
       ],
-      "patientReply": "Người nhà và đồng nghiệp ở trường không ai bị giống mình hôm nay. [dữ kiện luyện tập]",
+      "patientReply": "Người nhà và đồng nghiệp ở trường không ai bị giống mình hôm nay.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

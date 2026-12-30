@@ -305,7 +305,7 @@
           ]
         }
       ],
-      "patientReply": "Chú tên là Lê Văn Tuấn ạ. [dữ kiện luyện tập]",
+      "patientReply": "Chú tên là Lê Văn Tuấn ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -358,7 +358,7 @@
           ]
         }
       ],
-      "patientReply": "Chú 48 tuổi. [dữ kiện luyện tập]",
+      "patientReply": "Chú 48 tuổi.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -460,7 +460,7 @@
           ]
         }
       ],
-      "patientReply": "Chú làm tài xế giao hàng ạ. [dữ kiện luyện tập]",
+      "patientReply": "Chú làm tài xế giao hàng ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -522,7 +522,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà chú ở khu vực ven đô ạ. [dữ kiện luyện tập]",
+      "patientReply": "Nhà chú ở khu vực ven đô ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -672,7 +672,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu sốt 3 ngày nay rồi, hay tăng về chiều tối ạ [dữ kiện luyện tập].",
+      "patientReply": "Bắt đầu sốt 3 ngày nay rồi, hay tăng về chiều tối ạ .",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -777,7 +777,7 @@
           ]
         }
       ],
-      "patientReply": "Sốt cao nhất đo được là 38,5 độ C, âm ỉ liên tục cả ngày, chiều tối tăng thêm chút chứ không cắt hẳn ạ [dữ kiện luyện tập].",
+      "patientReply": "Sốt cao nhất đo được là 38,5 độ C, âm ỉ liên tục cả ngày, chiều tối tăng thêm chút chứ không cắt hẳn ạ .",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra sốt",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -823,7 +823,7 @@
           ]
         }
       ],
-      "patientReply": "À nếu nói vậy thì chú giống sốt nóng ạ: thấy người nóng hâm hấp, hơi ra mồ hôi, không có cơn rét run đắp chăn [dữ kiện luyện tập].",
+      "patientReply": "À nếu nói vậy thì chú giống sốt nóng ạ: thấy người nóng hâm hấp, hơi ra mồ hôi, không có cơn rét run đắp chăn .",
       "sourceRef": "Untitled 2.md · Tính chất sốt (mô tả 2 loại)"
     },
     {
@@ -903,7 +903,7 @@
           ]
         }
       ],
-      "patientReply": "Ho bắt đầu trước sốt 1 ngày, tức khoảng 4 ngày nay, hay ho nhiều lúc đêm và sáng sớm ạ [dữ kiện luyện tập].",
+      "patientReply": "Ho bắt đầu trước sốt 1 ngày, tức khoảng 4 ngày nay, hay ho nhiều lúc đêm và sáng sớm ạ .",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -1000,7 +1000,7 @@
           ]
         }
       ],
-      "patientReply": "Ho từng cơn vừa phải chứ chưa dữ dội rũ rượi, ngày khoảng 4–5 cơn, mỗi cơn chừng 1–2 phút; nằm lạnh gió thì ho nhiều hơn ạ [dữ kiện luyện tập].",
+      "patientReply": "Ho từng cơn vừa phải chứ chưa dữ dội rũ rượi, ngày khoảng 4–5 cơn, mỗi cơn chừng 1–2 phút; nằm lạnh gió thì ho nhiều hơn ạ .",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra ho",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -1069,7 +1069,7 @@
           ]
         }
       ],
-      "patientReply": "Ho có đờm ạ, đờm màu vàng nhạt ít thôi, không có máu, không thấy mùi hôi hay mùi rỉ sét ạ [dữ kiện luyện tập].",
+      "patientReply": "Ho có đờm ạ, đờm màu vàng nhạt ít thôi, không có máu, không thấy mùi hôi hay mùi rỉ sét ạ .",
       "sourceRef": "Untitled 2.md · Tính chất ho & đờm",
       "orderGroup": "s1_main_symptoms"
     },
@@ -1109,7 +1109,7 @@
           ]
         }
       ],
-      "patientReply": "Chú ho trước một ngày rồi mới bắt đầu sốt ạ. [dữ kiện luyện tập]",
+      "patientReply": "Chú ho trước một ngày rồi mới bắt đầu sốt ạ.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1149,7 +1149,7 @@
           ]
         }
       ],
-      "patientReply": "Chú có uống nước ấm và tự chườm ấm khi sốt, chưa mua thuốc thuốc gì khác ạ [dữ kiện luyện tập].",
+      "patientReply": "Chú có uống nước ấm và tự chườm ấm khi sốt, chưa mua thuốc thuốc gì khác ạ .",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1195,7 +1195,7 @@
           ]
         }
       ],
-      "patientReply": "Chú hơi rát họng với chảy mũi trong nhẹ thôi cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Chú hơi rát họng với chảy mũi trong nhẹ thôi cháu ạ.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1247,7 +1247,7 @@
           ]
         }
       ],
-      "patientReply": "Ho đêm làm chú khó ngủ, người mệt nên 2 hôm nay tạm nghỉ chạy giao hàng và ăn ít hơn bình thường ạ [dữ kiện luyện tập].",
+      "patientReply": "Ho đêm làm chú khó ngủ, người mệt nên 2 hôm nay tạm nghỉ chạy giao hàng và ăn ít hơn bình thường ạ .",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1314,7 +1314,7 @@
           ]
         }
       ],
-      "patientReply": "Công việc hay chạy ngoài trời nắng gió bụi; chưa ăn đồ lạ, không rõ dị ứng và không biết có tiếp xúc ai ốm không ạ [dữ kiện luyện tập].",
+      "patientReply": "Công việc hay chạy ngoài trời nắng gió bụi; chưa ăn đồ lạ, không rõ dị ứng và không biết có tiếp xúc ai ốm không ạ .",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1365,7 +1365,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ chú chưa bị nặng vậy, cũng không có bệnh gì phải uống thuốc lâu dài cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ chú chưa bị nặng vậy, cũng không có bệnh gì phải uống thuốc lâu dài cháu ạ.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1417,7 +1417,7 @@
           ]
         }
       ],
-      "patientReply": "Trong nhà không có ai bị ho sốt giống chú thời gian này ạ [dữ kiện luyện tập].",
+      "patientReply": "Trong nhà không có ai bị ho sốt giống chú thời gian này ạ .",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

@@ -346,7 +346,7 @@
           ]
         }
       ],
-      "patientReply": "Mình tên là Tạ Hoàng Yến ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình tên là Tạ Hoàng Yến ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -399,7 +399,7 @@
           ]
         }
       ],
-      "patientReply": "Mình 25 tuổi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình 25 tuổi ạ.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -501,7 +501,7 @@
           ]
         }
       ],
-      "patientReply": "Mình làm nhân viên lễ tân khách sạn. [dữ kiện luyện tập]",
+      "patientReply": "Mình làm nhân viên lễ tân khách sạn.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -563,7 +563,7 @@
           ]
         }
       ],
-      "patientReply": "Mình đang thuê nhà ở phường du lịch gần bến xe. [dữ kiện luyện tập]",
+      "patientReply": "Mình đang thuê nhà ở phường du lịch gần bến xe.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -716,7 +716,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu nôn từ khoảng 5 giờ sáng hôm nay sau khi ngủ dậy thấy cồn cào. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu nôn từ khoảng 5 giờ sáng hôm nay sau khi ngủ dậy thấy cồn cào.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -782,7 +782,7 @@
           ]
         }
       ],
-      "patientReply": "Từ sáng tới giờ mình nôn 4 lần rồi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Từ sáng tới giờ mình nôn 4 lần rồi ạ.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào (nôn chỉ hỏi số lần)",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -861,7 +861,7 @@
           ]
         }
       ],
-      "patientReply": "Nôn bình thường không bắn mạnh ra xa đâu, chỉ buồn nôn rồi nôn ra một phần thức ăn bữa tối lẫn nước màu vàng nhạt chừng nửa chén, không thấy máu. [dữ kiện luyện tập]",
+      "patientReply": "Nôn bình thường không bắn mạnh ra xa đâu, chỉ buồn nôn rồi nôn ra một phần thức ăn bữa tối lẫn nước màu vàng nhạt chừng nửa chén, không thấy máu.",
       "sourceRef": "Untitled 2.md · Mức độ & Tính chất nôn",
       "orderGroup": "s1_main_symptoms"
     },
@@ -931,7 +931,7 @@
           ]
         }
       ],
-      "patientReply": "Đi ngoài phân lỏng bắt đầu sau lần nôn đầu tiên khoảng 1 tiếng sáng nay. [dữ kiện luyện tập]",
+      "patientReply": "Đi ngoài phân lỏng bắt đầu sau lần nôn đầu tiên khoảng 1 tiếng sáng nay.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1000,7 +1000,7 @@
           ]
         }
       ],
-      "patientReply": "Từ sáng tới giờ mình đi ngoài 5 lần rồi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Từ sáng tới giờ mình đi ngoài 5 lần rồi ạ.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "excludePhrases": [
         "mức độ đau",
@@ -1084,7 +1084,7 @@
           ]
         }
       ],
-      "patientReply": "Phân lỏng toàn nước màu vàng nhạt, mỗi lần ra nhiều, không thấy máu hay nhầy đỏ, đi xong nhẹ bụng chứ không bị mót rặn. [dữ kiện luyện tập]",
+      "patientReply": "Phân lỏng toàn nước màu vàng nhạt, mỗi lần ra nhiều, không thấy máu hay nhầy đỏ, đi xong nhẹ bụng chứ không bị mót rặn.",
       "sourceRef": "Untitled 2.md · Tính chất phân"
     },
     {
@@ -1120,7 +1120,7 @@
           ]
         }
       ],
-      "patientReply": "Cứ cồn cào bụng trên một lúc là buồn nôn rồi nôn ra luôn. [dữ kiện luyện tập]",
+      "patientReply": "Cứ cồn cào bụng trên một lúc là buồn nôn rồi nôn ra luôn.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1161,7 +1161,7 @@
           ]
         }
       ],
-      "patientReply": "Mình có súc miệng và nhấp từng ngụm nước ấm nhỏ, chưa uống thuốc gì cả. [dữ kiện luyện tập]",
+      "patientReply": "Mình có súc miệng và nhấp từng ngụm nước ấm nhỏ, chưa uống thuốc gì cả.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1214,7 +1214,7 @@
           ]
         }
       ],
-      "patientReply": "Mình nôn với đi ngoài nhiều lần từ sáng nên thấy mệt, sợ tự uống thuốc không hợp nên đi khám luôn. [dữ kiện luyện tập]",
+      "patientReply": "Mình nôn với đi ngoài nhiều lần từ sáng nên thấy mệt, sợ tự uống thuốc không hợp nên đi khám luôn.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1251,7 +1251,7 @@
           ]
         }
       ],
-      "patientReply": "Mình thấy hơi mệt với khát nước nhẹ thôi. [dữ kiện luyện tập]",
+      "patientReply": "Mình thấy hơi mệt với khát nước nhẹ thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1304,7 +1304,7 @@
           ]
         }
       ],
-      "patientReply": "Mình phải xin nghỉ ca chiều và chưa dám ăn đồ cứng gì từ sáng. [dữ kiện luyện tập]",
+      "patientReply": "Mình phải xin nghỉ ca chiều và chưa dám ăn đồ cứng gì từ sáng.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1372,7 +1372,7 @@
           ]
         }
       ],
-      "patientReply": "Tối qua có đi ăn tiệc buffet hải sản thử mấy món gỏi lạ lần đầu. [dữ kiện luyện tập]",
+      "patientReply": "Tối qua có đi ăn tiệc buffet hải sản thử mấy món gỏi lạ lần đầu.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1423,7 +1423,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ mình chưa bị vậy, cũng không phải uống thuốc trị bệnh gì đều. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ mình chưa bị vậy, cũng không phải uống thuốc trị bệnh gì đều.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1475,7 +1475,7 @@
           ]
         }
       ],
-      "patientReply": "Người thân không ai bị tương tự, mấy bạn đi ăn cùng cũng chưa nghe báo gì. [dữ kiện luyện tập]",
+      "patientReply": "Người thân không ai bị tương tự, mấy bạn đi ăn cùng cũng chưa nghe báo gì.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

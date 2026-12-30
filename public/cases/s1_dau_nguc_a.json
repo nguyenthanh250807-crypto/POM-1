@@ -298,7 +298,7 @@
           ]
         }
       ],
-      "patientReply": "Cô tên là Ngô Thị Bích ạ. [dữ kiện luyện tập]",
+      "patientReply": "Cô tên là Ngô Thị Bích ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -351,7 +351,7 @@
           ]
         }
       ],
-      "patientReply": "Cô 64 tuổi rồi. [dữ kiện luyện tập]",
+      "patientReply": "Cô 64 tuổi rồi.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -471,7 +471,7 @@
           ]
         }
       ],
-      "patientReply": "Cô hiện đã nghỉ hưu rồi cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Cô hiện đã nghỉ hưu rồi cháu ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -533,7 +533,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà cô ở khu tập thể cũ trung tâm thành phố. [dữ kiện luyện tập]",
+      "patientReply": "Nhà cô ở khu tập thể cũ trung tâm thành phố.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -606,7 +606,7 @@
           ]
         }
       ],
-      "patientReply": "Trước khi nghỉ hưu cô là giáo viên tiểu học hơn 35 năm, trước đó đứng lớp nhiều bụi phấn ạ. [dữ kiện luyện tập]",
+      "patientReply": "Trước khi nghỉ hưu cô là giáo viên tiểu học hơn 35 năm, trước đó đứng lớp nhiều bụi phấn ạ.",
       "sourceRef": "Untitled 2.md · Bước 3 (việc trước hưu trí)",
       "orderGroup": "s1_b3_hanh_chinh"
     },
@@ -762,7 +762,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu đau ngực khoảng 4 ngày nay, thường xảy ra lúc đi chợ về hoặc leo cầu thang lên nhà tầng 3. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu đau ngực khoảng 4 ngày nay, thường xảy ra lúc đi chợ về hoặc leo cầu thang lên nhà tầng 3.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -818,7 +818,7 @@
           ]
         }
       ],
-      "patientReply": "Đau nhất ở vùng giữa ngực hơi lệch sang trái, đôi lúc lan nhẹ lên vai trái và cánh tay trái. [dữ kiện luyện tập]",
+      "patientReply": "Đau nhất ở vùng giữa ngực hơi lệch sang trái, đôi lúc lan nhẹ lên vai trái và cánh tay trái.",
       "sourceRef": "Untitled 2.md · Vị trí (nhóm 3 triệu chứng đau)",
       "orderGroup": "s1_main_symptoms"
     },
@@ -898,7 +898,7 @@
           ]
         }
       ],
-      "patientReply": "Đau thành từng cơn, ngày 2–3 cơn, mỗi cơn chừng 5–8 phút, cách nhau vài tiếng; đi lại nhiều hay leo cầu thang thì tăng, ngồi nghỉ yên thì dịu xuống. [dữ kiện luyện tập]",
+      "patientReply": "Đau thành từng cơn, ngày 2–3 cơn, mỗi cơn chừng 5–8 phút, cách nhau vài tiếng; đi lại nhiều hay leo cầu thang thì tăng, ngồi nghỉ yên thì dịu xuống.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -979,7 +979,7 @@
           ]
         }
       ],
-      "patientReply": "Kiểu đau tức nặng như có vật đè ép ở ngực, mức độ vừa phải tầm 5 đến 6 trên 10 điểm; ngồi thẳng tựa lưng kê cao thấy dễ chịu hơn. [dữ kiện luyện tập]",
+      "patientReply": "Kiểu đau tức nặng như có vật đè ép ở ngực, mức độ vừa phải tầm 5 đến 6 trên 10 điểm; ngồi thẳng tựa lưng kê cao thấy dễ chịu hơn.",
       "sourceRef": "Untitled 2.md · Mức độ triệu chứng",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -1047,7 +1047,7 @@
           ]
         }
       ],
-      "patientReply": "Khó thở xuất hiện cùng đợt với đau ngực khoảng 4 ngày nay, rõ hơn về đêm khi nằm xuống. [dữ kiện luyện tập]",
+      "patientReply": "Khó thở xuất hiện cùng đợt với đau ngực khoảng 4 ngày nay, rõ hơn về đêm khi nằm xuống.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1131,7 +1131,7 @@
           ]
         }
       ],
-      "patientReply": "Từng đợt khi leo cầu thang hoặc nằm đầu thấp; ngồi nghỉ kê cao gối đỡ dần sau chừng 10 phút. [dữ kiện luyện tập]",
+      "patientReply": "Từng đợt khi leo cầu thang hoặc nằm đầu thấp; ngồi nghỉ kê cao gối đỡ dần sau chừng 10 phút.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "excludePhrases": [
         "mức độ đau",
@@ -1193,7 +1193,7 @@
           ]
         }
       ],
-      "patientReply": "Cả lúc hít vào lẫn thở ra đều thấy ngợp khi đi nhanh hay leo cầu thang; lúc ngồi nghỉ vẫn nói chuyện thành câu bình thường. [dữ kiện luyện tập]",
+      "patientReply": "Cả lúc hít vào lẫn thở ra đều thấy ngợp khi đi nhanh hay leo cầu thang; lúc ngồi nghỉ vẫn nói chuyện thành câu bình thường.",
       "sourceRef": "Untitled 2.md · Mức độ khó thở"
     },
     {
@@ -1233,7 +1233,7 @@
           ]
         }
       ],
-      "patientReply": "Tối nằm gối thấp là ngực tức rõ hơn rồi thấy ngợp thở theo. [dữ kiện luyện tập]",
+      "patientReply": "Tối nằm gối thấp là ngực tức rõ hơn rồi thấy ngợp thở theo.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng",
       "excludePhrases": []
     },
@@ -1275,7 +1275,7 @@
           ]
         }
       ],
-      "patientReply": "Cô chỉ ngồi nghỉ ngơi và tạm dừng đi bộ thể dục chứ chưa tự mua thuốc gì cả. [dữ kiện luyện tập]",
+      "patientReply": "Cô chỉ ngồi nghỉ ngơi và tạm dừng đi bộ thể dục chứ chưa tự mua thuốc gì cả.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1328,7 +1328,7 @@
           ]
         }
       ],
-      "patientReply": "Cô nghĩ tại trời trở lạnh với tuổi lớn hơi mệt nên nghỉ ngơi vài hôm xem có đỡ không, nay vẫn còn nên đi khám. [dữ kiện luyện tập]",
+      "patientReply": "Cô nghĩ tại trời trở lạnh với tuổi lớn hơi mệt nên nghỉ ngơi vài hôm xem có đỡ không, nay vẫn còn nên đi khám.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1365,7 +1365,7 @@
           ]
         }
       ],
-      "patientReply": "Lúc đau cô thấy hơi mệt với đổ ít mồ hôi thôi. [dữ kiện luyện tập]",
+      "patientReply": "Lúc đau cô thấy hơi mệt với đổ ít mồ hôi thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1418,7 +1418,7 @@
           ]
         }
       ],
-      "patientReply": "Cô ngại leo cầu thang và phải nhờ con đi chợ hộ, đêm ngủ hay kê cao thêm gối. [dữ kiện luyện tập]",
+      "patientReply": "Cô ngại leo cầu thang và phải nhờ con đi chợ hộ, đêm ngủ hay kê cao thêm gối.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1486,7 +1486,7 @@
           ]
         }
       ],
-      "patientReply": "Khu tập thể nhà cô khá thoáng nhưng mấy hôm nay trời trở lạnh hơn hẳn cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Khu tập thể nhà cô khá thoáng nhưng mấy hôm nay trời trở lạnh hơn hẳn cháu ạ.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1537,7 +1537,7 @@
           ]
         }
       ],
-      "patientReply": "Mấy năm trước cô có đi khám tổng quát, chưa phải uống thuốc trị bệnh gì đều đặn đâu cháu. [dữ kiện luyện tập]",
+      "patientReply": "Mấy năm trước cô có đi khám tổng quát, chưa phải uống thuốc trị bệnh gì đều đặn đâu cháu.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1589,7 +1589,7 @@
           ]
         }
       ],
-      "patientReply": "Trong gia đình hiện chưa có ai bị biểu hiện giống cô đợt này. [dữ kiện luyện tập]",
+      "patientReply": "Trong gia đình hiện chưa có ai bị biểu hiện giống cô đợt này.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

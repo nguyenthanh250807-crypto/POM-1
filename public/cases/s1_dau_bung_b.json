@@ -317,7 +317,7 @@
           ]
         }
       ],
-      "patientReply": "Chú tên là Phan Văn Dũng ạ. [dữ kiện luyện tập]",
+      "patientReply": "Chú tên là Phan Văn Dũng ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -370,7 +370,7 @@
           ]
         }
       ],
-      "patientReply": "Chú 52 tuổi. [dữ kiện luyện tập]",
+      "patientReply": "Chú 52 tuổi.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -472,7 +472,7 @@
           ]
         }
       ],
-      "patientReply": "Chú làm đầu bếp quán ăn gia đình. [dữ kiện luyện tập]",
+      "patientReply": "Chú làm đầu bếp quán ăn gia đình.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -534,7 +534,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà chú ở xã ngoại thành gần chợ đầu mối. [dữ kiện luyện tập]",
+      "patientReply": "Nhà chú ở xã ngoại thành gần chợ đầu mối.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -692,7 +692,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu đau từ tối hôm qua, khoảng 2 tiếng sau bữa cơm khuya nhiều dầu mỡ. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu đau từ tối hôm qua, khoảng 2 tiếng sau bữa cơm khuya nhiều dầu mỡ.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -757,7 +757,7 @@
           ]
         }
       ],
-      "patientReply": "Đau nhất ở vùng bụng phía trên bên phải, có hơi lan nhẹ vào vùng quanh rốn cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Đau nhất ở vùng bụng phía trên bên phải, có hơi lan nhẹ vào vùng quanh rốn cháu ạ.",
       "sourceRef": "Untitled 2.md · Vị trí (nhóm 3 triệu chứng đau)",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -843,7 +843,7 @@
           ]
         }
       ],
-      "patientReply": "Đau quặn từng cơn, mỗi cơn kéo dài tầm 10–15 phút, cách nhau chừng 1 tiếng; nằm co người lại đỡ chút. [dữ kiện luyện tập]",
+      "patientReply": "Đau quặn từng cơn, mỗi cơn kéo dài tầm 10–15 phút, cách nhau chừng 1 tiếng; nằm co người lại đỡ chút.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -923,7 +923,7 @@
           ]
         }
       ],
-      "patientReply": "Mức độ đau vừa đến khá nhiều tầm 6 đến 7 trên 10 điểm, kiểu quặn và tức nặng; nằm nghỉ yên thì dễ chịu hơn. [dữ kiện luyện tập]",
+      "patientReply": "Mức độ đau vừa đến khá nhiều tầm 6 đến 7 trên 10 điểm, kiểu quặn và tức nặng; nằm nghỉ yên thì dễ chịu hơn.",
       "sourceRef": "Untitled 2.md · Mức độ triệu chứng",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -996,7 +996,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu đi ngoài phân lỏng từ đêm qua sau lúc đau quặn bụng chừng 1 tiếng. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu đi ngoài phân lỏng từ đêm qua sau lúc đau quặn bụng chừng 1 tiếng.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1065,7 +1065,7 @@
           ]
         }
       ],
-      "patientReply": "Từ đêm qua tới sáng nay chú đi ngoài 4 lần rồi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Từ đêm qua tới sáng nay chú đi ngoài 4 lần rồi ạ.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "excludePhrases": [
         "mức độ đau",
@@ -1149,7 +1149,7 @@
           ]
         }
       ],
-      "patientReply": "Phân lỏng nhiều nước màu vàng nâu, mỗi lần ra khá nhiều, không thấy máu hay nhầy đỏ, đi xong bụng nhẹ hơn chứ không bị mót rặn. [dữ kiện luyện tập]",
+      "patientReply": "Phân lỏng nhiều nước màu vàng nâu, mỗi lần ra khá nhiều, không thấy máu hay nhầy đỏ, đi xong bụng nhẹ hơn chứ không bị mót rặn.",
       "sourceRef": "Untitled 2.md · Tính chất phân"
     },
     {
@@ -1187,7 +1187,7 @@
           ]
         }
       ],
-      "patientReply": "Cứ ăn đồ nhiều dầu mỡ xong là đau quặn hơn, rồi sau đó đi ngoài luôn. [dữ kiện luyện tập]",
+      "patientReply": "Cứ ăn đồ nhiều dầu mỡ xong là đau quặn hơn, rồi sau đó đi ngoài luôn.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1228,7 +1228,7 @@
           ]
         }
       ],
-      "patientReply": "Chú chỉ nằm nghỉ và uống nước trà gừng ấm, chưa dùng thuốc nào cả. [dữ kiện luyện tập]",
+      "patientReply": "Chú chỉ nằm nghỉ và uống nước trà gừng ấm, chưa dùng thuốc nào cả.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1281,7 +1281,7 @@
           ]
         }
       ],
-      "patientReply": "Đêm qua muộn rồi, chú tưởng lạnh bụng khó tiêu nên uống trà gừng đợi sáng mới đi khám cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Đêm qua muộn rồi, chú tưởng lạnh bụng khó tiêu nên uống trà gừng đợi sáng mới đi khám cháu ạ.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1318,7 +1318,7 @@
           ]
         }
       ],
-      "patientReply": "Chú thấy hơi đầy bụng, ăn không tiêu thôi. [dữ kiện luyện tập]",
+      "patientReply": "Chú thấy hơi đầy bụng, ăn không tiêu thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1371,7 +1371,7 @@
           ]
         }
       ],
-      "patientReply": "Sáng nay chú phải nhờ phụ bếp đứng bếp thay vì cứ đau từng cơn khó làm việc. [dữ kiện luyện tập]",
+      "patientReply": "Sáng nay chú phải nhờ phụ bếp đứng bếp thay vì cứ đau từng cơn khó làm việc.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1439,7 +1439,7 @@
           ]
         }
       ],
-      "patientReply": "Chiều qua có thử một món nội tạng mới nấu lần đầu; môi trường bếp nóng ẩm nhiều khói. [dữ kiện luyện tập]",
+      "patientReply": "Chiều qua có thử một món nội tạng mới nấu lần đầu; môi trường bếp nóng ẩm nhiều khói.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1490,7 +1490,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ chú chưa bị kiểu này bao giờ, cũng không có bệnh gì phải uống thuốc đều. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ chú chưa bị kiểu này bao giờ, cũng không có bệnh gì phải uống thuốc đều.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1542,7 +1542,7 @@
           ]
         }
       ],
-      "patientReply": "Trong nhà không ai bị đau bụng giống chú đợt này. [dữ kiện luyện tập]",
+      "patientReply": "Trong nhà không ai bị đau bụng giống chú đợt này.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

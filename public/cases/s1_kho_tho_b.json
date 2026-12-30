@@ -310,7 +310,7 @@
           ]
         }
       ],
-      "patientReply": "Em tên là Hà Tiến Đạt ạ. [dữ kiện luyện tập]",
+      "patientReply": "Em tên là Hà Tiến Đạt ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -363,7 +363,7 @@
           ]
         }
       ],
-      "patientReply": "Em 21 tuổi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Em 21 tuổi ạ.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -465,7 +465,7 @@
           ]
         }
       ],
-      "patientReply": "Em đang là học viên nghề điện dân dụng ạ. [dữ kiện luyện tập]",
+      "patientReply": "Em đang là học viên nghề điện dân dụng ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -527,7 +527,7 @@
           ]
         }
       ],
-      "patientReply": "Em ở khu nhà trọ sinh viên gần xưởng gỗ. [dữ kiện luyện tập]",
+      "patientReply": "Em ở khu nhà trọ sinh viên gần xưởng gỗ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -679,7 +679,7 @@
           ]
         }
       ],
-      "patientReply": "Em bắt đầu thấy khó thở từ chiều qua sau khi đứng phụ dọn gần xưởng gỗ đang sơn. [dữ kiện luyện tập]",
+      "patientReply": "Em bắt đầu thấy khó thở từ chiều qua sau khi đứng phụ dọn gần xưởng gỗ đang sơn.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -763,7 +763,7 @@
           ]
         }
       ],
-      "patientReply": "Khó thở từng cơn ngắt quãng khi hít phải bụi hoặc mùi sơn mới, tránh ra chỗ thoáng nghỉ chừng 15 phút thì dịu lại. [dữ kiện luyện tập]",
+      "patientReply": "Khó thở từng cơn ngắt quãng khi hít phải bụi hoặc mùi sơn mới, tránh ra chỗ thoáng nghỉ chừng 15 phút thì dịu lại.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -826,7 +826,7 @@
           ]
         }
       ],
-      "patientReply": "Cảm giác lúc thở ra thấy hơi nặng hơn, đi nhanh hơi hụt hơi nhưng lúc ngồi nghỉ em vẫn nói chuyện thành câu hoàn chỉnh bình thường. [dữ kiện luyện tập]",
+      "patientReply": "Cảm giác lúc thở ra thấy hơi nặng hơn, đi nhanh hơi hụt hơi nhưng lúc ngồi nghỉ em vẫn nói chuyện thành câu hoàn chỉnh bình thường.",
       "sourceRef": "Untitled 2.md · Mức độ khó thở",
       "orderGroup": "s1_main_symptoms"
     },
@@ -908,7 +908,7 @@
           ]
         }
       ],
-      "patientReply": "Em bắt đầu ho từ chiều qua ngay sau khi đứng gần xưởng gỗ có mùi sơn. [dữ kiện luyện tập]",
+      "patientReply": "Em bắt đầu ho từ chiều qua ngay sau khi đứng gần xưởng gỗ có mùi sơn.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1005,7 +1005,7 @@
           ]
         }
       ],
-      "patientReply": "Ho từng cơn ngắn khi hít bụi mùi sơn, tránh ra chỗ thoáng nghỉ là bớt dần. [dữ kiện luyện tập]",
+      "patientReply": "Ho từng cơn ngắn khi hít bụi mùi sơn, tránh ra chỗ thoáng nghỉ là bớt dần.",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra ho",
       "excludePhrases": [
         "mức độ đau",
@@ -1073,7 +1073,7 @@
           ]
         }
       ],
-      "patientReply": "Ho khan thôi, không có đờm. [dữ kiện luyện tập]",
+      "patientReply": "Ho khan thôi, không có đờm.",
       "sourceRef": "Untitled 2.md · Tính chất ho & đờm"
     },
     {
@@ -1112,7 +1112,7 @@
           ]
         }
       ],
-      "patientReply": "Hễ ngửi mùi sơn bụi gỗ là em thấy ngứa họng ho liền rồi hơi ngợp thở. [dữ kiện luyện tập]",
+      "patientReply": "Hễ ngửi mùi sơn bụi gỗ là em thấy ngứa họng ho liền rồi hơi ngợp thở.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1153,7 +1153,7 @@
           ]
         }
       ],
-      "patientReply": "Em ra ngoài chỗ thoáng ngồi hít thở đều và uống nước ấm, chưa dùng thuốc gì. [dữ kiện luyện tập]",
+      "patientReply": "Em ra ngoài chỗ thoáng ngồi hít thở đều và uống nước ấm, chưa dùng thuốc gì.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1206,7 +1206,7 @@
           ]
         }
       ],
-      "patientReply": "Em thấy hơi ngợp thở nên hơi lo, không dám tự mua thuốc uống bừa mà đi khám luôn ạ. [dữ kiện luyện tập]",
+      "patientReply": "Em thấy hơi ngợp thở nên hơi lo, không dám tự mua thuốc uống bừa mà đi khám luôn ạ.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1243,7 +1243,7 @@
           ]
         }
       ],
-      "patientReply": "Em hơi hắt hơi với chảy nước mũi trong nhẹ thôi. [dữ kiện luyện tập]",
+      "patientReply": "Em hơi hắt hơi với chảy nước mũi trong nhẹ thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1296,7 +1296,7 @@
           ]
         }
       ],
-      "patientReply": "Sáng nay em xin nghỉ buổi học thực hành điện để đi kiểm tra. [dữ kiện luyện tập]",
+      "patientReply": "Sáng nay em xin nghỉ buổi học thực hành điện để đi kiểm tra.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1364,7 +1364,7 @@
           ]
         }
       ],
-      "patientReply": "Phòng trọ em gần xưởng gỗ nên nhiều bụi mùn cưa và mùi sơn mới lắm ạ. [dữ kiện luyện tập]",
+      "patientReply": "Phòng trọ em gần xưởng gỗ nên nhiều bụi mùn cưa và mùi sơn mới lắm ạ.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1415,7 +1415,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ em chưa phải uống thuốc trị bệnh gì lâu dài, chỉ hồi nhỏ thỉnh thoảng hay hắt hơi khi gặp phấn hoa bụi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ em chưa phải uống thuốc trị bệnh gì lâu dài, chỉ hồi nhỏ thỉnh thoảng hay hắt hơi khi gặp phấn hoa bụi ạ.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1467,7 +1467,7 @@
           ]
         }
       ],
-      "patientReply": "Trong nhà chưa thấy ai bị khó thở giống em lúc này. [dữ kiện luyện tập]",
+      "patientReply": "Trong nhà chưa thấy ai bị khó thở giống em lúc này.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

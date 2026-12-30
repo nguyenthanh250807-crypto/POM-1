@@ -296,7 +296,7 @@
           ]
         }
       ],
-      "patientReply": "Mình tên là Bùi Quang Huy ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình tên là Bùi Quang Huy ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -349,7 +349,7 @@
           ]
         }
       ],
-      "patientReply": "Mình 31 tuổi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình 31 tuổi ạ.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -451,7 +451,7 @@
           ]
         }
       ],
-      "patientReply": "Mình làm nhân viên giao hàng nhanh bằng xe máy. [dữ kiện luyện tập]",
+      "patientReply": "Mình làm nhân viên giao hàng nhanh bằng xe máy.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -513,7 +513,7 @@
           ]
         }
       ],
-      "patientReply": "Mình ở phường ven sông gần khu công nghiệp. [dữ kiện luyện tập]",
+      "patientReply": "Mình ở phường ven sông gần khu công nghiệp.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -668,7 +668,7 @@
           ]
         }
       ],
-      "patientReply": "Đau từ sáng hôm qua sau lúc bốc một kiện hàng nặng xuống xe. [dữ kiện luyện tập]",
+      "patientReply": "Đau từ sáng hôm qua sau lúc bốc một kiện hàng nặng xuống xe.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -724,7 +724,7 @@
           ]
         }
       ],
-      "patientReply": "Đau chỉ đúng ngay một điểm nhỏ ở ngực bên phải thôi. [dữ kiện luyện tập]",
+      "patientReply": "Đau chỉ đúng ngay một điểm nhỏ ở ngực bên phải thôi.",
       "sourceRef": "Untitled 2.md · Vị trí (nhóm 3 triệu chứng đau)",
       "orderGroup": "s1_main_symptoms"
     },
@@ -804,7 +804,7 @@
           ]
         }
       ],
-      "patientReply": "Thi thoảng mới nhói lên khi xoay người, vươn tay hoặc hít thật sâu, mỗi đợt vài chục giây rồi hết. [dữ kiện luyện tập]",
+      "patientReply": "Thi thoảng mới nhói lên khi xoay người, vươn tay hoặc hít thật sâu, mỗi đợt vài chục giây rồi hết.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -885,7 +885,7 @@
           ]
         }
       ],
-      "patientReply": "Kiểu đau nhói nhẹ tới vừa tầm 4 trên 10 điểm; giữ yên vai phải hoặc nằm nghiêng bên trái thì đỡ đau hơn hẳn. [dữ kiện luyện tập]",
+      "patientReply": "Kiểu đau nhói nhẹ tới vừa tầm 4 trên 10 điểm; giữ yên vai phải hoặc nằm nghiêng bên trái thì đỡ đau hơn hẳn.",
       "sourceRef": "Untitled 2.md · Mức độ triệu chứng",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -971,7 +971,7 @@
           ]
         }
       ],
-      "patientReply": "Mình bắt đầu ho khoảng 3 ngày nay, rõ nhất lúc sáng sớm và khi gặp gió lạnh ngoài đường. [dữ kiện luyện tập]",
+      "patientReply": "Mình bắt đầu ho khoảng 3 ngày nay, rõ nhất lúc sáng sớm và khi gặp gió lạnh ngoài đường.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1068,7 +1068,7 @@
           ]
         }
       ],
-      "patientReply": "Ho từng cơn ngắn vừa phải, ngày 4–5 cơn; mỗi lần ho mạnh lại thấy nhói thêm ở ngực phải. [dữ kiện luyện tập]",
+      "patientReply": "Ho từng cơn ngắn vừa phải, ngày 4–5 cơn; mỗi lần ho mạnh lại thấy nhói thêm ở ngực phải.",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra ho",
       "excludePhrases": [
         "mức độ đau",
@@ -1136,7 +1136,7 @@
           ]
         }
       ],
-      "patientReply": "Ho khan thôi, không có đờm. [dữ kiện luyện tập]",
+      "patientReply": "Ho khan thôi, không có đờm.",
       "sourceRef": "Untitled 2.md · Tính chất ho & đờm"
     },
     {
@@ -1176,7 +1176,7 @@
           ]
         }
       ],
-      "patientReply": "Mỗi lần ho mạnh là ngực bên phải lại nhói lên theo. [dữ kiện luyện tập]",
+      "patientReply": "Mỗi lần ho mạnh là ngực bên phải lại nhói lên theo.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng",
       "excludePhrases": []
     },
@@ -1218,7 +1218,7 @@
           ]
         }
       ],
-      "patientReply": "Tối qua mình có nghỉ sớm và dán thử một miếng dán giảm đau thông thường ngoài hiệu thuốc, thấy bớt chút thôi. [dữ kiện luyện tập]",
+      "patientReply": "Tối qua mình có nghỉ sớm và dán thử một miếng dán giảm đau thông thường ngoài hiệu thuốc, thấy bớt chút thôi.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1271,7 +1271,7 @@
           ]
         }
       ],
-      "patientReply": "Mình nghĩ chỉ căng cơ do bốc kiện hàng nặng nên dán thử miếng giảm đau xem có tự hết không. [dữ kiện luyện tập]",
+      "patientReply": "Mình nghĩ chỉ căng cơ do bốc kiện hàng nặng nên dán thử miếng giảm đau xem có tự hết không.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1308,7 +1308,7 @@
           ]
         }
       ],
-      "patientReply": "Ngoài ra mình không thấy khó chịu gì khác thêm đâu. [dữ kiện luyện tập]",
+      "patientReply": "Ngoài ra mình không thấy khó chịu gì khác thêm đâu.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1361,7 +1361,7 @@
           ]
         }
       ],
-      "patientReply": "Mình bị vướng khi lái xe chở hàng cồng kềnh và phải tạm nhờ đồng nghiệp chạy giúp ca sáng. [dữ kiện luyện tập]",
+      "patientReply": "Mình bị vướng khi lái xe chở hàng cồng kềnh và phải tạm nhờ đồng nghiệp chạy giúp ca sáng.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1429,7 +1429,7 @@
           ]
         }
       ],
-      "patientReply": "Mình chạy xe giao hàng ngoài đường gần khu công nghiệp nên hít nhiều khói bụi lắm. [dữ kiện luyện tập]",
+      "patientReply": "Mình chạy xe giao hàng ngoài đường gần khu công nghiệp nên hít nhiều khói bụi lắm.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1480,7 +1480,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ mình khỏe bình thường, chưa phải uống thuốc trị bệnh gì đều. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ mình khỏe bình thường, chưa phải uống thuốc trị bệnh gì đều.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1532,7 +1532,7 @@
           ]
         }
       ],
-      "patientReply": "Người nhà không ai có triệu chứng giống vậy. [dữ kiện luyện tập]",
+      "patientReply": "Người nhà không ai có triệu chứng giống vậy.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

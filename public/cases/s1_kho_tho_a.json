@@ -298,7 +298,7 @@
           ]
         }
       ],
-      "patientReply": "Bà tên là Lý Thị Thanh. [dữ kiện luyện tập]",
+      "patientReply": "Bà tên là Lý Thị Thanh.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -351,7 +351,7 @@
           ]
         }
       ],
-      "patientReply": "Bà 71 tuổi rồi cháu. [dữ kiện luyện tập]",
+      "patientReply": "Bà 71 tuổi rồi cháu.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -471,7 +471,7 @@
           ]
         }
       ],
-      "patientReply": "Bà hiện đã nghỉ hưu rồi. [dữ kiện luyện tập]",
+      "patientReply": "Bà hiện đã nghỉ hưu rồi.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -533,7 +533,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà bà ở ngõ nhỏ trong khu nội thành yên tĩnh. [dữ kiện luyện tập]",
+      "patientReply": "Nhà bà ở ngõ nhỏ trong khu nội thành yên tĩnh.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -606,7 +606,7 @@
           ]
         }
       ],
-      "patientReply": "Trước khi nghỉ hưu bà làm thủ thư ở thư viện thành phố hơn 32 năm, phòng sách hơi nhiều bụi giấy cũ ạ. [dữ kiện luyện tập]",
+      "patientReply": "Trước khi nghỉ hưu bà làm thủ thư ở thư viện thành phố hơn 32 năm, phòng sách hơi nhiều bụi giấy cũ ạ.",
       "sourceRef": "Untitled 2.md · Bước 3 (việc trước hưu trí)",
       "orderGroup": "s1_b3_hanh_chinh"
     },
@@ -759,7 +759,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu khó thở từ 4 ngày trước, rõ nhất vào ban đêm khi nằm nghỉ. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu khó thở từ 4 ngày trước, rõ nhất vào ban đêm khi nằm nghỉ.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -843,7 +843,7 @@
           ]
         }
       ],
-      "patientReply": "Chủ yếu từng đợt khi đi bộ xa trong ngõ hoặc nằm thấp; ngồi nghỉ và kê cao gối thì đỡ dần sau khoảng 10 phút. [dữ kiện luyện tập]",
+      "patientReply": "Chủ yếu từng đợt khi đi bộ xa trong ngõ hoặc nằm thấp; ngồi nghỉ và kê cao gối thì đỡ dần sau khoảng 10 phút.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -906,7 +906,7 @@
           ]
         }
       ],
-      "patientReply": "Thấy cả lúc hít vào lẫn thở ra đều thấy ngợp khi leo cầu thang; lúc ngồi yên nói chuyện vẫn thành câu nhưng hơi chậm hơn bình thường. [dữ kiện luyện tập]",
+      "patientReply": "Thấy cả lúc hít vào lẫn thở ra đều thấy ngợp khi leo cầu thang; lúc ngồi yên nói chuyện vẫn thành câu nhưng hơi chậm hơn bình thường.",
       "sourceRef": "Untitled 2.md · Mức độ khó thở",
       "orderGroup": "s1_main_symptoms"
     },
@@ -973,7 +973,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu đau tức ngực khoảng 3 ngày nay, thường đi kèm lúc khó thở tăng buổi tối. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu đau tức ngực khoảng 3 ngày nay, thường đi kèm lúc khó thở tăng buổi tối.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1028,7 +1028,7 @@
           ]
         }
       ],
-      "patientReply": "Đau tức vùng giữa ngực hơi lệch sang trái, đôi khi lan nhẹ lên vai trái. [dữ kiện luyện tập]",
+      "patientReply": "Đau tức vùng giữa ngực hơi lệch sang trái, đôi khi lan nhẹ lên vai trái.",
       "sourceRef": "Untitled 2.md · Vị trí"
     },
     {
@@ -1093,7 +1093,7 @@
           ]
         }
       ],
-      "patientReply": "Kiểu đau tức nặng mức độ vừa khoảng 5 trên 10 điểm thành từng cơn ngắn; ngồi nghỉ kê cao gối thì dịu lại. [dữ kiện luyện tập]",
+      "patientReply": "Kiểu đau tức nặng mức độ vừa khoảng 5 trên 10 điểm thành từng cơn ngắn; ngồi nghỉ kê cao gối thì dịu lại.",
       "sourceRef": "Untitled 2.md · Diễn ra & Mức độ đau"
     },
     {
@@ -1134,7 +1134,7 @@
           ]
         }
       ],
-      "patientReply": "Cứ nằm gối thấp là khó thở rõ hẳn, kèm tức nhẹ ở ngực. [dữ kiện luyện tập]",
+      "patientReply": "Cứ nằm gối thấp là khó thở rõ hẳn, kèm tức nhẹ ở ngực.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng",
       "excludePhrases": []
     },
@@ -1176,7 +1176,7 @@
           ]
         }
       ],
-      "patientReply": "Ở nhà bà chỉ kê thêm hai cái gối ngủ và đi lại chậm lại, chưa tự mua thuốc gì cả. [dữ kiện luyện tập]",
+      "patientReply": "Ở nhà bà chỉ kê thêm hai cái gối ngủ và đi lại chậm lại, chưa tự mua thuốc gì cả.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1229,7 +1229,7 @@
           ]
         }
       ],
-      "patientReply": "Bà nghĩ tuổi già mệt chút nên kê gối cao ngủ tạm xem sao, nhưng mấy hôm không đỡ nên nay mới đi khám. [dữ kiện luyện tập]",
+      "patientReply": "Bà nghĩ tuổi già mệt chút nên kê gối cao ngủ tạm xem sao, nhưng mấy hôm không đỡ nên nay mới đi khám.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1266,7 +1266,7 @@
           ]
         }
       ],
-      "patientReply": "Chiều tối bà thấy hai cổ chân hơi mỏi nặng thôi. [dữ kiện luyện tập]",
+      "patientReply": "Chiều tối bà thấy hai cổ chân hơi mỏi nặng thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1319,7 +1319,7 @@
           ]
         }
       ],
-      "patientReply": "Bà không tự đi dạo quanh ngõ được và ngủ đêm chập chờn vì phải kê cao đầu. [dữ kiện luyện tập]",
+      "patientReply": "Bà không tự đi dạo quanh ngõ được và ngủ đêm chập chờn vì phải kê cao đầu.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1387,7 +1387,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà bà trong ngõ nhỏ thoáng mát, gần đây không có khói bụi công trình gì đặc biệt cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Nhà bà trong ngõ nhỏ thoáng mát, gần đây không có khói bụi công trình gì đặc biệt cháu ạ.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1438,7 +1438,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ bà chưa phải uống thuốc trị bệnh gì đều đặn đâu cháu. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ bà chưa phải uống thuốc trị bệnh gì đều đặn đâu cháu.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1490,7 +1490,7 @@
           ]
         }
       ],
-      "patientReply": "Người thân trong nhà không ai có biểu hiện tương tự. [dữ kiện luyện tập]",
+      "patientReply": "Người thân trong nhà không ai có biểu hiện tương tự.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

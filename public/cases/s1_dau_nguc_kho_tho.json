@@ -295,7 +295,7 @@
           ]
         }
       ],
-      "patientReply": "Bác tên là Trần Văn Hòa ạ. [dữ kiện luyện tập]",
+      "patientReply": "Bác tên là Trần Văn Hòa ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -348,7 +348,7 @@
           ]
         }
       ],
-      "patientReply": "Bác 66 tuổi rồi. [dữ kiện luyện tập]",
+      "patientReply": "Bác 66 tuổi rồi.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -468,7 +468,7 @@
           ]
         }
       ],
-      "patientReply": "Bác hiện đã nghỉ hưu rồi cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Bác hiện đã nghỉ hưu rồi cháu ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -530,7 +530,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà bác ở ngoại thành ạ. [dữ kiện luyện tập]",
+      "patientReply": "Nhà bác ở ngoại thành ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -604,7 +604,7 @@
           ]
         }
       ],
-      "patientReply": "Trước khi nghỉ hưu bác làm công nhân xưởng mộc hơn 30 năm, môi trường khá nhiều bụi gỗ ạ [dữ kiện luyện tập].",
+      "patientReply": "Trước khi nghỉ hưu bác làm công nhân xưởng mộc hơn 30 năm, môi trường khá nhiều bụi gỗ ạ .",
       "sourceRef": "Untitled 2.md · Bước 3 (việc trước hưu trí)",
       "orderGroup": "s1_b3_hanh_chinh"
     },
@@ -758,7 +758,7 @@
           ]
         }
       ],
-      "patientReply": "Bác thấy đau ngực khoảng 3 ngày nay, rõ nhất là khi đi lại nhiều buổi chiều hoặc tối khi nằm xuống ạ [dữ kiện luyện tập].",
+      "patientReply": "Bác thấy đau ngực khoảng 3 ngày nay, rõ nhất là khi đi lại nhiều buổi chiều hoặc tối khi nằm xuống ạ .",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -815,7 +815,7 @@
           ]
         }
       ],
-      "patientReply": "Đau nhất ở sau xương ức hơi lệch trái, đôi khi lan nhẹ lên vùng vai trái ạ [dữ kiện luyện tập].",
+      "patientReply": "Đau nhất ở sau xương ức hơi lệch trái, đôi khi lan nhẹ lên vùng vai trái ạ .",
       "sourceRef": "Untitled 2.md · Vị trí (nhóm 3 triệu chứng đau)",
       "orderGroup": "s1_main_symptoms"
     },
@@ -894,7 +894,7 @@
           ]
         }
       ],
-      "patientReply": "Đau thành từng cơn, ngày 2–3 cơn, mỗi cơn khoảng 5–10 phút, cách nhau vài tiếng; đi bộ nhanh hoặc leo cầu thang thì tăng, ngồi nghỉ thì dịu dần ạ [dữ kiện luyện tập].",
+      "patientReply": "Đau thành từng cơn, ngày 2–3 cơn, mỗi cơn khoảng 5–10 phút, cách nhau vài tiếng; đi bộ nhanh hoặc leo cầu thang thì tăng, ngồi nghỉ thì dịu dần ạ .",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -975,7 +975,7 @@
           ]
         }
       ],
-      "patientReply": "Kiểu đau tức nặng ở ngực, mức độ vừa phải; ngồi yên tựa lưng hoặc kê cao đầu thấy dễ chịu hơn ạ [dữ kiện luyện tập].",
+      "patientReply": "Kiểu đau tức nặng ở ngực, mức độ vừa phải; ngồi yên tựa lưng hoặc kê cao đầu thấy dễ chịu hơn ạ .",
       "sourceRef": "Untitled 2.md · Mức độ triệu chứng",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -1043,7 +1043,7 @@
           ]
         }
       ],
-      "patientReply": "Khó thở bắt đầu cùng đợt với đau ngực khoảng 3 ngày nay, hay rõ về đêm khi nằm xuống ạ [dữ kiện luyện tập].",
+      "patientReply": "Khó thở bắt đầu cùng đợt với đau ngực khoảng 3 ngày nay, hay rõ về đêm khi nằm xuống ạ .",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -1128,7 +1128,7 @@
           ]
         }
       ],
-      "patientReply": "Chủ yếu ngắt quãng thành từng đợt khi đi lại nhanh hoặc nằm đầu thấp, ngồi nghỉ kê gối cao thì đỡ dần sau khoảng 10 phút ạ [dữ kiện luyện tập].",
+      "patientReply": "Chủ yếu ngắt quãng thành từng đợt khi đi lại nhanh hoặc nằm đầu thấp, ngồi nghỉ kê gối cao thì đỡ dần sau khoảng 10 phút ạ .",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -1191,7 +1191,7 @@
           ]
         }
       ],
-      "patientReply": "cả lúc hít vào lẫn thở ra đều thấy ngợp khi leo cầu thang hay đi xa; lúc ngồi nghỉ vẫn nói chuyện thành câu bình thường, chưa đến mức hụt hơi không nói được ạ [dữ kiện luyện tập].",
+      "patientReply": "cả lúc hít vào lẫn thở ra đều thấy ngợp khi leo cầu thang hay đi xa; lúc ngồi nghỉ vẫn nói chuyện thành câu bình thường, chưa đến mức hụt hơi không nói được ạ .",
       "sourceRef": "Untitled 2.md · Mức độ khó thở",
       "orderGroup": "s1_main_symptoms"
     },
@@ -1234,7 +1234,7 @@
           ]
         }
       ],
-      "patientReply": "Đúng rồi cháu, nằm gối thấp là vừa khó thở vừa tức ngực rõ hơn. [dữ kiện luyện tập]",
+      "patientReply": "Đúng rồi cháu, nằm gối thấp là vừa khó thở vừa tức ngực rõ hơn.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết (đầu thấp hơn chân)"
     },
     {
@@ -1273,7 +1273,7 @@
           ]
         }
       ],
-      "patientReply": "Bác chỉ nghỉ ngơi và kê cao gối ngủ tạm, chưa tự mua thuốc gì thêm vì sợ uống không đúng cháu ạ [dữ kiện luyện tập].",
+      "patientReply": "Bác chỉ nghỉ ngơi và kê cao gối ngủ tạm, chưa tự mua thuốc gì thêm vì sợ uống không đúng cháu ạ .",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1321,7 +1321,7 @@
           ]
         }
       ],
-      "patientReply": "Chiều bác hay thấy hai cổ chân hơi mỏi nặng thôi cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Chiều bác hay thấy hai cổ chân hơi mỏi nặng thôi cháu ạ.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1374,7 +1374,7 @@
           ]
         }
       ],
-      "patientReply": "Bác không đi bộ thể dục buổi sáng được như trước và đêm ngủ chập chờn vì phải kê cao gối ạ [dữ kiện luyện tập].",
+      "patientReply": "Bác không đi bộ thể dục buổi sáng được như trước và đêm ngủ chập chờn vì phải kê cao gối ạ .",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1440,7 +1440,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà bác thoáng nhưng hồi đi làm bác tiếp xúc bụi gỗ nhiều năm; không ăn đồ lạ và chưa biết mình dị ứng gì ạ [dữ kiện luyện tập].",
+      "patientReply": "Nhà bác thoáng nhưng hồi đi làm bác tiếp xúc bụi gỗ nhiều năm; không ăn đồ lạ và chưa biết mình dị ứng gì ạ .",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1491,7 +1491,7 @@
           ]
         }
       ],
-      "patientReply": "Mấy năm trước bác đi khám sức khỏe, chưa phải uống thuốc trị bệnh gì đều đặn đâu cháu. [dữ kiện luyện tập]",
+      "patientReply": "Mấy năm trước bác đi khám sức khỏe, chưa phải uống thuốc trị bệnh gì đều đặn đâu cháu.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1543,7 +1543,7 @@
           ]
         }
       ],
-      "patientReply": "Trong nhà không có ai bị giống bác đợt này, con cháu đều khỏe mạnh ạ [dữ kiện luyện tập].",
+      "patientReply": "Trong nhà không có ai bị giống bác đợt này, con cháu đều khỏe mạnh ạ .",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

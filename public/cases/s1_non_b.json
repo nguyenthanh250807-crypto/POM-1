@@ -313,7 +313,7 @@
           ]
         }
       ],
-      "patientReply": "Bác tên là Dương Thế Anh ạ. [dữ kiện luyện tập]",
+      "patientReply": "Bác tên là Dương Thế Anh ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -366,7 +366,7 @@
           ]
         }
       ],
-      "patientReply": "Bác 61 tuổi rồi. [dữ kiện luyện tập]",
+      "patientReply": "Bác 61 tuổi rồi.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -486,7 +486,7 @@
           ]
         }
       ],
-      "patientReply": "Bác hiện đã nghỉ hưu rồi cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Bác hiện đã nghỉ hưu rồi cháu ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -548,7 +548,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà bác ở thị xã trung du. [dữ kiện luyện tập]",
+      "patientReply": "Nhà bác ở thị xã trung du.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -621,7 +621,7 @@
           ]
         }
       ],
-      "patientReply": "Trước khi nghỉ hưu bác làm thợ sửa chữa ô tô hơn 28 năm, thường xuyên tiếp xúc mùi dầu mỡ và hóa chất gara ạ. [dữ kiện luyện tập]",
+      "patientReply": "Trước khi nghỉ hưu bác làm thợ sửa chữa ô tô hơn 28 năm, thường xuyên tiếp xúc mùi dầu mỡ và hóa chất gara ạ.",
       "sourceRef": "Untitled 2.md · Bước 3 (việc trước hưu trí)",
       "orderGroup": "s1_b3_hanh_chinh"
     },
@@ -775,7 +775,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu nôn từ sáng nay lúc khoảng 7 giờ, ngay sau khi ngồi dậy khỏi giường. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu nôn từ sáng nay lúc khoảng 7 giờ, ngay sau khi ngồi dậy khỏi giường.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -841,7 +841,7 @@
           ]
         }
       ],
-      "patientReply": "Từ sáng đến giờ bác nôn 2 lần ạ. [dữ kiện luyện tập]",
+      "patientReply": "Từ sáng đến giờ bác nôn 2 lần ạ.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào (nôn chỉ hỏi số lần)",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -920,7 +920,7 @@
           ]
         }
       ],
-      "patientReply": "Cả 2 lần đều nôn khá bất ngờ, bắn mạnh ra trước, ra gần toàn bộ cháo sáng lẫn dịch vàng nhạt, không thấy máu. [dữ kiện luyện tập]",
+      "patientReply": "Cả 2 lần đều nôn khá bất ngờ, bắn mạnh ra trước, ra gần toàn bộ cháo sáng lẫn dịch vàng nhạt, không thấy máu.",
       "sourceRef": "Untitled 2.md · Mức độ & Tính chất nôn",
       "orderGroup": "s1_main_symptoms"
     },
@@ -988,7 +988,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu đau đầu từ chiều tối hôm qua, sáng nay tăng hơn rồi nôn. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu đau đầu từ chiều tối hôm qua, sáng nay tăng hơn rồi nôn.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1044,7 +1044,7 @@
           ]
         }
       ],
-      "patientReply": "Đau căng đều vùng trán và lan nhẹ lên phía trên đầu, không chỉ đau riêng một bên. [dữ kiện luyện tập]",
+      "patientReply": "Đau căng đều vùng trán và lan nhẹ lên phía trên đầu, không chỉ đau riêng một bên.",
       "sourceRef": "Untitled 2.md · Vị trí"
     },
     {
@@ -1108,7 +1108,7 @@
           ]
         }
       ],
-      "patientReply": "Đau căng tức âm ỉ kéo dài, sáng nay nặng hơn tầm 6 đến 7 trên 10 điểm; ngồi tựa lưng yên tĩnh đỡ hơn chút. [dữ kiện luyện tập]",
+      "patientReply": "Đau căng tức âm ỉ kéo dài, sáng nay nặng hơn tầm 6 đến 7 trên 10 điểm; ngồi tựa lưng yên tĩnh đỡ hơn chút.",
       "sourceRef": "Untitled 2.md · Diễn ra & Mức độ đau"
     },
     {
@@ -1146,7 +1146,7 @@
           ]
         }
       ],
-      "patientReply": "Trước lúc nôn bác thấy đầu căng tức, choáng thoáng qua rồi mới nôn. [dữ kiện luyện tập]",
+      "patientReply": "Trước lúc nôn bác thấy đầu căng tức, choáng thoáng qua rồi mới nôn.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1187,7 +1187,7 @@
           ]
         }
       ],
-      "patientReply": "Bác chỉ ngồi nghỉ yên và nhấp chút nước lọc, chưa tự uống thuốc nào cả. [dữ kiện luyện tập]",
+      "patientReply": "Bác chỉ ngồi nghỉ yên và nhấp chút nước lọc, chưa tự uống thuốc nào cả.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1240,7 +1240,7 @@
           ]
         }
       ],
-      "patientReply": "Thấy nôn bất ngờ mà đầu cứ căng tức nặng nên bác lo, đi khám ngay sáng nay cho chắc cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Thấy nôn bất ngờ mà đầu cứ căng tức nặng nên bác lo, đi khám ngay sáng nay cho chắc cháu ạ.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1277,7 +1277,7 @@
           ]
         }
       ],
-      "patientReply": "Bác chỉ thấy hơi mệt với nặng đầu thôi. [dữ kiện luyện tập]",
+      "patientReply": "Bác chỉ thấy hơi mệt với nặng đầu thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1330,7 +1330,7 @@
           ]
         }
       ],
-      "patientReply": "Bác chưa ăn lại được gì từ sáng và phải hoãn việc đi thăm họ hàng. [dữ kiện luyện tập]",
+      "patientReply": "Bác chưa ăn lại được gì từ sáng và phải hoãn việc đi thăm họ hàng.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1398,7 +1398,7 @@
           ]
         }
       ],
-      "patientReply": "Môi trường nhà bác thoáng mát, gần đây không ăn món gì lạ cả cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Môi trường nhà bác thoáng mát, gần đây không ăn món gì lạ cả cháu ạ.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1449,7 +1449,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ bác chưa bị kiểu này, cũng không phải uống thuốc gì lâu dài đâu cháu. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ bác chưa bị kiểu này, cũng không phải uống thuốc gì lâu dài đâu cháu.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1501,7 +1501,7 @@
           ]
         }
       ],
-      "patientReply": "Trong gia đình hiện chưa ai có triệu chứng giống bác. [dữ kiện luyện tập]",
+      "patientReply": "Trong gia đình hiện chưa ai có triệu chứng giống bác.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

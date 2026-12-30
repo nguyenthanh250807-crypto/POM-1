@@ -310,7 +310,7 @@
           ]
         }
       ],
-      "patientReply": "Bà tên là Đỗ Thị Sen ạ. [dữ kiện luyện tập]",
+      "patientReply": "Bà tên là Đỗ Thị Sen ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -363,7 +363,7 @@
           ]
         }
       ],
-      "patientReply": "Bà 69 tuổi rồi cháu. [dữ kiện luyện tập]",
+      "patientReply": "Bà 69 tuổi rồi cháu.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -483,7 +483,7 @@
           ]
         }
       ],
-      "patientReply": "Bà hiện đã nghỉ hưu rồi. [dữ kiện luyện tập]",
+      "patientReply": "Bà hiện đã nghỉ hưu rồi.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -545,7 +545,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà bà ở khu dân cư gần khu công nghiệp cũ. [dữ kiện luyện tập]",
+      "patientReply": "Nhà bà ở khu dân cư gần khu công nghiệp cũ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -618,7 +618,7 @@
           ]
         }
       ],
-      "patientReply": "Trước khi nghỉ hưu bà làm công nhân dệt may hơn 30 năm, trong xưởng khá nhiều bụi vải ạ. [dữ kiện luyện tập]",
+      "patientReply": "Trước khi nghỉ hưu bà làm công nhân dệt may hơn 30 năm, trong xưởng khá nhiều bụi vải ạ.",
       "sourceRef": "Untitled 2.md · Bước 3 (việc trước hưu trí)",
       "orderGroup": "s1_b3_hanh_chinh"
     },
@@ -789,7 +789,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu ho khoảng 5 ngày nay, rõ nhất là về đêm khuya và sáng sớm khi trời trở lạnh. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu ho khoảng 5 ngày nay, rõ nhất là về đêm khuya và sáng sớm khi trời trở lạnh.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -886,7 +886,7 @@
           ]
         }
       ],
-      "patientReply": "Ho từng cơn vừa phải đến khá nhiều, ngày tầm 5–6 cơn, mỗi cơn chừng 1–2 phút; gặp gió lạnh thì ho tăng, uống nước ấm đỡ dịu. [dữ kiện luyện tập]",
+      "patientReply": "Ho từng cơn vừa phải đến khá nhiều, ngày tầm 5–6 cơn, mỗi cơn chừng 1–2 phút; gặp gió lạnh thì ho tăng, uống nước ấm đỡ dịu.",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra ho",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -954,7 +954,7 @@
           ]
         }
       ],
-      "patientReply": "Bà ho có đờm cháu ạ, đờm màu vàng nhạt hơi dính, mỗi lần ít thôi chừng nửa muỗng nhỏ, không có mùi hôi và không thấy máu. [dữ kiện luyện tập]",
+      "patientReply": "Bà ho có đờm cháu ạ, đờm màu vàng nhạt hơi dính, mỗi lần ít thôi chừng nửa muỗng nhỏ, không có mùi hôi và không thấy máu.",
       "sourceRef": "Untitled 2.md · Tính chất ho & đờm",
       "orderGroup": "s1_main_symptoms"
     },
@@ -1018,7 +1018,7 @@
           ]
         }
       ],
-      "patientReply": "Khó thở rõ lên 2 hôm nay, nhất là khi bà đi lại quanh nhà hoặc lúc ho xong. [dữ kiện luyện tập]",
+      "patientReply": "Khó thở rõ lên 2 hôm nay, nhất là khi bà đi lại quanh nhà hoặc lúc ho xong.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1102,7 +1102,7 @@
           ]
         }
       ],
-      "patientReply": "Từng đợt khi đi lại hơi nhanh hoặc trở lạnh; ngồi nghỉ yên tựa lưng thì đỡ dần. [dữ kiện luyện tập]",
+      "patientReply": "Từng đợt khi đi lại hơi nhanh hoặc trở lạnh; ngồi nghỉ yên tựa lưng thì đỡ dần.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "excludePhrases": [
         "mức độ đau",
@@ -1164,7 +1164,7 @@
           ]
         }
       ],
-      "patientReply": "Lúc thở ra thấy hơi ngợp khi đi nhanh, lúc ngồi nghỉ vẫn nói chuyện thành câu được. [dữ kiện luyện tập]",
+      "patientReply": "Lúc thở ra thấy hơi ngợp khi đi nhanh, lúc ngồi nghỉ vẫn nói chuyện thành câu được.",
       "sourceRef": "Untitled 2.md · Mức độ khó thở"
     },
     {
@@ -1201,7 +1201,7 @@
           ]
         }
       ],
-      "patientReply": "Ho nhiều lên là thấy hơi nặng ngực với ngợp thở thoáng qua. [dữ kiện luyện tập]",
+      "patientReply": "Ho nhiều lên là thấy hơi nặng ngực với ngợp thở thoáng qua.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1242,7 +1242,7 @@
           ]
         }
       ],
-      "patientReply": "Bà hay súc nước muối ấm và uống nước gừng, chưa tự mua thuốc gì thêm. [dữ kiện luyện tập]",
+      "patientReply": "Bà hay súc nước muối ấm và uống nước gừng, chưa tự mua thuốc gì thêm.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1295,7 +1295,7 @@
           ]
         }
       ],
-      "patientReply": "Mấy hôm đầu bà nghĩ cảm lạnh thông thường nên uống nước gừng theo dõi, hai hôm nay thấy hơi ngợp thở nên con cháu đưa đi khám. [dữ kiện luyện tập]",
+      "patientReply": "Mấy hôm đầu bà nghĩ cảm lạnh thông thường nên uống nước gừng theo dõi, hai hôm nay thấy hơi ngợp thở nên con cháu đưa đi khám.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1332,7 +1332,7 @@
           ]
         }
       ],
-      "patientReply": "Bà thấy hơi rát họng với mỏi người nhẹ thôi. [dữ kiện luyện tập]",
+      "patientReply": "Bà thấy hơi rát họng với mỏi người nhẹ thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1385,7 +1385,7 @@
           ]
         }
       ],
-      "patientReply": "Ho đêm làm bà mất ngủ và ban ngày ăn ít hơn bình thường. [dữ kiện luyện tập]",
+      "patientReply": "Ho đêm làm bà mất ngủ và ban ngày ăn ít hơn bình thường.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1453,7 +1453,7 @@
           ]
         }
       ],
-      "patientReply": "Quanh nhà bà đợt này đang làm công trình nên nhiều bụi công trường lắm cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Quanh nhà bà đợt này đang làm công trình nên nhiều bụi công trường lắm cháu ạ.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1504,7 +1504,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ bà không có bệnh gì phải uống thuốc lâu dài đâu cháu. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ bà không có bệnh gì phải uống thuốc lâu dài đâu cháu.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1556,7 +1556,7 @@
           ]
         }
       ],
-      "patientReply": "Con cháu trong nhà không có ai ho giống bà lúc này. [dữ kiện luyện tập]",
+      "patientReply": "Con cháu trong nhà không có ai ho giống bà lúc này.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

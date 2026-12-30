@@ -22,6 +22,7 @@ import {
   matchMainSymptomPresenceQuestion,
 } from './etiquetteRules';
 import {
+  getPersonaVoice,
   matchEmbeddedGenderQuestion,
   matchUnexpectedQuestionFallback,
 } from './unexpectedFallbacks';
@@ -39,8 +40,50 @@ import {
 
 export { DEFAULT_RUBRIC_CONFIG };
 
-export const OUT_OF_SCRIPT_REPLY =
-  '[Chưa có thông tin trong tài liệu ca bệnh] — Bệnh nhân không có dữ kiện cho câu hỏi này trong kịch bản hiện tại.';
+export const OUT_OF_SCRIPT_REPLY = 'Mong bác sĩ nói lại, tôi không nghe rõ ạ.';
+
+const UNHEARD_REPLY_TEMPLATES: ReadonlyArray<(S: string, s: string, d: string, D: string) => string> = [
+  (_S, s, d) => `Mong ${d} nói lại, ${s} không nghe rõ ạ.`,
+  (_S, s, d) => `Xin lỗi ${d}, vừa rồi ${s} chưa nghe rõ, ${d} nhắc lại giúp ${s} nhé?`,
+  (_S, s, _d, D) => `${D} nói chậm hơn một chút được không ạ, ${s} chưa kịp nghe rõ.`,
+  (S, s, d) => `${S} nghe chưa rõ lắm, nhờ ${d} hỏi lại giúp ${s} với ạ.`,
+  (_S, s, d) => `Ồ vừa rồi ${s} chưa bắt kịp ý, ${d} nói lại giúp ${s} được không?`,
+  (_S, s, _d, D) => `${D} nhắc lại câu vừa rồi giúp ${s} nhé, ${s} nghe chưa rõ ạ.`,
+  (_S, s, d) => `Nhờ ${d} nói rõ hơn một chút, ${s} chưa nghe kịp ạ.`,
+  (S, s, d) => `${S} hơi mất tập trung nên chưa nghe rõ, ${d} hỏi lại giúp ${s} với.`,
+  (_S, s, d) => `Vừa nãy ${s} nghe không rõ câu đó, ${d} lặp lại giúp ${s} nhé?`,
+  (_S, s, _d, D) => `${D} ơi, ${s} chưa nghe rõ lắm, nói lại giúp ${s} nhé.`,
+];
+
+function capFirst(text: string): string {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+
+/**
+ * Tạo câu hỏi lại tự nhiên kiểu "Mong bác sĩ nói lại, tôi không nghe rõ" với 10 cách diễn đạt
+ * xoay vòng theo `turnSeq` để tránh lặp câu liên tiếp khi người học nhắn nhiều câu bất thường.
+ */
+export function getVariedUnheardReply(osceCase: OsceCase, turnSeq: number): string {
+  const voice = osceCase.isPool16
+    ? getPersonaVoice(osceCase)
+    : { selfPronoun: 'tôi', doctorPronoun: 'bác sĩ' };
+  const s = voice.selfPronoun;
+  const d = voice.doctorPronoun;
+  const S = capFirst(s);
+  const D = capFirst(d);
+  // Mỗi lượt bác sĩ + bệnh nhân tăng turnSeq 2 đơn vị -> dùng floor(turnSeq/2) để xoay đều từng mẫu
+  const idx = Math.abs(Math.floor(turnSeq / 2)) % UNHEARD_REPLY_TEMPLATES.length;
+  return UNHEARD_REPLY_TEMPLATES[idx](S, s, d, D);
+}
+
+/** Kiểm tra xem câu trả lời có thuộc nhóm "chưa nghe rõ / xin nhắc lại" mặc định hay không. */
+export function isUnheardFallbackReply(reply: string): boolean {
+  if (!reply) return false;
+  if (reply === OUT_OF_SCRIPT_REPLY) return true;
+  return /(?:không nghe rõ|chưa nghe rõ|nghe chưa rõ|nghe không rõ|chưa kịp nghe rõ|chưa nghe kịp|chưa bắt kịp ý|nhắc lại câu vừa rồi|nhắc lại giúp)/i.test(
+    reply,
+  );
+}
 
 export const DEFAULT_PATIENT_MISS_REPLY =
   'Tôi vẫn chưa rõ ý bác sĩ lắm — câu trả lời chưa khớp ý nào trong bảng kiểm cho câu hỏi vừa rồi.';
@@ -969,7 +1012,10 @@ export function processDoctorMessage(
     const naturalReply =
       combinedPenaltyReplies.length > 0
         ? combinedPenaltyReplies.join('\n')
-        : presenceHit?.reply ?? clarifyReply ?? unexpectedFallback?.reply ?? OUT_OF_SCRIPT_REPLY;
+        : presenceHit?.reply ??
+          clarifyReply ??
+          unexpectedFallback?.reply ??
+          getVariedUnheardReply(state.osceCase, state.turnSeq);
     const oosCostSec = computePatientReplyTimeCostSec(naturalReply);
 
     const doctorTurn: SessionTurn = {

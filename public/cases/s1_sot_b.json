@@ -296,7 +296,7 @@
           ]
         }
       ],
-      "patientReply": "Chú tên là Lâm Minh Quân. [dữ kiện luyện tập]",
+      "patientReply": "Chú tên là Lâm Minh Quân.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -349,7 +349,7 @@
           ]
         }
       ],
-      "patientReply": "Chú 44 tuổi. [dữ kiện luyện tập]",
+      "patientReply": "Chú 44 tuổi.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -451,7 +451,7 @@
           ]
         }
       ],
-      "patientReply": "Chú làm nông dân trồng rau màu. [dữ kiện luyện tập]",
+      "patientReply": "Chú làm nông dân trồng rau màu.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -513,7 +513,7 @@
           ]
         }
       ],
-      "patientReply": "Nhà chú ở vùng đồng bằng ven biển. [dữ kiện luyện tập]",
+      "patientReply": "Nhà chú ở vùng đồng bằng ven biển.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -664,7 +664,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu sốt 2 ngày nay, hay lên cơn vào gần trưa và chập tối. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu sốt 2 ngày nay, hay lên cơn vào gần trưa và chập tối.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -769,7 +769,7 @@
           ]
         }
       ],
-      "patientReply": "Cặp nhiệt kế cao nhất là 38,6 độ C, sốt từng cơn chứ không liên tục cả ngày, giữa các cơn có thấy bớt hơn. [dữ kiện luyện tập]",
+      "patientReply": "Cặp nhiệt kế cao nhất là 38,6 độ C, sốt từng cơn chứ không liên tục cả ngày, giữa các cơn có thấy bớt hơn.",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra sốt",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -811,7 +811,7 @@
           ]
         }
       ],
-      "patientReply": "Lúc bắt đầu lên cơn thì chú thấy ớn lạnh gai người muốn đắp chăn, một lúc sau mới nóng bừng rồi ra mồ hôi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Lúc bắt đầu lên cơn thì chú thấy ớn lạnh gai người muốn đắp chăn, một lúc sau mới nóng bừng rồi ra mồ hôi ạ.",
       "sourceRef": "Untitled 2.md · Tính chất sốt",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -882,7 +882,7 @@
           ]
         }
       ],
-      "patientReply": "Đau đầu xuất hiện cùng lúc mỗi khi lên cơn sốt từ 2 ngày nay. [dữ kiện luyện tập]",
+      "patientReply": "Đau đầu xuất hiện cùng lúc mỗi khi lên cơn sốt từ 2 ngày nay.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -938,7 +938,7 @@
           ]
         }
       ],
-      "patientReply": "Đau nhiều nhất ở vùng trán và phía sau hai mắt cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Đau nhiều nhất ở vùng trán và phía sau hai mắt cháu ạ.",
       "sourceRef": "Untitled 2.md · Vị trí"
     },
     {
@@ -1002,7 +1002,7 @@
           ]
         }
       ],
-      "patientReply": "Đau từng đợt kiểu căng tức nặng vừa phải tầm 5 đến 6 trên 10 điểm theo cơn sốt; chườm mát và nằm yên thì dễ chịu hơn. [dữ kiện luyện tập]",
+      "patientReply": "Đau từng đợt kiểu căng tức nặng vừa phải tầm 5 đến 6 trên 10 điểm theo cơn sốt; chườm mát và nằm yên thì dễ chịu hơn.",
       "sourceRef": "Untitled 2.md · Diễn ra & Mức độ đau"
     },
     {
@@ -1039,7 +1039,7 @@
           ]
         }
       ],
-      "patientReply": "Cứ gai lạnh một lúc là nóng sốt lên rồi đầu đau tức theo. [dữ kiện luyện tập]",
+      "patientReply": "Cứ gai lạnh một lúc là nóng sốt lên rồi đầu đau tức theo.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1080,7 +1080,7 @@
           ]
         }
       ],
-      "patientReply": "Chú có uống nước chanh ấm và nghỉ ngơi, chưa tự mua thuốc ngoài hiệu. [dữ kiện luyện tập]",
+      "patientReply": "Chú có uống nước chanh ấm và nghỉ ngơi, chưa tự mua thuốc ngoài hiệu.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1133,7 +1133,7 @@
           ]
         }
       ],
-      "patientReply": "Hôm qua thấy hạ sốt đỡ đỡ nên chú tưởng cảm nắng nhẹ, hôm nay lại lên cơn tiếp nên chú vào viện. [dữ kiện luyện tập]",
+      "patientReply": "Hôm qua thấy hạ sốt đỡ đỡ nên chú tưởng cảm nắng nhẹ, hôm nay lại lên cơn tiếp nên chú vào viện.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1170,7 +1170,7 @@
           ]
         }
       ],
-      "patientReply": "Chú hơi mỏi khớp nhẹ thôi. [dữ kiện luyện tập]",
+      "patientReply": "Chú hơi mỏi khớp nhẹ thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1223,7 +1223,7 @@
           ]
         }
       ],
-      "patientReply": "Chú không ra đồng làm được 2 hôm nay, ăn uống kém ngon hơn. [dữ kiện luyện tập]",
+      "patientReply": "Chú không ra đồng làm được 2 hôm nay, ăn uống kém ngon hơn.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1291,7 +1291,7 @@
           ]
         }
       ],
-      "patientReply": "Vùng ruộng đợt này mưa ngập ẩm ướt nên nhiều muỗi và côn trùng lắm cháu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Vùng ruộng đợt này mưa ngập ẩm ướt nên nhiều muỗi và côn trùng lắm cháu ạ.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1342,7 +1342,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ chú khỏe, chưa có bệnh gì phải uống thuốc đều đâu cháu. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ chú khỏe, chưa có bệnh gì phải uống thuốc đều đâu cháu.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1394,7 +1394,7 @@
           ]
         }
       ],
-      "patientReply": "Ở nhà vợ con đều khỏe, chưa ai sốt giống chú. [dữ kiện luyện tập]",
+      "patientReply": "Ở nhà vợ con đều khỏe, chưa ai sốt giống chú.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

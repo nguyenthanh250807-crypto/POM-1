@@ -308,7 +308,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi tên là Cao Thị Nhung ạ. [dữ kiện luyện tập]",
+      "patientReply": "Tôi tên là Cao Thị Nhung ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -361,7 +361,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi 36 tuổi. [dữ kiện luyện tập]",
+      "patientReply": "Tôi 36 tuổi.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -463,7 +463,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi làm thợ may gia công tại nhà. [dữ kiện luyện tập]",
+      "patientReply": "Tôi làm thợ may gia công tại nhà.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -525,7 +525,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi sống ở một huyện miền núi phía Bắc. [dữ kiện luyện tập]",
+      "patientReply": "Tôi sống ở một huyện miền núi phía Bắc.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -676,7 +676,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu sốt từ 3 hôm trước, thường tăng cao hơn vào tầm chiều tối. [dữ kiện luyện tập]",
+      "patientReply": "Bắt đầu sốt từ 3 hôm trước, thường tăng cao hơn vào tầm chiều tối.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -781,7 +781,7 @@
           ]
         }
       ],
-      "patientReply": "Sốt cao nhất đo được bằng nhiệt kế là 38,9 độ C, âm ỉ liên tục cả ngày chứ không cắt hẳn. [dữ kiện luyện tập]",
+      "patientReply": "Sốt cao nhất đo được bằng nhiệt kế là 38,9 độ C, âm ỉ liên tục cả ngày chứ không cắt hẳn.",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra sốt",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -827,7 +827,7 @@
           ]
         }
       ],
-      "patientReply": "À nếu mô tả vậy thì tôi giống kiểu sốt nóng ạ: thấy người nóng hâm hấp, hơi vã mồ hôi, không có cơn rét run đắp chăn. [dữ kiện luyện tập]",
+      "patientReply": "À nếu mô tả vậy thì tôi giống kiểu sốt nóng ạ: thấy người nóng hâm hấp, hơi vã mồ hôi, không có cơn rét run đắp chăn.",
       "sourceRef": "Untitled 2.md · Tính chất sốt (mô tả 2 loại)"
     },
     {
@@ -908,7 +908,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi bắt đầu ho trước sốt 1 ngày, hay ho nhiều vào buổi sáng sớm và tối. [dữ kiện luyện tập]",
+      "patientReply": "Tôi bắt đầu ho trước sốt 1 ngày, hay ho nhiều vào buổi sáng sớm và tối.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1005,7 +1005,7 @@
           ]
         }
       ],
-      "patientReply": "Ho từng cơn vừa phải, ngày tầm 3–4 cơn, gặp gió lạnh thì ho hơn. [dữ kiện luyện tập]",
+      "patientReply": "Ho từng cơn vừa phải, ngày tầm 3–4 cơn, gặp gió lạnh thì ho hơn.",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra ho",
       "excludePhrases": [
         "mức độ đau",
@@ -1073,7 +1073,7 @@
           ]
         }
       ],
-      "patientReply": "Đờm màu vàng nhạt, ít thôi chừng nửa muỗng nhỏ mỗi lần, không thấy máu và không có mùi hôi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Đờm màu vàng nhạt, ít thôi chừng nửa muỗng nhỏ mỗi lần, không thấy máu và không có mùi hôi ạ.",
       "sourceRef": "Untitled 2.md · Tính chất ho & đờm"
     },
     {
@@ -1110,7 +1110,7 @@
           ]
         }
       ],
-      "patientReply": "Mấy lúc sốt tăng là đầu cũng hơi ê ẩm theo, ho trước đó một ngày rồi. [dữ kiện luyện tập]",
+      "patientReply": "Mấy lúc sốt tăng là đầu cũng hơi ê ẩm theo, ho trước đó một ngày rồi.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1151,7 +1151,7 @@
           ]
         }
       ],
-      "patientReply": "Ở nhà tôi có chườm ấm và uống nhiều nước ấm, chưa tự ý mua thuốc gì khác uống. [dữ kiện luyện tập]",
+      "patientReply": "Ở nhà tôi có chườm ấm và uống nhiều nước ấm, chưa tự ý mua thuốc gì khác uống.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1204,7 +1204,7 @@
           ]
         }
       ],
-      "patientReply": "Mấy hôm đầu tôi tưởng cảm lạnh thông thường nên chườm ấm nghỉ ở nhà, thấy sốt kéo dài 3 hôm không dứt nên nay đi khám. [dữ kiện luyện tập]",
+      "patientReply": "Mấy hôm đầu tôi tưởng cảm lạnh thông thường nên chườm ấm nghỉ ở nhà, thấy sốt kéo dài 3 hôm không dứt nên nay đi khám.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1241,7 +1241,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi hơi mỏi người với ăn không ngon thôi. [dữ kiện luyện tập]",
+      "patientReply": "Tôi hơi mỏi người với ăn không ngon thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1294,7 +1294,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi phải nghỉ may 2 hôm nay, ăn ít và mệt nhiều buổi chiều tối. [dữ kiện luyện tập]",
+      "patientReply": "Tôi phải nghỉ may 2 hôm nay, ăn ít và mệt nhiều buổi chiều tối.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1362,7 +1362,7 @@
           ]
         }
       ],
-      "patientReply": "Mấy hôm trời miền núi mưa ẩm kéo dài, xung quanh có vài nhà hàng xóm cũng hay cảm nhẹ. [dữ kiện luyện tập]",
+      "patientReply": "Mấy hôm trời miền núi mưa ẩm kéo dài, xung quanh có vài nhà hàng xóm cũng hay cảm nhẹ.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1413,7 +1413,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ tôi chưa có bệnh gì phải uống thuốc lâu dài cả. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ tôi chưa có bệnh gì phải uống thuốc lâu dài cả.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1465,7 +1465,7 @@
           ]
         }
       ],
-      "patientReply": "Người trong nhà hiện chưa ai bị sốt giống tôi. [dữ kiện luyện tập]",
+      "patientReply": "Người trong nhà hiện chưa ai bị sốt giống tôi.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { OsceCase, RubricConfig } from '../../types/osce';
 import { matchMessageToFacts } from '../answerIdeaMatcher';
 import {
-  OUT_OF_SCRIPT_REPLY,
   createInitialCaseState,
+  isUnheardFallbackReply,
   processDoctorMessage,
 } from '../caseEngine';
 
@@ -235,7 +235,7 @@ describe('Station 1 Unexpected / Adversarial Stress Test (External Calgary-Cambr
     for (const cb of curveballs) {
       const res = processDoctorMessage(createInitialCaseState(c1, RUBRIC), cb, 10);
       expect(res.outOfScript, cb).toBe(true);
-      expect(res.patientReply, cb).toBe(OUT_OF_SCRIPT_REPLY);
+      expect(isUnheardFallbackReply(res.patientReply), cb).toBe(true);
     }
   });
 

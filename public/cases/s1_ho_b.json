@@ -308,7 +308,7 @@
           ]
         }
       ],
-      "patientReply": "Mình tên là Trịnh Quốc Bảo ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình tên là Trịnh Quốc Bảo ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -361,7 +361,7 @@
           ]
         }
       ],
-      "patientReply": "Mình 29 tuổi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình 29 tuổi ạ.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -463,7 +463,7 @@
           ]
         }
       ],
-      "patientReply": "Mình làm kỹ sư phần mềm. [dữ kiện luyện tập]",
+      "patientReply": "Mình làm kỹ sư phần mềm.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -525,7 +525,7 @@
           ]
         }
       ],
-      "patientReply": "Mình đang sống ở căn hộ chung cư cao tầng phía Nam. [dữ kiện luyện tập]",
+      "patientReply": "Mình đang sống ở căn hộ chung cư cao tầng phía Nam.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -695,7 +695,7 @@
           ]
         }
       ],
-      "patientReply": "Mình bắt đầu ho khoảng 7 ngày trước, thường xuất hiện lúc vào phòng máy lạnh hoặc khi nói chuyện họp trực tuyến lâu. [dữ kiện luyện tập]",
+      "patientReply": "Mình bắt đầu ho khoảng 7 ngày trước, thường xuất hiện lúc vào phòng máy lạnh hoặc khi nói chuyện họp trực tuyến lâu.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -792,7 +792,7 @@
           ]
         }
       ],
-      "patientReply": "Chủ yếu ho nhẹ từng vài tiếng ngắt quãng chứ chưa dữ dội thành cơn dài; uống ngụm nước ấm thì tạm êm. [dữ kiện luyện tập]",
+      "patientReply": "Chủ yếu ho nhẹ từng vài tiếng ngắt quãng chứ chưa dữ dội thành cơn dài; uống ngụm nước ấm thì tạm êm.",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra ho",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -860,7 +860,7 @@
           ]
         }
       ],
-      "patientReply": "Ho khan thôi, không có đờm. [dữ kiện luyện tập]",
+      "patientReply": "Ho khan thôi, không có đờm.",
       "sourceRef": "Untitled 2.md · Tính chất ho & đờm",
       "orderGroup": "s1_main_symptoms"
     },
@@ -923,7 +923,7 @@
           ]
         }
       ],
-      "patientReply": "Mình mới thấy sốt từ 2 hôm nay, sau lúc ho được vài ngày, hay tăng về tối. [dữ kiện luyện tập]",
+      "patientReply": "Mình mới thấy sốt từ 2 hôm nay, sau lúc ho được vài ngày, hay tăng về tối.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "excludePhrases": [
         "cái nào xuất hiện trước",
@@ -1027,7 +1027,7 @@
           ]
         }
       ],
-      "patientReply": "Nhiệt kế cao nhất là 38,2 độ C, âm ỉ chứ không sốt cao dồn dập. [dữ kiện luyện tập]",
+      "patientReply": "Nhiệt kế cao nhất là 38,2 độ C, âm ỉ chứ không sốt cao dồn dập.",
       "sourceRef": "Untitled 2.md · Mức độ & Diễn ra sốt",
       "excludePhrases": [
         "mức độ đau",
@@ -1069,7 +1069,7 @@
           ]
         }
       ],
-      "patientReply": "Người hơi nóng hâm hấp kiểu sốt nóng nhẹ, không gai lạnh rét run. [dữ kiện luyện tập]",
+      "patientReply": "Người hơi nóng hâm hấp kiểu sốt nóng nhẹ, không gai lạnh rét run.",
       "sourceRef": "Untitled 2.md · Tính chất sốt"
     },
     {
@@ -1108,7 +1108,7 @@
           ]
         }
       ],
-      "patientReply": "Ngồi phòng lạnh khô họng là ngứa cổ rồi ho, còn tối thì bắt đầu nóng sốt lên. [dữ kiện luyện tập]",
+      "patientReply": "Ngồi phòng lạnh khô họng là ngứa cổ rồi ho, còn tối thì bắt đầu nóng sốt lên.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1149,7 +1149,7 @@
           ]
         }
       ],
-      "patientReply": "Mình chỉ tự pha nước ấm mật ong uống tại nhà và tăng nhiệt độ điều hòa, chưa dùng thuốc nào khác. [dữ kiện luyện tập]",
+      "patientReply": "Mình chỉ tự pha nước ấm mật ong uống tại nhà và tăng nhiệt độ điều hòa, chưa dùng thuốc nào khác.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1202,7 +1202,7 @@
           ]
         }
       ],
-      "patientReply": "Mấy hôm đầu chỉ ho khan nhẹ mình nghĩ khô họng do điều hòa, hai hôm nay thấy sốt thêm nên mình đi khám luôn. [dữ kiện luyện tập]",
+      "patientReply": "Mấy hôm đầu chỉ ho khan nhẹ mình nghĩ khô họng do điều hòa, hai hôm nay thấy sốt thêm nên mình đi khám luôn.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1239,7 +1239,7 @@
           ]
         }
       ],
-      "patientReply": "Mình hơi khô ngứa họng nhẹ thôi. [dữ kiện luyện tập]",
+      "patientReply": "Mình hơi khô ngứa họng nhẹ thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1292,7 +1292,7 @@
           ]
         }
       ],
-      "patientReply": "Hơi bất tiện khi họp online với khách hàng nhưng vẫn sinh hoạt và ăn ngủ gần như bình thường. [dữ kiện luyện tập]",
+      "patientReply": "Hơi bất tiện khi họp online với khách hàng nhưng vẫn sinh hoạt và ăn ngủ gần như bình thường.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1360,7 +1360,7 @@
           ]
         }
       ],
-      "patientReply": "Phòng làm việc mình kín điều hòa, với mấy hôm trước mình có đi công tác ở vùng nhiều gió bụi. [dữ kiện luyện tập]",
+      "patientReply": "Phòng làm việc mình kín điều hòa, với mấy hôm trước mình có đi công tác ở vùng nhiều gió bụi.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1411,7 +1411,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ mình chưa có bệnh gì phải uống thuốc đều cả. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ mình chưa có bệnh gì phải uống thuốc đều cả.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1463,7 +1463,7 @@
           ]
         }
       ],
-      "patientReply": "Người thân không ai bị ho giống mình. [dữ kiện luyện tập]",
+      "patientReply": "Người thân không ai bị ho giống mình.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

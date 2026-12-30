@@ -9,6 +9,7 @@ import {
 import {
   OUT_OF_SCRIPT_REPLY,
   createInitialCaseState,
+  isUnheardFallbackReply,
   processDoctorMessage,
 } from '../caseEngine';
 
@@ -264,5 +265,26 @@ describe('Tích hợp toàn bộ 2 file Ngân hàng xử lý tin nhắn "linh ti
     expect(rGayTay.patientReply).not.toContain('Chuyện riêng tư');
     const rThitGa = processDoctorMessage(createInitialCaseState(khang, RUBRIC), 'hôm qua có ăn thịt gà không', 22);
     expect(rThitGa.patientReply).not.toContain('đừng trêu');
+  });
+
+  it('không còn nhãn [dữ kiện luyện tập] trong cả 16 ca & câu chưa nghe rõ xoay vòng không lặp lại', () => {
+    for (const c of pool) {
+      expect(c.patientProfile.openingLine).not.toContain('dữ kiện luyện tập');
+      for (const f of c.facts) {
+        expect(f.patientReply, `${c.caseId}:${f.id}`).not.toContain('dữ kiện luyện tập');
+      }
+    }
+
+    const c = pool.find((x) => x.caseId === 's1_dau_dau_b')!;
+    let s = createInitialCaseState(c, RUBRIC);
+    const r1 = processDoctorMessage(s, 'xzqwkj plmnbv', 10);
+    s = r1.nextState;
+    const r2 = processDoctorMessage(s, 'qwertz yuiopx', 15);
+    s = r2.nextState;
+    const r3 = processDoctorMessage(s, 'lkjhgf mnbvcx', 20);
+    expect(isUnheardFallbackReply(r1.patientReply)).toBe(true);
+    expect(isUnheardFallbackReply(r2.patientReply)).toBe(true);
+    expect(isUnheardFallbackReply(r3.patientReply)).toBe(true);
+    expect(new Set([r1.patientReply, r2.patientReply, r3.patientReply]).size).toBe(3);
   });
 });

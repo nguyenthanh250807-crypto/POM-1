@@ -313,7 +313,7 @@
           ]
         }
       ],
-      "patientReply": "Mình tên là Đặng Thu Hà ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình tên là Đặng Thu Hà ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -366,7 +366,7 @@
           ]
         }
       ],
-      "patientReply": "Mình 23 tuổi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình 23 tuổi ạ.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -468,7 +468,7 @@
           ]
         }
       ],
-      "patientReply": "Mình đang là sinh viên năm cuối ngành thiết kế đồ họa ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình đang là sinh viên năm cuối ngành thiết kế đồ họa ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -530,7 +530,7 @@
           ]
         }
       ],
-      "patientReply": "Mình ở khu trọ gần trường trong quận nội thành ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình ở khu trọ gần trường trong quận nội thành ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -686,7 +686,7 @@
           ]
         }
       ],
-      "patientReply": "Mình bắt đầu đau đầu khoảng 3 ngày nay, thường rõ nhất vào tầm chiều tối sau khi ngồi máy tính lâu. [dữ kiện luyện tập]",
+      "patientReply": "Mình bắt đầu đau đầu khoảng 3 ngày nay, thường rõ nhất vào tầm chiều tối sau khi ngồi máy tính lâu.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -743,7 +743,7 @@
           ]
         }
       ],
-      "patientReply": "Mình đau nhiều nhất ở hai bên đầu gần trán và phía trước trán ạ. [dữ kiện luyện tập]",
+      "patientReply": "Mình đau nhiều nhất ở hai bên đầu gần trán và phía trước trán ạ.",
       "sourceRef": "Untitled 2.md · Vị trí (nhóm 3 triệu chứng đau)",
       "orderGroup": "s1_main_symptoms"
     },
@@ -824,7 +824,7 @@
           ]
         }
       ],
-      "patientReply": "Đau gần như âm ỉ liên tục, thỉnh thoảng tăng từng đợt chừng 20–30 phút khi nhìn màn hình sáng; nhắm mắt nằm phòng yên tĩnh thì đỡ dần. [dữ kiện luyện tập]",
+      "patientReply": "Đau gần như âm ỉ liên tục, thỉnh thoảng tăng từng đợt chừng 20–30 phút khi nhìn màn hình sáng; nhắm mắt nằm phòng yên tĩnh thì đỡ dần.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -870,7 +870,7 @@
           ]
         }
       ],
-      "patientReply": "Nếu chọn thì kiểu đau tức và âm ỉ là giống nhất, mức độ vừa phải tầm 5 trên 10 điểm; ngồi tựa đầu hoặc nằm nghỉ giúp dễ chịu hơn. [dữ kiện luyện tập]",
+      "patientReply": "Nếu chọn thì kiểu đau tức và âm ỉ là giống nhất, mức độ vừa phải tầm 5 trên 10 điểm; ngồi tựa đầu hoặc nằm nghỉ giúp dễ chịu hơn.",
       "sourceRef": "Untitled 2.md · Mức độ triệu chứng (đưa từ gợi ý)",
       "excludePhrases": [
         "nhìn mờ",
@@ -939,7 +939,7 @@
           ]
         }
       ],
-      "patientReply": "Mình bắt đầu nôn từ sáng nay, khoảng 1 tiếng sau lúc đau đầu tăng lên rõ. [dữ kiện luyện tập]",
+      "patientReply": "Mình bắt đầu nôn từ sáng nay, khoảng 1 tiếng sau lúc đau đầu tăng lên rõ.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1005,7 +1005,7 @@
           ]
         }
       ],
-      "patientReply": "Từ sáng tới giờ mình nôn 2 lần rồi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Từ sáng tới giờ mình nôn 2 lần rồi ạ.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "excludePhrases": [
         "mức độ đau",
@@ -1084,7 +1084,7 @@
           ]
         }
       ],
-      "patientReply": "Nôn bình thường không bắn mạnh đâu, chỉ ra ít nước màu vàng nhạt lẫn một phần bữa sáng chừng nửa bát nhỏ, không thấy máu. [dữ kiện luyện tập]",
+      "patientReply": "Nôn bình thường không bắn mạnh đâu, chỉ ra ít nước màu vàng nhạt lẫn một phần bữa sáng chừng nửa bát nhỏ, không thấy máu.",
       "sourceRef": "Untitled 2.md · Mức độ & Tính chất nôn"
     },
     {
@@ -1125,7 +1125,7 @@
           ]
         }
       ],
-      "patientReply": "Mỗi lúc đầu đau tăng lên là mình thấy hơi buồn nôn theo. [dữ kiện luyện tập]",
+      "patientReply": "Mỗi lúc đầu đau tăng lên là mình thấy hơi buồn nôn theo.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1166,7 +1166,7 @@
           ]
         }
       ],
-      "patientReply": "Hôm qua mình có uống nước ấm, chườm khăn mát trán và ngủ sớm hơn nhưng sáng nay vẫn thấy nhức đầu lại. [dữ kiện luyện tập]",
+      "patientReply": "Hôm qua mình có uống nước ấm, chườm khăn mát trán và ngủ sớm hơn nhưng sáng nay vẫn thấy nhức đầu lại.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1219,7 +1219,7 @@
           ]
         }
       ],
-      "patientReply": "Hôm qua mình nghĩ do thức làm đồ án căng thẳng nên tự nghỉ ngơi xem sao, sáng nay bị nôn nên đi khám luôn. [dữ kiện luyện tập]",
+      "patientReply": "Hôm qua mình nghĩ do thức làm đồ án căng thẳng nên tự nghỉ ngơi xem sao, sáng nay bị nôn nên đi khám luôn.",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (lịch sự)"
     },
     {
@@ -1256,7 +1256,7 @@
           ]
         }
       ],
-      "patientReply": "Mình thấy hơi mỏi mắt với khó tập trung thôi. [dữ kiện luyện tập]",
+      "patientReply": "Mình thấy hơi mỏi mắt với khó tập trung thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1309,7 +1309,7 @@
           ]
         }
       ],
-      "patientReply": "Mình phải tạm gác việc làm đồ án trên máy, ăn kém ngon và ngủ chập chờn. [dữ kiện luyện tập]",
+      "patientReply": "Mình phải tạm gác việc làm đồ án trên máy, ăn kém ngon và ngủ chập chờn.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1377,7 +1377,7 @@
           ]
         }
       ],
-      "patientReply": "Phòng trọ mình hơi kín gió và mấy hôm nay mình hay ngồi điều hòa lạnh nhiều giờ liền để làm đồ án. [dữ kiện luyện tập]",
+      "patientReply": "Phòng trọ mình hơi kín gió và mấy hôm nay mình hay ngồi điều hòa lạnh nhiều giờ liền để làm đồ án.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1428,7 +1428,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ mình chưa phải uống thuốc trị bệnh gì lâu dài đâu. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ mình chưa phải uống thuốc trị bệnh gì lâu dài đâu.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1480,7 +1480,7 @@
           ]
         }
       ],
-      "patientReply": "Ở nhà bố mẹ khỏe mạnh, không có ai bị đau đầu giống mình gần đây. [dữ kiện luyện tập]",
+      "patientReply": "Ở nhà bố mẹ khỏe mạnh, không có ai bị đau đầu giống mình gần đây.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

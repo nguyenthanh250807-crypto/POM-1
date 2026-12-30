@@ -313,7 +313,7 @@
           ]
         }
       ],
-      "patientReply": "Dạ em tên là Hoàng Mai Linh ạ. [dữ kiện luyện tập]",
+      "patientReply": "Dạ em tên là Hoàng Mai Linh ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -366,7 +366,7 @@
           ]
         }
       ],
-      "patientReply": "Em 19 tuổi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Em 19 tuổi ạ.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -468,7 +468,7 @@
           ]
         }
       ],
-      "patientReply": "Em là sinh viên kế toán năm nhất ạ. [dữ kiện luyện tập]",
+      "patientReply": "Em là sinh viên kế toán năm nhất ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -530,7 +530,7 @@
           ]
         }
       ],
-      "patientReply": "Em đang ở ký túc xá phía Tây thành phố ạ. [dữ kiện luyện tập]",
+      "patientReply": "Em đang ở ký túc xá phía Tây thành phố ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -688,7 +688,7 @@
           ]
         }
       ],
-      "patientReply": "Em bắt đầu đau từ 2 ngày trước, hay rõ hơn khi để bụng đói buổi trưa hoặc sau khi ăn đồ cay. [dữ kiện luyện tập]",
+      "patientReply": "Em bắt đầu đau từ 2 ngày trước, hay rõ hơn khi để bụng đói buổi trưa hoặc sau khi ăn đồ cay.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -753,7 +753,7 @@
           ]
         }
       ],
-      "patientReply": "Em thấy đau nhất ở vùng bụng ngay phía trên rốn ạ. [dữ kiện luyện tập]",
+      "patientReply": "Em thấy đau nhất ở vùng bụng ngay phía trên rốn ạ.",
       "sourceRef": "Untitled 2.md · Vị trí (nhóm 3 triệu chứng đau)",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -839,7 +839,7 @@
           ]
         }
       ],
-      "patientReply": "Đau âm ỉ thành từng đợt khoảng 20–30 phút, cách nhau vài tiếng; ăn nhẹ đồ mềm ấm thì dịu hơn chút. [dữ kiện luyện tập]",
+      "patientReply": "Đau âm ỉ thành từng đợt khoảng 20–30 phút, cách nhau vài tiếng; ăn nhẹ đồ mềm ấm thì dịu hơn chút.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -919,7 +919,7 @@
           ]
         }
       ],
-      "patientReply": "Em thấy kiểu đau âm ỉ kèm nóng rát nhẹ, mức độ vừa tầm 5 trên 10 điểm; ngồi hơi gập người hoặc nằm nghỉ yên thì dịu hơn chút ạ. [dữ kiện luyện tập]",
+      "patientReply": "Em thấy kiểu đau âm ỉ kèm nóng rát nhẹ, mức độ vừa tầm 5 trên 10 điểm; ngồi hơi gập người hoặc nằm nghỉ yên thì dịu hơn chút ạ.",
       "sourceRef": "Untitled 2.md · Mức độ triệu chứng",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -988,7 +988,7 @@
           ]
         }
       ],
-      "patientReply": "Em bắt đầu nôn từ tối qua sau khi ăn đồ cay rồi đau âm ỉ vùng bụng phía trên rốn. [dữ kiện luyện tập]",
+      "patientReply": "Em bắt đầu nôn từ tối qua sau khi ăn đồ cay rồi đau âm ỉ vùng bụng phía trên rốn.",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện"
     },
     {
@@ -1054,7 +1054,7 @@
           ]
         }
       ],
-      "patientReply": "Từ tối qua tới nay em nôn 3 lần rồi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Từ tối qua tới nay em nôn 3 lần rồi ạ.",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "excludePhrases": [
         "mức độ đau",
@@ -1133,7 +1133,7 @@
           ]
         }
       ],
-      "patientReply": "Em buồn nôn rồi nôn bình thường, ra một phần thức ăn lẫn ít dịch màu vàng nhạt hơi chua, mỗi lần chừng nửa bát nhỏ, không thấy máu ạ. [dữ kiện luyện tập]",
+      "patientReply": "Em buồn nôn rồi nôn bình thường, ra một phần thức ăn lẫn ít dịch màu vàng nhạt hơi chua, mỗi lần chừng nửa bát nhỏ, không thấy máu ạ.",
       "sourceRef": "Untitled 2.md · Mức độ & Tính chất nôn"
     },
     {
@@ -1170,7 +1170,7 @@
           ]
         }
       ],
-      "patientReply": "Hễ đói bụng hoặc ăn cay là đau hơn, rồi hơi ợ chua với buồn nôn. [dữ kiện luyện tập]",
+      "patientReply": "Hễ đói bụng hoặc ăn cay là đau hơn, rồi hơi ợ chua với buồn nôn.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1211,7 +1211,7 @@
           ]
         }
       ],
-      "patientReply": "Tối qua em có tự mua một gói thuốc không rõ tên ngoài hiệu thuốc gần ký túc uống nhưng chỉ đỡ tạm chút. [dữ kiện luyện tập]",
+      "patientReply": "Tối qua em có tự mua một gói thuốc không rõ tên ngoài hiệu thuốc gần ký túc uống nhưng chỉ đỡ tạm chút.",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1301,7 +1301,7 @@
           ]
         }
       ],
-      "patientReply": "Ngoài ra em hơi chán ăn với mệt trong người thôi. [dữ kiện luyện tập]",
+      "patientReply": "Ngoài ra em hơi chán ăn với mệt trong người thôi.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1354,7 +1354,7 @@
           ]
         }
       ],
-      "patientReply": "Em khó tập trung học ôn thi và sáng nay không ăn nổi bát cháo hết. [dữ kiện luyện tập]",
+      "patientReply": "Em khó tập trung học ôn thi và sáng nay không ăn nổi bát cháo hết.",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1422,7 +1422,7 @@
           ]
         }
       ],
-      "patientReply": "Mấy hôm trước có ăn mì cay thử lần đầu ở quán vỉa hè gần trường. [dữ kiện luyện tập]",
+      "patientReply": "Mấy hôm trước có ăn mì cay thử lần đầu ở quán vỉa hè gần trường.",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1473,7 +1473,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ em chưa bị nặng vậy, cũng chưa phải uống thuốc trị bệnh gì đều. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ em chưa bị nặng vậy, cũng chưa phải uống thuốc trị bệnh gì đều.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1525,7 +1525,7 @@
           ]
         }
       ],
-      "patientReply": "Trong nhà không ai có triệu chứng giống em gần đây ạ. [dữ kiện luyện tập]",
+      "patientReply": "Trong nhà không ai có triệu chứng giống em gần đây ạ.",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {

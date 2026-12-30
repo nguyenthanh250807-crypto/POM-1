@@ -42,7 +42,7 @@ function cap(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
-function getPersonaVoice(osceCase: OsceCase): PatientPersonaVoice {
+export function getPersonaVoice(osceCase: OsceCase): PatientPersonaVoice {
   const known = CASE_VOICE_MAP[osceCase.caseId];
   if (known) return known;
   const dn = osceCase.patientProfile.displayName;

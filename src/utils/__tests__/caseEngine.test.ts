@@ -7,6 +7,7 @@ import {
   exportSessionJson,
   exportTranscriptMarkdown,
   finalizeSession,
+  isUnheardFallbackReply,
   processDoctorMessage,
 } from '../caseEngine';
 import { buildReviewPrompt, buildRoleplayPrompt } from '../casePromptBuilder';
@@ -115,7 +116,7 @@ describe('caseEngine & casePromptBuilder (DEMO_SCHEMA_ONLY)', () => {
     );
 
     expect(result.outOfScript).toBe(true);
-    expect(result.patientReply).toBe(OUT_OF_SCRIPT_REPLY);
+    expect(isUnheardFallbackReply(result.patientReply)).toBe(true);
     expect(result.doctorTurn?.outOfScript).toBe(true);
     expect(result.nextState.outOfScriptQuestions).toEqual([
       'Cho hỏi lịch chiếu phim cuối tuần này',
@@ -168,7 +169,7 @@ describe('caseEngine & casePromptBuilder (DEMO_SCHEMA_ONLY)', () => {
     expect(markdown).toContain('DEMO_SCHEMA_ONLY_01');
     expect(markdown).toContain('`demo_step_2`');
     expect(markdown).toContain('skipped');
-    expect(markdown).toContain(OUT_OF_SCRIPT_REPLY);
+    expect(isUnheardFallbackReply(markdown)).toBe(true);
     expect(markdown).toContain('DEMO_REF_1');
   });
 

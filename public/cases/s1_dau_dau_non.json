@@ -310,7 +310,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi tên là Nguyễn Quang Minh ạ. [dữ kiện luyện tập]",
+      "patientReply": "Tôi tên là Nguyễn Quang Minh ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -363,7 +363,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi 34 tuổi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Tôi 34 tuổi ạ.",
       "sourceRef": "Untitled 2.md · Bước 3",
       "excludePhrases": [
         "tuổi thơ",
@@ -465,7 +465,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi hiện làm kỹ sư xây dựng ạ. [dữ kiện luyện tập]",
+      "patientReply": "Tôi hiện làm kỹ sư xây dựng ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -527,7 +527,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi đang sống ở nội thành ạ. [dữ kiện luyện tập]",
+      "patientReply": "Tôi đang sống ở nội thành ạ.",
       "sourceRef": "Untitled 2.md · Bước 3"
     },
     {
@@ -683,7 +683,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi bắt đầu đau đầu từ 2 hôm trước, thường thấy rõ hơn vào tầm chiều tối sau giờ làm ạ [dữ kiện luyện tập].",
+      "patientReply": "Tôi bắt đầu đau đầu từ 2 hôm trước, thường thấy rõ hơn vào tầm chiều tối sau giờ làm ạ .",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -734,7 +734,7 @@
           ]
         }
       ],
-      "patientReply": "Đau nhiều nhất ở vùng trán và quanh hai bên mắt, đôi khi lan nhẹ ra vùng bên thái dương ạ [dữ kiện luyện tập].",
+      "patientReply": "Đau nhiều nhất ở vùng trán và quanh hai bên mắt, đôi khi lan nhẹ ra vùng bên thái dương ạ .",
       "sourceRef": "Untitled 2.md · Vị trí (nhóm 3 triệu chứng đau)",
       "orderGroup": "s1_main_symptoms"
     },
@@ -812,7 +812,7 @@
           ]
         }
       ],
-      "patientReply": "Đau âm ỉ gần như liên tục, thi thoảng tăng thành từng đợt khoảng 30–40 phút, nhất là khi cúi đầu xuống hoặc làm việc trước màn hình lâu; nằm nghỉ thì đỡ hơn chút ạ [dữ kiện luyện tập].",
+      "patientReply": "Đau âm ỉ gần như liên tục, thi thoảng tăng thành từng đợt khoảng 30–40 phút, nhất là khi cúi đầu xuống hoặc làm việc trước màn hình lâu; nằm nghỉ thì đỡ hơn chút ạ .",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -857,7 +857,7 @@
           ]
         }
       ],
-      "patientReply": "À nếu vậy thì kiểu đau tức và âm ỉ là giống nhất ạ, chưa đến mức dữ dội nhưng khi cúi xuống thì căng tức rõ hơn; ngồi tựa lưng nghỉ yên thì thấy dễ chịu hơn [dữ kiện luyện tập].",
+      "patientReply": "À nếu vậy thì kiểu đau tức và âm ỉ là giống nhất ạ, chưa đến mức dữ dội nhưng khi cúi xuống thì căng tức rõ hơn; ngồi tựa lưng nghỉ yên thì thấy dễ chịu hơn .",
       "sourceRef": "Untitled 2.md · Mức độ triệu chứng (đưa từ gợi ý)",
       "excludePhrases": [
         "nhìn mờ",
@@ -925,7 +925,7 @@
           ]
         }
       ],
-      "patientReply": "Bắt đầu nôn từ sáng hôm nay, sau lúc đau đầu tăng lên khoảng 1 tiếng ạ [dữ kiện luyện tập].",
+      "patientReply": "Bắt đầu nôn từ sáng hôm nay, sau lúc đau đầu tăng lên khoảng 1 tiếng ạ .",
       "sourceRef": "Untitled 2.md · Thời gian xuất hiện",
       "orderGroup": "s1_main_symptoms"
     },
@@ -991,7 +991,7 @@
           ]
         }
       ],
-      "patientReply": "Từ sáng tới giờ tôi nôn 3 lần rồi ạ [dữ kiện luyện tập].",
+      "patientReply": "Từ sáng tới giờ tôi nôn 3 lần rồi ạ .",
       "sourceRef": "Untitled 2.md · Diễn ra như thế nào (nôn chỉ hỏi số lần)",
       "orderGroup": "s1_main_symptoms",
       "excludePhrases": [
@@ -1071,7 +1071,7 @@
           ]
         }
       ],
-      "patientReply": "Không phải bắn mạnh đâu ạ, chủ yếu nôn ra một phần thức ăn sáng lẫn nước, màu vàng nhạt, không thấy máu [dữ kiện luyện tập].",
+      "patientReply": "Không phải bắn mạnh đâu ạ, chủ yếu nôn ra một phần thức ăn sáng lẫn nước, màu vàng nhạt, không thấy máu .",
       "sourceRef": "Untitled 2.md · Mức độ & Tính chất nôn",
       "orderGroup": "s1_main_symptoms"
     },
@@ -1118,7 +1118,7 @@
           ]
         }
       ],
-      "patientReply": "Cứ đau đầu tăng lên là buồn nôn; cúi đầu thì căng tức vùng má với trán hơn ạ. [dữ kiện luyện tập]",
+      "patientReply": "Cứ đau đầu tăng lên là buồn nôn; cúi đầu thì căng tức vùng má với trán hơn ạ.",
       "sourceRef": "Untitled 2.md · Sự liên quan liên kết của các triệu chứng"
     },
     {
@@ -1158,7 +1158,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi có tự nghỉ ngơi và mua một loại thuốc giảm đau không nhớ rõ tên ngoài hiệu thuốc uống hôm qua nhưng chỉ đỡ nhẹ chút rồi đau lại nên hôm nay đi khám ạ [dữ kiện luyện tập].",
+      "patientReply": "Tôi có tự nghỉ ngơi và mua một loại thuốc giảm đau không nhớ rõ tên ngoài hiệu thuốc uống hôm qua nhưng chỉ đỡ nhẹ chút rồi đau lại nên hôm nay đi khám ạ .",
       "sourceRef": "Untitled 2.md · Hỏi về cách xử trí",
       "excludePhrases": [
         "lúc nghỉ ngơi hay",
@@ -1212,7 +1212,7 @@
           ]
         }
       ],
-      "patientReply": "Cảm ơn bạn đã hỏi nhẹ nhàng ạ. Hôm qua tôi vướng việc nên chưa thu xếp đi khám ngay được [dữ kiện luyện tập].",
+      "patientReply": "Cảm ơn bạn đã hỏi nhẹ nhàng ạ. Hôm qua tôi vướng việc nên chưa thu xếp đi khám ngay được .",
       "sourceRef": "Untitled 2.md · Hỏi tại sao làm thế (không bắt buộc, lịch sự)"
     },
     {
@@ -1254,7 +1254,7 @@
           ]
         }
       ],
-      "patientReply": "Tôi thấy hơi mệt với ngạt mũi nhẹ thôi ạ. [dữ kiện luyện tập]",
+      "patientReply": "Tôi thấy hơi mệt với ngạt mũi nhẹ thôi ạ.",
       "sourceRef": "Untitled 2.md · Triệu chứng phụ kèm theo",
       "excludePhrases": [
         "liên quan",
@@ -1307,7 +1307,7 @@
           ]
         }
       ],
-      "patientReply": "Hôm nay tôi phải xin nghỉ làm sáng vì nôn và đau đầu khó tập trung, ăn uống kém hơn hẳn bình thường ạ [dữ kiện luyện tập].",
+      "patientReply": "Hôm nay tôi phải xin nghỉ làm sáng vì nôn và đau đầu khó tập trung, ăn uống kém hơn hẳn bình thường ạ .",
       "sourceRef": "Untitled 2.md · Ảnh hưởng cuộc sống",
       "excludePhrases": [
         "làm nghề gì",
@@ -1375,7 +1375,7 @@
           ]
         }
       ],
-      "patientReply": "Gần đây không ăn món gì lạ lần đầu, không thấy dị ứng gì; chỗ làm có nhiều bụi và mấy hôm nay trời trở lạnh thất thường ạ [dữ kiện luyện tập].",
+      "patientReply": "Gần đây không ăn món gì lạ lần đầu, không thấy dị ứng gì; chỗ làm có nhiều bụi và mấy hôm nay trời trở lạnh thất thường ạ .",
       "sourceRef": "Untitled 2.md · Dịch tễ, yếu tố nguy cơ",
       "excludePhrases": [
         "tiền sử dị ứng"
@@ -1426,7 +1426,7 @@
           ]
         }
       ],
-      "patientReply": "Trước giờ tôi chưa bị vậy, cũng không có bệnh gì phải uống thuốc lâu dài ạ. [dữ kiện luyện tập]",
+      "patientReply": "Trước giờ tôi chưa bị vậy, cũng không có bệnh gì phải uống thuốc lâu dài ạ.",
       "sourceRef": "Untitled 2.md · Tiền sử bản thân",
       "excludePhrases": [
         "gia đình",
@@ -1479,7 +1479,7 @@
           ]
         }
       ],
-      "patientReply": "Trong gia đình không có ai bị đau đầu kèm nôn như tôi gần đây và không nghe ai nói có bệnh gì truyền trong nhà ạ [dữ kiện luyện tập].",
+      "patientReply": "Trong gia đình không có ai bị đau đầu kèm nôn như tôi gần đây và không nghe ai nói có bệnh gì truyền trong nhà ạ .",
       "sourceRef": "Untitled 2.md · Tiền sử người thân/gia đình"
     },
     {
