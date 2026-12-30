@@ -695,8 +695,40 @@ export function matchUnexpectedQuestionFallback(
     }
   }
 
-  // 27. Câu cụt ngủn không rõ chủ ngữ ("sao", "như nào", "ntn", "là sao", "cái đó sao", "ở đâu đấy")
-  if (/^(?:sao|the\s+a|roi\s+sao|y\s+la\s+sao|bi\s+sao|nhu\s+nao|ntn|la\s+sao|la\s+gi|cai\s+do\s+sao|the\s+nao|o\s+dau\s+day|co\s+khong|sao\s+the|sao\s+z|dzi)$/.test(norm)) {
+  // 1k3. Thái độ thờ ơ / phản ứng cảm thán / khen ngắn tự nhiên ("kệ chú", "lắm thế", "tốt đấy")
+  if (
+    /\b(?:ke\s+(?:chu|bac|co|ba|ong|em|ban|anh|chi|me)|mac\s+ke|kham\s+ke|khong\s+quan\s+tam|ko\s+quan\s+tam|mac\s+xac)\b/.test(
+      norm,
+    )
+  ) {
+    return {
+      category: 'dismissive_attitude',
+      reply: `${cap(d)} nói vậy nghe hơi lạnh nhạt, ${s} chỉ muốn hỏi rõ để yên tâm khám thôi ạ.`,
+    };
+  }
+  if (
+    /^(?:lam\s+the|nhieu\s+the|sao\s+lam\s+the|sao\s+nhieu\s+vay|nhieu\s+vay|gi\s+ma\s+nhieu|nhieu\s+du\s+vay|nhieu\s+qua|kinh\s+the)[.!?,\s]*$/.test(
+      norm,
+    )
+  ) {
+    return {
+      category: 'reaction_surprise',
+      reply: `Vâng, thế nên ${s} mới lo mà đi khám đây ${d} ạ.`,
+    };
+  }
+  if (
+    /^(?:tot\s+day|tot\s+lam|tot\s+roi|gioi\s+lam|chuan\s+day|duoc\s+day|hay\s+day|tuyet\s+voi|ok\s+tot|dung\s+roi\s+day|lam\s+dung\s+roi)[.!?,\s]*$/.test(
+      norm,
+    )
+  ) {
+    return {
+      category: 'short_praise_ack',
+      reply: `Dạ nghe ${d} nói vậy ${s} cũng thấy yên tâm hơn ạ.`,
+    };
+  }
+
+  // 27. Câu cụt ngủn không rõ chủ ngữ ("sao", "như nào", "ntn", "là sao", "cái đó sao", "tại sao lại thế")
+  if (/^(?:sao|the\s+a|roi\s+sao|y\s+la\s+sao|bi\s+sao|nhu\s+nao|ntn|la\s+sao|la\s+gi|cai\s+do\s+sao|the\s+nao|o\s+dau\s+day|co\s+khong|sao\s+the|sao\s+z|dzi|tai\s+sao\s+lai\s+the|sao\s+lai\s+the|tai\s+sao\s+vay|sao\s+vay\s+nhi|the\s+la\s+sao)$/.test(norm)) {
     return {
       category: 'vague_no_subject',
       reply: `${cap(d)} đang hỏi cụ thể về phần nào vậy ạ, nói rõ hơn giúp ${s} một chút để trả lời cho đúng nhé?`,

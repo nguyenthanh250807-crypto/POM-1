@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Download, Printer } from 'lucide-react';
+import { Download, Printer } from 'lucide-react';
 import type { OsceCase, OsceSessionRecord } from '../types/osce';
-import {
-  buildPrintableReportHtml,
-  buildShortCoachSummary,
-} from '../utils/printableReport';
+import { buildPrintableReportHtml } from '../utils/printableReport';
 
 export interface PrintableReportButtonProps {
   record: OsceSessionRecord;
@@ -45,53 +42,16 @@ function downloadHtmlFallback(html: string, filename: string): void {
   }, 1000);
 }
 
-async function copyTextToClipboard(text: string): Promise<boolean> {
-  if (
-    typeof navigator !== 'undefined' &&
-    navigator.clipboard &&
-    typeof navigator.clipboard.writeText === 'function'
-  ) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Fallback below when clipboard permission is denied
-    }
-  }
-
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    textarea.style.pointerEvents = 'none';
-    document.body.appendChild(textarea);
-    textarea.focus();
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
 export function PrintableReportButton({
   record,
   osceCase,
   className = '',
 }: PrintableReportButtonProps) {
-  const [copied, setCopied] = useState(false);
   const [downloadedFallback, setDownloadedFallback] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
   const printTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
       if (printTimerRef.current !== null) {
         window.clearTimeout(printTimerRef.current);
       }
@@ -158,21 +118,6 @@ export function PrintableReportButton({
     }
   };
 
-  const handleCopySummary = async (): Promise<void> => {
-    const summary = buildShortCoachSummary(record, osceCase);
-    const ok = await copyTextToClipboard(summary);
-    if (!ok) {
-      return;
-    }
-    setCopied(true);
-    if (copyTimerRef.current !== null) {
-      window.clearTimeout(copyTimerRef.current);
-    }
-    copyTimerRef.current = window.setTimeout(() => {
-      setCopied(false);
-    }, 2000);
-  };
-
   return (
     <div className={`inline-flex flex-wrap items-center gap-2 ${className}`.trim()}>
       <button
@@ -195,32 +140,6 @@ export function PrintableReportButton({
           <>
             <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>In / Lưu PDF</span>
-          </>
-        )}
-      </button>
-
-      <button
-        type="button"
-        onClick={() => {
-          void handleCopySummary();
-        }}
-        title="Copy bản tóm tắt gọn gửi giảng viên hoặc bạn cặp"
-        aria-label="Copy bản tóm tắt gửi giảng viên"
-        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD1FF]/60 sm:text-sm ${
-          copied
-            ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-            : 'border-slate-700 bg-[#0f1623] text-slate-200 hover:border-slate-500 hover:bg-slate-800/80'
-        }`}
-      >
-        {copied ? (
-          <>
-            <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Đã copy</span>
-          </>
-        ) : (
-          <>
-            <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Copy tóm tắt</span>
           </>
         )}
       </button>

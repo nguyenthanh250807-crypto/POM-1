@@ -287,4 +287,31 @@ describe('Tích hợp toàn bộ 2 file Ngân hàng xử lý tin nhắn "linh ti
     expect(isUnheardFallbackReply(r3.patientReply)).toBe(true);
     expect(new Set([r1.patientReply, r2.patientReply, r3.patientReply]).size).toBe(3);
   });
+
+  it('sửa toàn bộ lỗi live test Chu Văn Thắng (kệ chú, lượn, tiêu chảy nặng không, lắm thế, tốt đấy, sao lại giờ mới khám, tại sao lại thế)', () => {
+    const thang = pool.find((x) => x.caseId === 's1_tieu_chay_b')!;
+    const rKe = processDoctorMessage(createInitialCaseState(thang, RUBRIC), 'kệ chú', 10);
+    expect(isUnheardFallbackReply(rKe.patientReply)).toBe(false);
+    expect(rKe.patientReply).toContain('lạnh nhạt');
+
+    const rLuon = processDoctorMessage(createInitialCaseState(thang, RUBRIC), 'lượn', 12);
+    expect(rLuon.penalties.map((p) => p.ruleId)).toContain('forbid_rude_addressing');
+
+    const rNang = processDoctorMessage(createInitialCaseState(thang, RUBRIC), 'tiêu chảy nặng không', 14);
+    expect(isUnheardFallbackReply(rNang.patientReply)).toBe(false);
+    expect(rNang.matches.map((m) => m.factId)).toContain('tc1_tieu_chay_so_lan');
+
+    const rLam = processDoctorMessage(createInitialCaseState(thang, RUBRIC), 'lắm thế', 16);
+    expect(isUnheardFallbackReply(rLam.patientReply)).toBe(false);
+
+    const rTot = processDoctorMessage(createInitialCaseState(thang, RUBRIC), 'tốt đấy', 18);
+    expect(isUnheardFallbackReply(rTot.patientReply)).toBe(false);
+
+    const rBlame = processDoctorMessage(createInitialCaseState(thang, RUBRIC), 'sao lại giờ mới khám', 20);
+    expect(rBlame.penalties.map((p) => p.ruleId)).toContain('forbid_blame_why');
+
+    const rTaiSao = processDoctorMessage(createInitialCaseState(thang, RUBRIC), 'tại sao lại thế', 22);
+    expect(isUnheardFallbackReply(rTaiSao.patientReply)).toBe(false);
+    expect(rTaiSao.patientReply).toContain('phần nào');
+  });
 });

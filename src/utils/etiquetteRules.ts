@@ -92,7 +92,7 @@ const POLITE_MARKER_RE =
 
 // Dùng chữ CÓ DẤU để tuyệt đối không bắt nhầm ("mày" != "mấy", "im đi" != "tìm đi", "nêu" != "nếu").
 const RUDE_WORDS_RE =
-  /(?:^|[\s,.;:?!])(?:mày|tao|đồ\s+ngu|mày\s+ngu|ngu\s+thế|óc\s+chó|ngậm\s+mồm|im\s+mồm|câm\s+mồm|cút\s+đi|cút|lão\s+già|bà\s+già|ông\s+già|con\s+mụ|thằng\s+này|con\s+này|im\s+đi|điên\s+à|đồ\s+điên|láo\s+toét|đm|dm|vcl|vl|cc)(?:$|[\s,.;:?!])/i;
+  /(?:^|[\s,.;:?!])(?:mày|tao|đồ\s+ngu|mày\s+ngu|ngu\s+thế|óc\s+chó|ngậm\s+mồm|im\s+mồm|câm\s+mồm|cút\s+đi|cút|lượn\s+đi|lượn|lão\s+già|bà\s+già|ông\s+già|con\s+mụ|thằng\s+này|con\s+này|im\s+đi|điên\s+à|đồ\s+điên|láo\s+toét|đm|dm|vcl|vl|cc)(?:$|[\s,.;:?!])/i;
 
 const IMPOLITE_COMMAND_RE =
   /(?:^|[\s,.;:?!])(?:nêu\s+tên|nêu\s+tuổi|nêu\s+nghề|nêu\s+địa\s+chỉ|nêu\s+lý\s+do|nêu\s+triệu\s+chứng|đọc\s+tên|đọc\s+tuổi|đọc\s+địa\s+chỉ|khai\s+báo|khai\s+tên|khai\s+tuổi|liệt\s+kê\s+triệu\s+chứng|kể\s+hết\s+đi|nói\s+nhanh|nói\s+lẹ|nói\s+gọn\s+lại|nhanh\s+cái\s+tay|lề\s+mề\s+quá|lẹ\s+lên|nhanh\s+lên|trả\s+lời\s+đi|đọc\s+đi)(?:$|[\s,.;:?!])/i;

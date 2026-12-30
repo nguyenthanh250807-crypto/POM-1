@@ -1,12 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Check,
   CheckCircle2,
   ClipboardList,
-  Copy,
   Download,
-  FileJson,
   FileText,
   Info,
   Lightbulb,
@@ -20,12 +17,10 @@ import {
 import type { ItemOutcome, OsceCase } from '../types/osce';
 import {
   computeChecklistFromRecord,
-  exportSessionJson,
   exportTranscriptMarkdown,
   formatClockSec,
   type FinalizedSession,
 } from '../utils/caseEngine';
-import { buildReviewPrompt } from '../utils/casePromptBuilder';
 import {
   evaluateDoctorTurnQuality,
   evaluateStation1Session,
@@ -96,37 +91,6 @@ function safeFileSlug(input: string): string {
   return input.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 64) || 'osce_session';
 }
 
-async function copyTextToClipboard(text: string): Promise<boolean> {
-  try {
-    if (
-      typeof navigator !== 'undefined' &&
-      navigator.clipboard &&
-      typeof navigator.clipboard.writeText === 'function'
-    ) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Dự phòng bằng textarea ẩn khi clipboard API bị chặn.
-  }
-
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', 'true');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
 export function TranscriptReviewModal({
   isOpen,
   onClose,
@@ -136,13 +100,9 @@ export function TranscriptReviewModal({
   onContinueFreeText,
   onApplyReassign,
 }: TranscriptReviewModalProps) {
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>(
-    'idle',
-  );
   const [activeTab, setActiveTab] = useState<'eval' | 'overview' | 'timeline' | 'reassign'>(
     'eval',
   );
-  const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!isOpen) {
@@ -156,14 +116,6 @@ export function TranscriptReviewModal({
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [isOpen, onClose]);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
 
   const checklist = useMemo(() => {
     if (!finalized) {
@@ -198,27 +150,6 @@ export function TranscriptReviewModal({
       markdown,
       'text/markdown;charset=utf-8',
     );
-  };
-
-  const handleDownloadJson = () => {
-    const json = exportSessionJson(record);
-    triggerTextDownload(
-      `${baseSlug}.json`,
-      json,
-      'application/json;charset=utf-8',
-    );
-  };
-
-  const handleCopyReviewPrompt = async () => {
-    const prompt = buildReviewPrompt(record, osceCase);
-    const ok = await copyTextToClipboard(prompt);
-    setCopyStatus(ok ? 'copied' : 'error');
-    if (copyTimerRef.current !== null) {
-      window.clearTimeout(copyTimerRef.current);
-    }
-    copyTimerRef.current = window.setTimeout(() => {
-      setCopyStatus('idle');
-    }, 2200);
   };
 
   const statCards: ReadonlyArray<{
@@ -833,7 +764,7 @@ export function TranscriptReviewModal({
           ) : null}
         </div>
 
-        {/* Footer 3 nút xuất + In A4 / Copy tóm tắt + Tiếp tục gõ tự do */}
+        {/* Footer: In / Lưu PDF + Tải Markdown + Tiếp tục gõ tự do */}
         <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-[#0f1623] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="flex flex-wrap items-center gap-2">
             <PrintableReportButton record={record} osceCase={osceCase} />
@@ -844,40 +775,6 @@ export function TranscriptReviewModal({
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Tải Markdown
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDownloadJson}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-[#7DD1FF]/50 hover:text-[#7DD1FF]"
-            >
-              <FileJson className="h-3.5 w-3.5" aria-hidden="true" />
-              Tải JSON
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                void handleCopyReviewPrompt();
-              }}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#7DD1FF]/45 bg-[#7DD1FF]/15 px-3 py-1.5 text-xs font-semibold text-[#7DD1FF] transition hover:bg-[#7DD1FF]/25"
-            >
-              {copyStatus === 'copied' ? (
-                <>
-                  <Check
-                    className="h-3.5 w-3.5 text-emerald-300"
-                    aria-hidden="true"
-                  />
-                  Đã copy prompt góp ý
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  {copyStatus === 'error'
-                    ? 'Lỗi copy — thử lại'
-                    : 'Copy Prompt góp ý'}
-                </>
-              )}
             </button>
           </div>
 
