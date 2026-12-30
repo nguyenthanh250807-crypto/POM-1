@@ -27,6 +27,10 @@ import {
   formatEvaluationMarkdown,
 } from '../utils/station1Evaluator';
 import {
+  formatScore10,
+  PATIENT_MOOD_META,
+} from '../utils/patientState';
+import {
   ManualReassignPanel,
   type ManualReassignApplyResult,
 } from './ManualReassignPanel';
@@ -136,10 +140,9 @@ export function TranscriptReviewModal({
   }
 
   const { record } = finalized;
-  const percentScore =
-    record.maxScore > 0
-      ? Math.round((record.totalScore / record.maxScore) * 100)
-      : null;
+  const percentScore = evaluation.percentScore;
+  const moodSnapshot = evaluation.patientMood ?? record.patientMood ?? null;
+  const moodMeta = moodSnapshot ? PATIENT_MOOD_META[moodSnapshot.key] : null;
 
   const baseSlug = safeFileSlug(`${record.caseId}_${record.sessionId}`);
 
@@ -264,7 +267,18 @@ export function TranscriptReviewModal({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#7DD1FF]/40 bg-[#7DD1FF]/10 px-4 py-2.5 text-xs">
             <div className="text-slate-100">
               <strong className="text-[#7DD1FF]">{evaluation.overallVerdict}</strong> · Tổng điểm{' '}
-              <strong className="font-mono">{evaluation.overallScore}/{evaluation.maxScore}đ ({evaluation.percentScore}%)</strong>
+              <strong className="font-mono">{formatScore10(evaluation.score10)}/10đ</strong>
+              <span className="ml-1.5 font-mono text-[11px] text-slate-300">
+                (gốc {evaluation.overallScore}/{evaluation.maxScore} = {formatScore10(evaluation.baseScore10)}/10)
+              </span>
+              {moodMeta && moodSnapshot ? (
+                <span className={`ml-2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${moodMeta.badgeClass}`}>
+                  {moodMeta.emoji} {moodMeta.shortLabel}
+                  {evaluation.moodScoreDelta10 !== 0
+                    ? ` ${evaluation.moodScoreDelta10 > 0 ? '+' : ''}${evaluation.moodScoreDelta10}đ`
+                    : ''}
+                </span>
+              ) : null}
               {evaluation.replyTimeDeductedSec > 0 ? (
                 <span className="ml-2 text-amber-200">
                   (BN trả lời: -{evaluation.replyTimeDeductedSec}s)
@@ -311,6 +325,59 @@ export function TranscriptReviewModal({
 
           {activeTab === 'eval' ? (
             <div className="space-y-4">
+              {/* Trạng thái bệnh nhân & ảnh hưởng điểm */}
+              {moodMeta && moodSnapshot ? (
+                <section className="rounded-2xl border border-slate-800 bg-[#0f1623] p-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${moodMeta.badgeClass}`}>
+                        <span aria-hidden="true">{moodMeta.emoji}</span>
+                        Trạng thái BN: {moodMeta.label}
+                      </span>
+                      <span className="font-mono text-slate-300">
+                        Thoải mái: <strong>{moodSnapshot.comfortScore}/100</strong>
+                      </span>
+                    </div>
+                    <span className={`font-mono text-sm font-bold ${
+                      evaluation.moodScoreDelta10 > 0
+                        ? 'text-emerald-300'
+                        : evaluation.moodScoreDelta10 < 0
+                          ? 'text-rose-300'
+                          : 'text-slate-300'
+                    }`}>
+                      {evaluation.moodScoreDelta10 > 0
+                        ? `+${evaluation.moodScoreDelta10}đ`
+                        : evaluation.moodScoreDelta10 < 0
+                          ? `${evaluation.moodScoreDelta10}đ`
+                          : '0đ'}{' '}
+                      (thang 10)
+                    </span>
+                  </div>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className={`h-full rounded-full transition-all ${moodMeta.barClass}`}
+                      style={{ width: `${moodSnapshot.comfortScore}%` }}
+                    />
+                  </div>
+                  <p className="mt-2 text-[11px] text-slate-400">
+                    {moodMeta.description}
+                    {moodSnapshot.lastReason ? ` · Gần nhất: ${moodSnapshot.lastReason}.` : ''}
+                  </p>
+                  {moodSnapshot.history.length > 0 ? (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-slate-800 pt-2">
+                      {moodSnapshot.history.map((h, idx) => (
+                        <span
+                          key={`${h.turnIndex}-${idx}`}
+                          className="rounded-lg border border-slate-700 bg-[#0b0f17] px-2 py-1 text-[10px] text-slate-300"
+                        >
+                          Lượt {h.turnIndex}: {PATIENT_MOOD_META[h.from].emoji} → {PATIENT_MOOD_META[h.to].emoji} ({h.comfortScore}%)
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </section>
+              ) : null}
+
               {/* Điểm tổng theo mảng kỹ năng */}
               <section className="rounded-2xl border border-slate-800 bg-[#0f1623] p-4">
                 <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-[#7DD1FF]">
@@ -454,14 +521,20 @@ export function TranscriptReviewModal({
           {/* Điểm số & thời gian */}
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border border-[#7DD1FF]/35 bg-[#0f1623] p-3.5">
-              <div className="text-xs text-slate-400">Tổng điểm bảng kiểm</div>
+              <div className="text-xs text-slate-400">Tổng điểm (thang tối đa 10)</div>
               <div className="mt-1 flex items-baseline gap-2 font-mono">
                 <span className="text-2xl font-bold tabular-nums text-[#7DD1FF]">
-                  {record.totalScore} / {record.maxScore}
+                  {formatScore10(evaluation.score10)} / 10
                 </span>
                 <span className="text-xs text-slate-300 tabular-nums">
-                  {percentScore !== null ? `(${percentScore}%)` : '(—)'}
+                  ({percentScore}%)
                 </span>
+              </div>
+              <div className="mt-1 text-[11px] text-slate-400 font-mono">
+                Gốc: {record.totalScore}/{record.maxScore} = {formatScore10(evaluation.baseScore10)}/10
+                {evaluation.moodScoreDelta10 !== 0
+                  ? ` · BN: ${evaluation.moodScoreDelta10 > 0 ? '+' : ''}${evaluation.moodScoreDelta10}đ`
+                  : ''}
               </div>
               {finalized.penaltyTotal > 0 ? (
                 <div className="mt-1 text-[11px] text-rose-300">

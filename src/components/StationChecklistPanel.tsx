@@ -13,6 +13,7 @@ import type {
   ItemOutcome,
   OsceCase,
   PatientFact,
+  PatientMoodSnapshot,
   RubricConfig,
   SessionMode,
 } from '../types/osce';
@@ -23,6 +24,11 @@ import {
   type RubricState,
 } from '../utils/rubricScorer';
 import { extractAutoScratchpadItems } from '../utils/patientIdentity';
+import {
+  formatScore10,
+  PATIENT_MOOD_META,
+  scaleScoreTo10,
+} from '../utils/patientState';
 import { ScratchpadPanel } from './ScratchpadPanel';
 
 export interface StationChecklistPanelProps {
@@ -34,6 +40,7 @@ export interface StationChecklistPanelProps {
   sessionMode?: SessionMode;
   scratchpadText?: string;
   onScratchpadChange?: (next: string) => void;
+  patientMood?: PatientMoodSnapshot;
   className?: string;
 }
 
@@ -81,6 +88,7 @@ export function StationChecklistPanel({
   sessionMode = 'study',
   scratchpadText = '',
   onScratchpadChange,
+  patientMood,
   className = '',
 }: StationChecklistPanelProps) {
   const [sideTab, setSideTab] = useState<'scratchpad' | 'rubric'>(
@@ -99,6 +107,16 @@ export function StationChecklistPanel({
 
   const isExamMode = sessionMode === 'exam';
   const summary = useMemo(() => getRubricSummary(rubricState), [rubricState]);
+  const moodMeta = patientMood ? PATIENT_MOOD_META[patientMood.key] : null;
+  const scaled = useMemo(
+    () =>
+      scaleScoreTo10(
+        summary.totalScore,
+        summary.maxScore,
+        patientMood?.scoreDelta10 ?? 0,
+      ),
+    [summary.totalScore, summary.maxScore, patientMood?.scoreDelta10],
+  );
 
   const autoScratchpadItems = useMemo(
     () => extractAutoScratchpadItems(osceCase, rubricState),
@@ -208,9 +226,9 @@ export function StationChecklistPanel({
                     </div>
                   </div>
                   <div className="rounded-xl border border-slate-800 bg-[#0b0f17] px-2.5 py-2">
-                    <div className="text-[10px] text-slate-400">Điểm</div>
+                    <div className="text-[10px] text-slate-400">Điểm (/10)</div>
                     <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#7DD1FF]">
-                      {summary.totalScore}/{summary.maxScore}
+                      {formatScore10(scaled.finalScore10)}/10
                     </div>
                   </div>
                   <div className="rounded-xl border border-slate-800 bg-[#0b0f17] px-2.5 py-2">
@@ -235,6 +253,25 @@ export function StationChecklistPanel({
                     />
                   </div>
                 </div>
+
+                {moodMeta && patientMood ? (
+                  <div className={`rounded-xl border px-2.5 py-2 text-[11px] ${moodMeta.badgeClass}`}>
+                    <div className="flex items-center justify-between gap-2 font-semibold">
+                      <span>{moodMeta.emoji} {moodMeta.label}</span>
+                      <span className="font-mono">
+                        {patientMood.scoreDelta10 !== 0
+                          ? `${patientMood.scoreDelta10 > 0 ? '+' : ''}${patientMood.scoreDelta10}đ`
+                          : '0đ'}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/30">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${moodMeta.barClass}`}
+                        style={{ width: `${patientMood.comfortScore}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : null}
 
                 {summary.penaltyTotal > 0 ? (
                   <div className="rounded-xl border border-rose-400/40 bg-rose-500/10 px-2.5 py-2 text-[11px] text-rose-100">

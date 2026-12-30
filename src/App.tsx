@@ -33,6 +33,13 @@ import {
 import { LabCompareModal } from './components/LabCompareModal';
 import type { ManualReassignApplyResult } from './components/ManualReassignPanel';
 import QuizPanelShell from './components/QuizPanelShell';
+import {
+  formatScore10,
+  getInitialPatientMood,
+  MAX_SCORE_SCALE,
+  PATIENT_MOOD_META,
+  scaleScoreTo10,
+} from './utils/patientState';
 import { RoleplayWorkspace } from './components/RoleplayWorkspace';
 import { SampleScriptModal } from './components/SampleScriptModal';
 import { StationChecklistPanel } from './components/StationChecklistPanel';
@@ -563,6 +570,12 @@ export default function App() {
       )
       .map((i) => i.factId);
 
+    const fallbackMood = record.patientMood ?? getInitialPatientMood(targetCase);
+    const scaledPast = scaleScoreTo10(
+      record.totalScore,
+      record.maxScore,
+      record.moodScoreDelta10 ?? fallbackMood.scoreDelta10,
+    );
     setReviewCaseOverride(targetCase);
     setReviewEndedByTimeout(record.timeRemainingSec === 0);
     setReviewFinalized({
@@ -592,6 +605,11 @@ export default function App() {
         patientQuestionIds,
         patientAnsweredIds,
       },
+      score10: record.score10 ?? scaledPast.finalScore10,
+      maxScore10: MAX_SCORE_SCALE,
+      baseScore10: scaledPast.baseScore10,
+      moodScoreDelta10: record.moodScoreDelta10 ?? scaledPast.moodDelta10,
+      patientMood: fallbackMood,
     });
     setReviewOpen(true);
   };
@@ -753,7 +771,13 @@ export default function App() {
               title={reviewFinalized ? 'Bản nháp & Kết quả' : 'Bản nháp & Gợi ý'}
               compactSummary={
                 reviewFinalized
-                  ? `Trạm ${activeCase.station} · ${engineState.rubricState.totalScore}/${engineState.rubricState.maxScore}đ`
+                  ? `Trạm ${activeCase.station} · ${formatScore10(
+                      scaleScoreTo10(
+                        engineState.rubricState.totalScore,
+                        engineState.rubricState.maxScore,
+                        engineState.patientMood.scoreDelta10,
+                      ).finalScore10,
+                    )}/10đ`
                   : activeSessionMode === 'exam'
                     ? 'Trạm 1 · Thi ẩn danh'
                     : `Trạm ${activeCase.station} · Phần học`
@@ -775,6 +799,7 @@ export default function App() {
                 sessionMode={activeSessionMode}
                 scratchpadText={scratchpadText}
                 onScratchpadChange={setScratchpadText}
+                patientMood={engineState.patientMood}
               />
             </QuizPanelShell>
           ) : null}
@@ -1550,8 +1575,18 @@ export default function App() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-400">
                         <span className="text-[#7DD1FF]">
-                          {s.totalScore}/{s.maxScore}đ
+                          {formatScore10(
+                            s.score10 ??
+                              scaleScoreTo10(s.totalScore, s.maxScore, s.moodScoreDelta10 ?? 0)
+                                .finalScore10,
+                          )}
+                          /10đ
                         </span>
+                        {s.patientMood ? (
+                          <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-sans text-[10px] ${PATIENT_MOOD_META[s.patientMood.key].badgeClass}`}>
+                            {PATIENT_MOOD_META[s.patientMood.key].emoji} {PATIENT_MOOD_META[s.patientMood.key].shortLabel}
+                          </span>
+                        ) : null}
                         {s.replyTimeDeductedSec ? (
                           <span className="text-amber-300">BN -{s.replyTimeDeductedSec}s</span>
                         ) : null}

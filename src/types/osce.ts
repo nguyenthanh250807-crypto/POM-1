@@ -18,6 +18,33 @@ export type SessionMode = 'study' | 'exam';
 export type FactDirection = 'doctor_asks' | 'patient_asks';
 export type LateOrderPolicy = 'deduct' | 'ignore' | 'full';
 
+export type PatientMoodKey =
+  | 'calm'
+  | 'tired'
+  | 'anxious'
+  | 'guarded'
+  | 'irritated';
+
+export interface PatientMoodTransition {
+  turnIndex: number;
+  from: PatientMoodKey;
+  to: PatientMoodKey;
+  reason: string;
+  comfortScore: number;
+}
+
+export interface PatientMoodSnapshot {
+  key: PatientMoodKey;
+  /** Độ tin cậy / thoải mái của bệnh nhân (0..100) */
+  comfortScore: number;
+  /** Điểm cộng/trừ trên thang 10 do trạng thái bệnh nhân gây ra */
+  scoreDelta10: number;
+  /** Lý do gần nhất khiến trạng thái thay đổi */
+  lastReason?: string;
+  /** Lịch sử các lần chuyển trạng thái trong phiên */
+  history: PatientMoodTransition[];
+}
+
 export interface SymptomMeta {
   key: SymptomKey;
   label: string;
@@ -296,6 +323,14 @@ export interface OsceSessionRecord {
   rubricConfig: RubricConfig;
   totalScore: number;
   maxScore: number;
+  /** Điểm quy đổi sang thang tối đa 10 (đã tính ảnh hưởng trạng thái BN) */
+  score10?: number;
+  /** Thang điểm tối đa quy đổi (luôn là 10) */
+  maxScore10?: number;
+  /** Điểm cộng/trừ trên thang 10 từ trạng thái bệnh nhân */
+  moodScoreDelta10?: number;
+  /** Trạng thái bệnh nhân ở cuối phiên (kèm lịch sử chuyển trạng thái) */
+  patientMood?: PatientMoodSnapshot;
   penaltyTotal?: number;
   turns: SessionTurn[];
 }

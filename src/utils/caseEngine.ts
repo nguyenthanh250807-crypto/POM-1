@@ -1,15 +1,25 @@
 import {
-  DEFAULT_RUBRIC_CONFIG,
   type FactDirection,
   type ForbiddenRule,
   type ItemOutcome,
   type OsceCase,
   type OsceSessionRecord,
   type PatientFact,
+  type PatientMoodSnapshot,
   type PenaltyEvent,
   type RubricConfig,
   type SessionTurn,
+  DEFAULT_RUBRIC_CONFIG,
 } from '../types/osce';
+import {
+  applyPatientMoodToReply,
+  formatScore10,
+  getInitialPatientMood,
+  MAX_SCORE_SCALE,
+  PATIENT_MOOD_META,
+  scaleScoreTo10,
+  updatePatientMood,
+} from './patientState';
 import {
   expandVietnameseAbbreviations,
   matchMessageToFacts,
@@ -109,6 +119,8 @@ export interface CaseEngineState {
   activePatientQuestionId: string | null;
   /** Nhóm triệu chứng chính gần nhất BS đang khai thác ('tc1' | 'tc2') để hiểu câu hỏi nối tiếp không lặp lại tên triệu chứng */
   lastSymptomTopic?: 'tc1' | 'tc2' | null;
+  /** Trạng thái cảm xúc / hợp tác hiện tại của bệnh nhân */
+  patientMood: PatientMoodSnapshot;
 }
 
 export interface CreateCaseStateOptions {
@@ -161,6 +173,11 @@ export interface FinalizedSession {
   penaltyEvents: PenaltyEvent[];
   outOfScriptQuestions: string[];
   summary: RubricSummary;
+  score10: number;
+  maxScore10: number;
+  baseScore10: number;
+  moodScoreDelta10: number;
+  patientMood: PatientMoodSnapshot;
 }
 
 /**
@@ -612,6 +629,7 @@ export function createInitialCaseState(
     pendingPatientQuestionIds,
     activePatientQuestionId,
     lastSymptomTopic: null,
+    patientMood: getInitialPatientMood(osceCase),
   };
 }
 
@@ -758,6 +776,17 @@ export function processDoctorMessage(
         const doctorSeq = state.turnSeq + 1;
         const patientSeq = state.turnSeq + 2;
         const penalizedState = applyPenaltyEvents(state.rubricState, turnPenalties);
+        const nextMoodOnMiss = updatePatientMood({
+          current: state.patientMood,
+          doctorMessage: trimmedMessage,
+          matchedFactIds: [],
+          penalties: turnPenalties,
+          hasDuplicate: false,
+          outOfScript: true,
+          answeredPatientQuestion: false,
+          skippedConfidentialityOrPermission: false,
+          turnIndex: Math.floor(doctorSeq / 2) + 1,
+        });
 
         const doctorTurn: SessionTurn = {
           id: makeTurnId(state.sessionId, doctorSeq),
@@ -788,6 +817,7 @@ export function processDoctorMessage(
             turns: [...state.turns, doctorTurn, patientTurn],
             outOfScriptQuestions: [...state.outOfScriptQuestions, trimmedMessage],
             turnSeq: patientSeq,
+            patientMood: nextMoodOnMiss,
           },
           doctorTurn,
           patientTurn,
@@ -1058,12 +1088,25 @@ export function processDoctorMessage(
       replyTimeCostSec: oosCostSec,
     };
 
+    const nextMoodOnOos = updatePatientMood({
+      current: state.patientMood,
+      doctorMessage: trimmedMessage,
+      matchedFactIds: [],
+      penalties: turnPenalties,
+      hasDuplicate: false,
+      outOfScript: true,
+      answeredPatientQuestion: false,
+      skippedConfidentialityOrPermission: false,
+      turnIndex: Math.floor(doctorSeq / 2) + 1,
+    });
+
     const nextState: CaseEngineState = {
       ...state,
       rubricState: penalizedState,
       turns: [...state.turns, doctorTurn, patientTurn],
       outOfScriptQuestions: [...state.outOfScriptQuestions, trimmedMessage],
       turnSeq: patientSeq,
+      patientMood: nextMoodOnOos,
       ...(presenceHit?.topic ? { lastSymptomTopic: presenceHit.topic } : {}),
     };
 
@@ -1137,7 +1180,36 @@ export function processDoctorMessage(
       }
     }
   }
-  const patientReply = replyParts.join('\n');
+  const hasDuplicateOutcome = allOutcomes.some((o) => o.outcome === 'duplicate');
+  const skippedPermissionOrConf = allOutcomes.some(
+    (o) =>
+      o.outcome === 'skipped' &&
+      (o.factId === 'b2a_xin_phep' || o.factId === 'b2b_bao_mat'),
+  );
+  const nextMood = updatePatientMood({
+    current: state.patientMood,
+    doctorMessage: trimmedMessage,
+    matchedFactIds,
+    penalties: turnPenalties,
+    hasDuplicate: hasDuplicateOutcome,
+    outOfScript: false,
+    answeredPatientQuestion: Boolean(answeredPatientQuestionId),
+    skippedConfidentialityOrPermission: skippedPermissionOrConf,
+    turnIndex: Math.floor(doctorSeq / 2) + 1,
+  });
+
+  const basePatientReply = replyParts.join('\n');
+  const patientReply = applyPatientMoodToReply(
+    basePatientReply,
+    nextMood,
+    state.osceCase,
+    state.turnSeq,
+    {
+      isDuplicate: hasDuplicateOutcome,
+      hasPenalty: turnPenalties.length > 0,
+      isUnheard: false,
+    },
+  );
 
   const doctorTurn: SessionTurn = {
     id: makeTurnId(state.sessionId, doctorSeq),
@@ -1221,6 +1293,7 @@ export function processDoctorMessage(
     pendingPatientQuestionIds: nextPendingQuestionIds,
     activePatientQuestionId: nextActiveQuestionId,
     lastSymptomTopic: nextLastSymptomTopic,
+    patientMood: nextMood,
   };
 
   return {
@@ -1256,6 +1329,12 @@ export function finalizeSession(
     Math.min(state.osceCase.durationSec, Math.round(timeRemainingSec)),
   );
   const summary = getRubricSummary(state.rubricState);
+  const moodSnapshot = state.patientMood ?? getInitialPatientMood(state.osceCase);
+  const scaled = scaleScoreTo10(
+    summary.totalScore,
+    summary.maxScore,
+    moodSnapshot.scoreDelta10,
+  );
   const computedReplyTimeDeducted = state.turns.reduce(
     (sum, t) => sum + (t.role === 'patient' && t.replyTimeCostSec ? t.replyTimeCostSec : 0),
     0,
@@ -1281,6 +1360,10 @@ export function finalizeSession(
     rubricConfig: { ...state.rubricConfig },
     totalScore: summary.totalScore,
     maxScore: summary.maxScore,
+    score10: scaled.finalScore10,
+    maxScore10: MAX_SCORE_SCALE,
+    moodScoreDelta10: scaled.moodDelta10,
+    patientMood: moodSnapshot,
     ...(summary.penaltyTotal > 0 ? { penaltyTotal: summary.penaltyTotal } : {}),
     turns: state.turns.map((turn) => ({
       ...turn,
@@ -1308,6 +1391,11 @@ export function finalizeSession(
     penaltyEvents: summary.penaltyEvents,
     outOfScriptQuestions: [...state.outOfScriptQuestions],
     summary,
+    score10: scaled.finalScore10,
+    maxScore10: MAX_SCORE_SCALE,
+    baseScore10: scaled.baseScore10,
+    moodScoreDelta10: scaled.moodDelta10,
+    patientMood: moodSnapshot,
   };
 }
 
@@ -1425,13 +1513,27 @@ export function exportTranscriptMarkdown(
   const penaltyTotal =
     record.penaltyTotal ?? penaltyEvents.reduce((sum, p) => sum + p.penalty, 0);
 
+  const moodMeta = record.patientMood ? PATIENT_MOOD_META[record.patientMood.key] : null;
+  const score10Val =
+    typeof record.score10 === 'number'
+      ? record.score10
+      : scaleScoreTo10(record.totalScore, record.maxScore, record.moodScoreDelta10 ?? 0).finalScore10;
   const lines: string[] = [
     `# Transcript OSCE — ${record.caseTitle}`,
     '',
     `- **Mã ca bệnh:** \`${record.caseId}\` | **Trạm:** ${record.station}`,
     `- **Phiên:** \`${record.sessionId}\``,
     `- **Thời lượng:** ${formatClockSec(record.durationSec)} | **Còn lại:** ${formatClockSec(record.timeRemainingSec)}`,
-    `- **Điểm số:** ${record.totalScore} / ${record.maxScore}${penaltyTotal > 0 ? ` (đã trừ ${penaltyTotal}đ vi phạm quy tắc)` : ''}`,
+    `- **Điểm số (thang 10):** **${formatScore10(score10Val)} / 10** (gốc ${record.totalScore} / ${record.maxScore}${
+      record.moodScoreDelta10
+        ? `, trạng thái BN: ${record.moodScoreDelta10 > 0 ? '+' : ''}${record.moodScoreDelta10}đ`
+        : ''
+    }${penaltyTotal > 0 ? `, đã trừ ${penaltyTotal}đ vi phạm quy tắc` : ''})`,
+    ...(moodMeta && record.patientMood
+      ? [
+          `- **Trạng thái bệnh nhân cuối phiên:** ${moodMeta.emoji} ${moodMeta.label} (thoải mái: ${record.patientMood.comfortScore}/100)`,
+        ]
+      : []),
     `- **Cấu hình chấm:** \`latePolicy=${record.rubricConfig.latePolicy}\`, \`defaultLatePenaltyRatio=${record.rubricConfig.defaultLatePenaltyRatio}\`, \`allowMultiIntentPerMessage=${record.rubricConfig.allowMultiIntentPerMessage}\`, \`matchThreshold=${record.rubricConfig.matchThreshold}\`, \`hintsEnabled=${record.rubricConfig.hintsEnabled}\``,
     '',
     '## 1. Diễn biến hội thoại',

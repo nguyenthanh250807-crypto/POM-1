@@ -55,6 +55,11 @@ import {
 } from '../utils/rubricScorer';
 import { evaluateDoctorTurnQuality } from '../utils/station1Evaluator';
 import { getProgressivePatientLabel } from '../utils/patientIdentity';
+import {
+  formatScore10,
+  PATIENT_MOOD_META,
+  scaleScoreTo10,
+} from '../utils/patientState';
 
 export interface RoleplayWorkspaceProps {
   osceCase: OsceCase;
@@ -306,6 +311,19 @@ export function RoleplayWorkspace({
   const summaryAfterEnd = useMemo(
     () => (isRevealed ? getRubricSummary(engineState.rubricState) : null),
     [isRevealed, engineState.rubricState],
+  );
+  const currentMood = engineState.patientMood;
+  const moodMeta = PATIENT_MOOD_META[currentMood.key];
+  const scaledAfterEnd = useMemo(
+    () =>
+      summaryAfterEnd
+        ? scaleScoreTo10(
+            summaryAfterEnd.totalScore,
+            summaryAfterEnd.maxScore,
+            currentMood.scoreDelta10,
+          )
+        : null,
+    [summaryAfterEnd, currentMood.scoreDelta10],
   );
 
   const displayTitle = isBlindHidden
@@ -599,6 +617,23 @@ export function RoleplayWorkspace({
               Bệnh nhân:{' '}
               <span className="text-slate-200">{displayPatientName}</span>
             </p>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <span
+                title={`${moodMeta.description} (Độ thoải mái: ${currentMood.comfortScore}/100${
+                  currentMood.lastReason ? ` · ${currentMood.lastReason}` : ''
+                })`}
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${moodMeta.badgeClass}`}
+              >
+                <span aria-hidden="true">{moodMeta.emoji}</span>
+                <span>{moodMeta.shortLabel}</span>
+                <span className="font-mono opacity-85">{currentMood.comfortScore}%</span>
+              </span>
+              {currentMood.lastReason ? (
+                <span className="truncate text-[10px] text-slate-400 max-w-[260px] sm:max-w-[380px]">
+                  {currentMood.lastReason}
+                </span>
+              ) : null}
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -739,14 +774,23 @@ export function RoleplayWorkspace({
           ) : null}
         </div>
 
-        {isRevealed && summaryAfterEnd ? (
+        {isRevealed && summaryAfterEnd && scaledAfterEnd ? (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#7DD1FF]/40 bg-[#7DD1FF]/10 px-2.5 py-1.5 text-xs text-slate-100">
             <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
               <strong className="text-[#7DD1FF]">
                 {isExpired ? 'Hết 06:00 — tự động chốt' : 'Đã chốt phiên'}
               </strong>
               <span className="font-mono font-bold tabular-nums">
-                {summaryAfterEnd.totalScore}/{summaryAfterEnd.maxScore}đ
+                {formatScore10(scaledAfterEnd.finalScore10)}/10đ
+              </span>
+              <span className="text-[11px] text-slate-300 font-mono">
+                (gốc {summaryAfterEnd.totalScore}/{summaryAfterEnd.maxScore})
+              </span>
+              <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${moodMeta.badgeClass}`}>
+                {moodMeta.emoji} {moodMeta.shortLabel}
+                {scaledAfterEnd.moodDelta10 !== 0
+                  ? ` (${scaledAfterEnd.moodDelta10 > 0 ? '+' : ''}${scaledAfterEnd.moodDelta10}đ)`
+                  : ''}
               </span>
               <span>
                 Đúng thứ tự:{' '}

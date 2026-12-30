@@ -1,6 +1,7 @@
 import type {
   OsceCase,
   OsceSessionRecord,
+  PatientMoodSnapshot,
   PenaltyEvent,
   SessionTurn,
 } from '../types/osce';
@@ -9,6 +10,12 @@ import {
   extractPenaltyEventsFromRecord,
   type ChecklistSnapshotItem,
 } from './caseEngine';
+import {
+  formatScore10,
+  MAX_SCORE_SCALE,
+  PATIENT_MOOD_META,
+  scaleScoreTo10,
+} from './patientState';
 
 export type DomainKey =
   | 'giao_tiep_mo_dau'
@@ -53,6 +60,16 @@ export interface DoctorTurnEvaluation {
 export interface Station1EvaluationReport {
   overallScore: number;
   maxScore: number;
+  /** Điểm quy đổi tối đa 10 (đã tính trạng thái BN) */
+  score10: number;
+  /** Điểm gốc quy đổi trên thang 10 (trước ảnh hưởng trạng thái BN) */
+  baseScore10: number;
+  /** Thang điểm tối đa (luôn là 10) */
+  maxScore10: number;
+  /** Điểm cộng/trừ trên thang 10 do trạng thái bệnh nhân */
+  moodScoreDelta10: number;
+  /** Trạng thái bệnh nhân cuối phiên */
+  patientMood?: PatientMoodSnapshot;
   percentScore: number;
   sequenceAccuracy: number | null;
   duplicateCount: number;
@@ -117,7 +134,7 @@ const DOMAIN_META: Record<DomainKey, { label: string; suggestion: string }> = {
 };
 
 export const HONESTY_SCORING_NOTE =
-  'Ghi chú trung thực: Điểm số từng mục (1đ / 0.5đ / 2đ, trừ 1đ vi phạm quy tắc) là thang quy ước luyện tập dựa trên Untitled 2.md. Bảng kiểm lượng giá gốc trong PDF 3 chỉ chấm 3 mức định tính (Không làm / Làm không đạt / Làm đạt) và không có trọng số điểm bằng số.';
+  'Ghi chú trung thực: Điểm số tối đa 10/10 được quy đổi từ trọng số luyện tập (1đ / 0.5đ / 2đ, trừ điểm vi phạm quy tắc) và trạng thái bệnh nhân dựa trên Untitled 2.md. Bảng kiểm lượng giá gốc trong PDF 3 chỉ chấm 3 mức định tính (Không làm / Làm không đạt / Làm đạt) và không có trọng số điểm bằng số.';
 
 function roundPoints(v: number): number {
   return Math.round((v + Number.EPSILON) * 100) / 100;
@@ -311,8 +328,9 @@ export function evaluateStation1Session(
       : null;
 
   const duplicateCount = checklist.reduce((sum, i) => sum + i.duplicateCount, 0);
-  const percentScore =
-    record.maxScore > 0 ? Math.round((record.totalScore / record.maxScore) * 100) : 0;
+  const moodDelta10 = record.moodScoreDelta10 ?? record.patientMood?.scoreDelta10 ?? 0;
+  const scaled = scaleScoreTo10(record.totalScore, record.maxScore, moodDelta10);
+  const percentScore = Math.round((scaled.finalScore10 / MAX_SCORE_SCALE) * 100);
 
   const strengths: string[] = [];
   const gaps: string[] = [];
@@ -376,18 +394,39 @@ export function evaluateStation1Session(
     );
   }
 
+  if (record.patientMood) {
+    const moodMeta = PATIENT_MOOD_META[record.patientMood.key];
+    if (record.patientMood.key === 'calm' && scaled.moodDelta10 > 0) {
+      strengths.push(
+        `Giữ được thái độ giao tiếp tốt: bệnh nhân ${moodMeta.label} (${record.patientMood.comfortScore}/100, thưởng +${scaled.moodDelta10}đ thang 10).`,
+      );
+    } else if (scaled.moodDelta10 < 0) {
+      gaps.push(
+        `Trạng thái bệnh nhân cuối phiên: ${moodMeta.label} (${record.patientMood.comfortScore}/100, trừ ${scaled.moodDelta10}đ thang 10).`,
+      );
+      improvements.push(
+        `[Trạng thái bệnh nhân: ${moodMeta.shortLabel}] ${moodMeta.description} Hãy chú ý chào hỏi, xin phép, cam kết bảo mật, xưng hô đúng lứa tuổi và tránh trách móc.`,
+      );
+    }
+  }
+
   let overallVerdict = 'Cần luyện thêm khung hỏi cơ bản';
-  if (percentScore >= 85 && penaltyEvents.length === 0) {
+  if (scaled.finalScore10 >= 8.5 && penaltyEvents.length === 0) {
     overallVerdict = 'Rất tốt — bám sát quy trình khai thác bệnh sử';
-  } else if (percentScore >= 65) {
+  } else if (scaled.finalScore10 >= 6.5) {
     overallVerdict = 'Khá — đã nắm khung chính, cần lấp các mục còn thiếu';
-  } else if (percentScore >= 40) {
+  } else if (scaled.finalScore10 >= 4) {
     overallVerdict = 'Trung bình — cần củng cố thêm thứ tự và chi tiết triệu chứng';
   }
 
   return {
     overallScore: record.totalScore,
     maxScore: record.maxScore,
+    score10: scaled.finalScore10,
+    baseScore10: scaled.baseScore10,
+    maxScore10: MAX_SCORE_SCALE,
+    moodScoreDelta10: scaled.moodDelta10,
+    ...(record.patientMood ? { patientMood: record.patientMood } : {}),
     percentScore,
     sequenceAccuracy,
     duplicateCount,
@@ -411,12 +450,18 @@ export function formatEvaluationMarkdown(
   report: Station1EvaluationReport,
   osceCase: OsceCase,
 ): string {
+  const moodLine = report.patientMood
+    ? `- **Trạng thái bệnh nhân cuối phiên:** ${PATIENT_MOOD_META[report.patientMood.key].emoji} ${PATIENT_MOOD_META[report.patientMood.key].label} (thoải mái ${report.patientMood.comfortScore}/100, ảnh hưởng điểm: ${report.moodScoreDelta10 > 0 ? '+' : ''}${report.moodScoreDelta10}đ)`
+    : null;
   const lines: string[] = [
     `## Đánh giá & Hướng phát triển — ${osceCase.title}`,
     `- **Kết luận chung:** ${report.overallVerdict}`,
-    `- **Tổng điểm luyện tập:** ${report.overallScore}/${report.maxScore}đ (${report.percentScore}%)${
-      report.penaltyTotal > 0 ? ` · Đã trừ -${report.penaltyTotal}đ vi phạm` : ''
-    }`,
+    `- **Tổng điểm luyện tập (thang 10):** **${formatScore10(report.score10)}/10đ** (gốc ${report.overallScore}/${report.maxScore}đ = ${formatScore10(report.baseScore10)}/10${
+      report.moodScoreDelta10 !== 0
+        ? `, trạng thái BN: ${report.moodScoreDelta10 > 0 ? '+' : ''}${report.moodScoreDelta10}đ`
+        : ''
+    }${report.penaltyTotal > 0 ? ` · Đã trừ -${report.penaltyTotal}đ vi phạm` : ''})`,
+    ...(moodLine ? [moodLine] : []),
     `- **Đúng thứ tự:** ${report.sequenceAccuracy !== null ? `${report.sequenceAccuracy}%` : '—'} | **Hỏi lặp:** ${report.duplicateCount} | **Ngoài kịch bản:** ${report.outOfScriptCount}`,
     `- **Thời gian BN trả lời (ước tính):** -${report.replyTimeDeductedSec}s`,
     '',
