@@ -603,7 +603,14 @@
         "ai đưa đi khám",
         "đưa đi khám",
         "đi cùng ai",
-        "người nhà đi cùng"
+        "người nhà đi cùng",
+        "đi khám nhé",
+        "đi khám nha",
+        "đi khám đi",
+        "đi khám thôi",
+        "mời đi khám",
+        "chào đi khám",
+        "vào khám nhé"
       ]
     },
     {
@@ -696,7 +703,10 @@
         "mấy độ",
         "bao nhiêu độ",
         "nhiệt độ",
-        "cặp nhiệt"
+        "cặp nhiệt",
+        "sốt cao không",
+        "sốt nhẹ không",
+        "có sốt cao không"
       ],
       "intentGroups": [
         {
@@ -752,7 +762,18 @@
             "thế nào",
             "ra sao",
             "kiểu gì",
-            "tính chất"
+            "tính chất",
+            "cao",
+            "cao không",
+            "sốt cao",
+            "nhẹ",
+            "nhẹ không",
+            "sốt nhẹ",
+            "hâm hấp",
+            "âm ỉ",
+            "cao vọt",
+            "có cao",
+            "bao độ"
           ]
         }
       ],

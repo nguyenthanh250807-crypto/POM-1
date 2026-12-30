@@ -229,4 +229,40 @@ describe('Tích hợp toàn bộ 2 file Ngân hàng xử lý tin nhắn "linh ti
       }
     }
   });
+
+  it('sửa toàn bộ lỗi live test GitHub Pages Vũ Đình Khang (gà, gay, về đi, đi khám nhé, sốt cao không)', () => {
+    const khang = pool.find((x) => x.caseId === 's1_dau_dau_b')!;
+    const rGa = processDoctorMessage(createInitialCaseState(khang, RUBRIC), 'gà', 10);
+    expect(rGa.patientReply).not.toBe(OUT_OF_SCRIPT_REPLY);
+    expect(rGa.outOfScript).toBe(true);
+
+    const rGay = processDoctorMessage(createInitialCaseState(khang, RUBRIC), 'gay', 12);
+    expect(rGay.patientReply).not.toBe(OUT_OF_SCRIPT_REPLY);
+    expect(rGay.outOfScript).toBe(true);
+
+    const rVe = processDoctorMessage(createInitialCaseState(khang, RUBRIC), 'về đi', 14);
+    expect(rVe.patientReply).not.toBe(OUT_OF_SCRIPT_REPLY);
+
+    const rDiKham = processDoctorMessage(createInitialCaseState(khang, RUBRIC), 'đi khám nhé', 16);
+    expect(rDiKham.matches.map((m) => m.factId)).not.toContain('b4_ly_do');
+    expect(rDiKham.patientReply).not.toBe(OUT_OF_SCRIPT_REPLY);
+
+    const rSotCao = processDoctorMessage(createInitialCaseState(khang, RUBRIC), 'sốt cao không', 18);
+    expect(rSotCao.matches.map((m) => m.factId)).toContain('tc2_sot_muc_do_dien_tien');
+    expect(rSotCao.patientReply).toContain('38,2');
+
+    // Kiểm tra chéo "sốt cao không" trên cả 5 ca sốt trong pool16
+    for (const c of pool) {
+      if (!c.facts.some((f) => /_sot_muc_do_dien_tien$/.test(f.id))) continue;
+      const r = processDoctorMessage(createInitialCaseState(c, RUBRIC), 'sốt cao không', 15);
+      expect(r.patientReply, `${c.caseId} :: sốt cao không`).not.toBe(OUT_OF_SCRIPT_REPLY);
+      expect(r.matches.some((m) => /_sot_muc_do_dien_tien$/.test(m.factId))).toBe(true);
+    }
+
+    // Không bắt nhầm "gãy tay" hay "ăn thịt gà"
+    const rGayTay = processDoctorMessage(createInitialCaseState(khang, RUBRIC), 'có bị gãy tay không', 20);
+    expect(rGayTay.patientReply).not.toContain('Chuyện riêng tư');
+    const rThitGa = processDoctorMessage(createInitialCaseState(khang, RUBRIC), 'hôm qua có ăn thịt gà không', 22);
+    expect(rThitGa.patientReply).not.toContain('đừng trêu');
+  });
 });

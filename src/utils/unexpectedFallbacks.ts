@@ -325,15 +325,40 @@ export function matchUnexpectedQuestionFallback(
     };
   }
 
-  // 1k. Kết thúc vội ("thôi về đi", "bye", "tạm biệt", "khám xong rồi")
+  // 1k. Kết thúc vội ("thôi về đi", "về đi", "đi về", "bye", "tạm biệt", "khám xong rồi", "đi khám nhé")
   if (
-    /\b(?:thoi\s+ve\s+di|bye|tam\s+biet|kham\s+xong\s+roi|ve\s+nha\s+nghi|khong\s+kham\s+nua|het\s+cau\s+hoi|dung\s+o\s+day)\b/.test(
+    /\b(?:thoi\s+ve\s+di|ve\s+di|di\s+ve|ra\s+ve|ve\s+nha|cho\s+ve|thoi\s+ve|bye|tam\s+biet|kham\s+xong\s+roi|ve\s+nha\s+nghi|khong\s+kham\s+nua|het\s+cau\s+hoi|dung\s+o\s+day|di\s+kham\s+nhe|di\s+kham\s+nha|vao\s+kham\s+nhe)\b/.test(
       norm,
     )
   ) {
     return {
       category: 'goodbye_premature',
       reply: `Dạ vậy ${d} không cần hỏi thêm gì về tình trạng của ${s} nữa ạ?`,
+    };
+  }
+
+  // 1k2. Trêu đùa / gọi linh tinh kiểu "gà", "ngáo", "dốt", "gay" (dùng chữ CÓ DẤU để tránh đụng "gãy"/"gầy"/"gây" và "ăn thịt gà")
+  if (
+    /^(?:gà|gà\s+mờ|ngáo|dốt|đần|khùng|dở\s+hơi|lẩm\s+cẩm|ga|ga\s+mo|ngao|dot|dan|khung|do\s+hoi)[.!?,\s]*$/i.test(
+      rawLower,
+    ) ||
+    /(?:^|[\s,.;:?!])(?:đồ\s+gà|gà\s+thế|gà\s+quá|gà\s+mờ|ngáo\s+à|ngáo\s+thế|dở\s+hơi|lẩm\s+cẩm|đồ\s+đần|đồ\s+dốt|đồ\s+khùng)(?:$|[\s,.;:?!])/i.test(
+      rawLower,
+    )
+  ) {
+    return {
+      category: 'mild_teasing_slang',
+      reply: `${d.charAt(0).toUpperCase() + d.slice(1)} đừng trêu ${s} vậy, mình tập trung hỏi chuyện khám bệnh giúp ${s} nhé.`,
+    };
+  }
+  if (
+    /(?:^|[\s,.;:?!])(?:gay|les|bê\s+đê|pê\s+đê|đồng\s+tính|lgbt)(?:$|[\s,.;:?!])/i.test(
+      rawLower,
+    )
+  ) {
+    return {
+      category: 'personal_orientation_tease',
+      reply: `Chuyện riêng tư đó không liên quan tới buổi khám đâu ${d}, ${d} hỏi tiếp chuyện bệnh của ${s} nhé.`,
     };
   }
 

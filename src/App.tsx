@@ -12,7 +12,6 @@ import {
   FileJson,
   FlaskConical,
   History,
-  Package,
   Play,
   Plus,
   Settings2,
@@ -21,7 +20,6 @@ import {
   Stethoscope,
   Timer,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { BundleShareModal } from './components/BundleShareModal';
 import { CaseBuilderModal } from './components/CaseBuilderModal';
@@ -639,49 +637,12 @@ export default function App() {
           />
           <button
             type="button"
-            onClick={() => setLabCompareOpen(true)}
-            title="So sánh trực tiếp Prod vs Bản A / B / C"
-            className="inline-flex items-center gap-1 rounded-lg border border-violet-400/40 bg-violet-500/15 px-2.5 py-1.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/25"
-          >
-            <FlaskConical className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">So sánh A/B/C</span>
-          </button>
-          <button
-            type="button"
             onClick={() => setCircuitModalOpen(true)}
             title="Chạy liên hoàn 3 trạm"
             className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
           >
             <Timer className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Chuỗi 3 trạm</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setBundleOpen(true)}
-            title="Xuất/nhập bộ đề nhóm học (Bundle JSON)"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#0b0f17] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-[#7DD1FF]/50 hover:text-[#7DD1FF]"
-          >
-            <Package className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Bộ đề</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingCase(null);
-              setBuilderOpen(true);
-            }}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#7DD1FF] px-2.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-300"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Tạo ca</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#0b0f17] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-[#7DD1FF]/50 hover:text-[#7DD1FF]"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Nhập JSON</span>
+            <span>Chuỗi 3 trạm</span>
           </button>
           {activeCase && !panelOpen ? (
             <button
