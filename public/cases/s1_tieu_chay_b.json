@@ -60,7 +60,7 @@
     {
       "id": "forbid_blame_why",
       "label": "Hỏi trách móc / 'vì sao' đầu câu",
-      "regex": "(?:^|[\\s,.;:?!])(?:(?:vi sao|tai sao|sao lai|sao khong|sao k|sao\\s+(?:bac|anh|chi|co|chu|ong|ba|em|ban|ho|dau|sot|non|kho tho|an|uong)\\b).{0,80}\\b(?:khong di kham|khong chiu di kham|chua di kham|khong vao vien|chua vao vien|khong di vien|khong bao con dua di kham|moi chiu di kham|moi di kham|tu mua thuoc|tu y mua|tu uong thuoc|tu y uong|khong uong thuoc|khong mua thuoc|khong boi thuoc|khong deo khau trang|goi song|tai song|nuoc da|mat ve sinh|boc kien hang|ngoi may tinh suot ngay|dung gan xuong|do dau mo|uong tra gung lam gi|lam vay|lam the|xu tri vay|khong kham som|khong di som|di kham som|de muon|tu chua|ra nong noi nay|de bi dau bung|ban the|gio moi kham|gio moi di kham|gio moi vao vien|bay gio moi kham|bay gio moi di kham|lung tung)|(?:tu mua uong|tu dan linh tinh|an uong kieu gi|de den nuoc nay|de den sang nay|moi chiu di kham|moi chiu di a|gio moi chiu di|moi vao kham a|moi vao vien a|moi di kham a|de\\s+\\d+\\s+ngay\\s+moi|sao\\s+khong\\s+di\\s+som|sao\\s+k\\s+di\\s+kham\\s+som|sao\\s+khong\\s+deo\\s+khau\\s+trang))\\b",
+      "regex": "(?:^|[\\s,.;:?!])(?:(?:vi sao|tai sao|sao lai|sao khong|sao k|sao\\s+(?:bac|anh|chi|co|chu|ong|ba|em|ban|ho|dau|sot|non|kho tho|an|uong)\\b).{0,80}\\b(?:khong di kham|khong chiu di kham|chua di kham|khong vao vien|chua vao vien|khong di vien|khong bao con dua di kham|moi chiu di kham|moi di kham|tu mua thuoc|tu y mua|tu uong thuoc|tu y uong|khong uong thuoc|khong mua thuoc|khong boi thuoc|khong deo khau trang|goi song|tai song|nuoc da|mat ve sinh|boc kien hang|ngoi may tinh suot ngay|dung gan xuong|do dau mo|uong tra gung lam gi|lam vay|lam the|xu tri vay|khong kham som|khong di som|di kham som|de muon|tu chua|ra nong noi nay|de bi dau bung|ban the|gio moi kham|gio moi di kham|gio moi vao vien|bay gio moi kham|bay gio moi di kham|lung tung)|(?:tu mua uong|tu mua thuoc uong|tu dan linh tinh|an uong kieu gi|an goi song lam gi|lam gi de ra nong noi|de den nuoc nay|de den sang nay|moi chiu di kham|moi chiu di a|gio moi chiu di|moi vao kham a|moi vao vien a|moi di kham a|de\\s+\\d+\\s+ngay\\s+moi|sao\\s+khong\\s+di\\s+som|sao\\s+k\\s+di\\s+kham\\s+som|sao\\s+khong\\s+deo\\s+khau\\s+trang))\\b",
       "penalty": 1,
       "reason": "Theo Untitled 2.md: tránh hỏi trách móc khiến người bệnh thấy bản thân có lỗi (như bắt đầu bằng 'vì sao...' khi hỏi việc chưa đi khám / tự xử trí).",
       "patientNaturalReply": "Nghe bạn hỏi vậy tôi hơi ngại... chắc tại lúc đó tôi hơi chủ quan ạ.",
@@ -669,7 +669,8 @@
       "promptHint": "Hỏi bắt đầu tiêu chảy từ khi nào, thời điểm trong ngày.",
       "questionPatterns": [
         "tiêu chảy bắt đầu từ khi nào",
-        "đi ngoài phân lỏng từ bao giờ"
+        "đi ngoài phân lỏng từ bao giờ",
+        "còn tiêu chảy thì sao"
       ],
       "intentGroups": [
         {
@@ -885,7 +886,7 @@
           ]
         }
       ],
-      "patientReply": "Phân lỏng sệt màu vàng nâu lẫn ít nhầy trắng trong, lượng vừa phải, không thấy máu tươi hay phân đen, đi xong hơi muốn đi tiếp chút chứ không đau rặn nhiều.",
+      "patientReply": "Phân lỏng sệt vàng nâu lẫn ít nhầy trắng trong, lượng vừa, không thấy máu hay phân đen, không đau rặn nhiều.",
       "sourceRef": "Untitled 2.md · Tính chất phân",
       "orderGroup": "s1_main_symptoms"
     },
@@ -906,7 +907,8 @@
       "promptHint": "Hỏi sốt bắt đầu từ khi nào, thời điểm trong ngày.",
       "questionPatterns": [
         "sốt bắt đầu từ khi nào",
-        "bị sốt từ bao giờ"
+        "bị sốt từ bao giờ",
+        "còn sốt thì sao"
       ],
       "intentGroups": [
         {

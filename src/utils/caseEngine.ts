@@ -86,7 +86,7 @@ export function isUnheardFallbackReply(reply: string): boolean {
 }
 
 export const DEFAULT_PATIENT_MISS_REPLY =
-  'Tôi vẫn chưa rõ ý bác sĩ lắm — câu trả lời chưa khớp ý nào trong bảng kiểm cho câu hỏi vừa rồi.';
+  'Tôi nghe chưa rõ lắm, bác sĩ trả lời lại câu hỏi vừa rồi giúp tôi nhé?';
 
 export interface CaseEngineState {
   sessionId: string;
@@ -735,9 +735,17 @@ export function processDoctorMessage(
         nextActiveQuestionId = null;
         matchedList = otherMatches;
       } else {
-        // Câu trả lời của BS chưa trúng ý bảng kiểm của câu BN hỏi lại -> giữ câu hỏi mở để BS giải thích lại
+        // Câu trả lời của BS chưa trúng ý bảng kiểm của câu BN hỏi lại:
+        // Nếu BS vừa vi phạm quy tắc (vd: trách móc "tự mua uống làm gì", thô lỗ, phủ định bảo mật),
+        // ưu tiên phản ứng tự nhiên đúng thái độ thay vì câu hỏi lại máy móc!
+        const voice = state.osceCase.isPool16
+          ? getPersonaVoice(state.osceCase)
+          : { selfPronoun: 'tôi', doctorPronoun: 'bác sĩ' };
         const missReply =
-          activeQuestionFact.patientReplyOnMiss?.trim() || DEFAULT_PATIENT_MISS_REPLY;
+          combinedPenaltyReplies.length > 0
+            ? combinedPenaltyReplies.join('\n')
+            : activeQuestionFact.patientReplyOnMiss?.trim() ||
+              `Dạ ${voice.selfPronoun} nghe chưa rõ lắm, ${voice.doctorPronoun} trả lời lại câu hỏi vừa rồi giúp ${voice.selfPronoun} nhé?`;
         const missCostSec = computePatientReplyTimeCostSec(missReply);
         const doctorSeq = state.turnSeq + 1;
         const patientSeq = state.turnSeq + 2;

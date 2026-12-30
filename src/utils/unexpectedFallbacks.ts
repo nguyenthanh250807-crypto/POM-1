@@ -765,7 +765,7 @@ export function matchUnexpectedQuestionFallback(
     };
   }
   if (
-    /\b(?:do\s+chua|bot\s+chua|da\s+do\s+chua|het\s+chua|lam\s+vay\s+do\s+khong|lam\s+vay\s+co\s+do|uong\s+xong\s+do\s+khong|nghi\s+co\s+do\s+khong|co\s+do\s+hon\s+khong)\b/.test(
+    /\b(?:do\s+chua|bot\s+chua|da\s+do\s+chua|het\s+chua|roi\s+do\s+khong|roi\s+co\s+do|lam\s+vay\s+do\s+khong|lam\s+vay\s+co\s+do|lam\s+sao\s+cho\s+do|lam\s+gi\s+cho\s+do|ra\s+cho\s+thoang\s+do|uong\s+xong\s+do\s+khong|nghi\s+co\s+do\s+khong|co\s+do\s+hon\s+khong)\b/.test(
       norm,
     )
   ) {
@@ -802,6 +802,12 @@ export function matchUnexpectedQuestionFallback(
     return {
       category: 'followup_why_happened',
       reply: pickBankReply('followup_why_happened', v, seq),
+    };
+  }
+  if (/\b(?:toi\s+ngu\s+sao|dem\s+ngu\s+sao|ngu\s+duoc\s+khong|co\s+ngu\s+duoc\s+khong|ngu\s+ngon\s+khong)\b/.test(norm)) {
+    return {
+      category: 'followup_sleep',
+      reply: `Dạo này mệt trong người nên ban đêm ${s} ngủ cũng chập chờn không sâu giấc lắm ${d} ạ.`,
     };
   }
 
