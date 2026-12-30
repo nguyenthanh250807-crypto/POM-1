@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  BookOpen,
   ChevronDown,
   ChevronUp,
   Clock,
@@ -33,6 +34,7 @@ import { LabCompareModal } from './components/LabCompareModal';
 import type { ManualReassignApplyResult } from './components/ManualReassignPanel';
 import QuizPanelShell from './components/QuizPanelShell';
 import { RoleplayWorkspace } from './components/RoleplayWorkspace';
+import { SampleScriptModal } from './components/SampleScriptModal';
 import { StationChecklistPanel } from './components/StationChecklistPanel';
 import { TranscriptReviewModal } from './components/TranscriptReviewModal';
 import { WeakSpotsSummaryCard } from './components/WeakSpotsSummaryCard';
@@ -108,6 +110,7 @@ export default function App() {
   const [editingCase, setEditingCase] = useState<OsceCase | null>(null);
   const [bundleOpen, setBundleOpen] = useState(false);
   const [linterCase, setLinterCase] = useState<OsceCase | null>(null);
+  const [sampleScriptCase, setSampleScriptCase] = useState<OsceCase | null>(null);
   const [circuitModalOpen, setCircuitModalOpen] = useState(false);
   const [labCompareOpen, setLabCompareOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -1232,6 +1235,15 @@ export default function App() {
                             <div className="flex flex-wrap items-center gap-1.5 pt-1">
                               <button
                                 type="button"
+                                onClick={() => setSampleScriptCase(c)}
+                                title="Đọc kịch bản mẫu & khung cần hỏi trước khi vào học"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#7DD1FF]/45 bg-[#7DD1FF]/10 px-3 py-2 text-xs font-semibold text-[#7DD1FF] transition hover:bg-[#7DD1FF]/20"
+                              >
+                                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                                Kịch bản mẫu
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => startCaseSession(c, 'study')}
                                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#7DD1FF] px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-sky-300"
                               >
@@ -1596,6 +1608,14 @@ export default function App() {
         onClose={() => setLinterCase(null)}
         osceCase={linterCase}
       />
+
+      {sampleScriptCase ? (
+        <SampleScriptModal
+          osceCase={sampleScriptCase}
+          onClose={() => setSampleScriptCase(null)}
+          onStartStudy={(c) => startCaseSession(c, 'study')}
+        />
+      ) : null}
 
       {/* Exam Circuit Modal */}
       <ExamCircuitModal
