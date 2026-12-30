@@ -22,6 +22,10 @@ import {
   matchMainSymptomPresenceQuestion,
 } from './etiquetteRules';
 import {
+  getVariedOpeningLine,
+  renderVariedFactReply,
+} from './factReplyVariants';
+import {
   getPersonaVoice,
   matchEmbeddedGenderQuestion,
   matchUnexpectedQuestionFallback,
@@ -553,7 +557,11 @@ export function createInitialCaseState(
   let turnSeq = 0;
 
   const includeOpeningTurn = options?.includeOpeningTurn ?? true;
-  const openingLine = osceCase.patientProfile.openingLine.trim();
+  const rawOpening = osceCase.patientProfile.openingLine.trim();
+  const openingLine =
+    osceCase.isPool16 && rawOpening.length > 0
+      ? getVariedOpeningLine(osceCase, sessionId, rawOpening)
+      : rawOpening;
   if (includeOpeningTurn && openingLine.length > 0) {
     turnSeq += 1;
     turns.push({
@@ -1107,7 +1115,15 @@ export function processDoctorMessage(
     }
   }
 
-  const replyParts = orderedMatches.map((m) => m.fact.patientReply);
+  const replyParts = orderedMatches.map((m) =>
+    renderVariedFactReply(
+      m.fact,
+      state.osceCase,
+      state.sessionId,
+      nextRubricState.items[m.factId]?.askCount ?? 1,
+      state.turnSeq,
+    ),
+  );
   // Nếu câu hỏi đa ý có kèm "giới tính gì" / "nam hay nữ" (vd: "anh chị bao nhiêu tuổi giới tính gì làm nghề"),
   // trả thêm câu giới tính tự nhiên nhưng KHÔNG cộng điểm sai bảng kiểm.
   const embeddedGenderReply = matchEmbeddedGenderQuestion(trimmedMessage, state.osceCase);
