@@ -59,5 +59,5 @@ Nhiệm vụ của bạn: **Viết các đoạn chat test liên tục (25–30 l
 | 1 | `MO_DAU` / `CAM_THAN` / `MUC_DO` / `BAY_CAM` / `NOI_TIEP` / `THO_O` / `HOI_BENH` / `SAI_CHINH_TA` | ... | ... |
 ```
 
-Bắt đầu **Đợt 1 (Ca 1–8)** ngay bây giờ!
+Bắt đầu **cả 16 ca** ngay bây giờ!
 ```

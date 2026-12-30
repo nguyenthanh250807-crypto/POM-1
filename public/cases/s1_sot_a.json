@@ -39,7 +39,7 @@
     {
       "id": "forbid_blame_why",
       "label": "Hỏi trách móc / 'vì sao' đầu câu",
-      "regex": "(?:^|[\\s,.;:?!])(?:vi sao|tai sao|sao lai|sao khong|sao\\s+(?:bac|anh|chi|co|chu|ong|ba|em|ban)\\s+(?:khong|chua|lai|cu|biet|di|an|uong|lam))\\b.{0,80}\\b(?:khong di kham|khong chiu di kham|chua di kham|khong vao vien|chua vao vien|khong di vien|khong bao con dua di kham|moi chiu di kham|tu mua thuoc|tu y mua|tu uong thuoc|tu y uong|khong uong thuoc|khong mua thuoc|khong boi thuoc|khong deo khau trang|goi song|tai song|nuoc da|mat ve sinh|boc kien hang|ngoi may tinh suot ngay|dung gan xuong|do dau mo|uong tra gung lam gi|lam vay|lam the|xu tri vay|khong kham som|de muon|tu chua|ra nong noi nay|de bi dau bung|ban the|gio moi kham|gio moi di kham|gio moi vao vien|bay gio moi kham|bay gio moi di kham)\\b",
+      "regex": "(?:^|[\\s,.;:?!])(?:(?:vi sao|tai sao|sao lai|sao khong|sao k|sao\\s+(?:bac|anh|chi|co|chu|ong|ba|em|ban|ho|dau|sot|non|kho tho|an|uong)\\b).{0,80}\\b(?:khong di kham|khong chiu di kham|chua di kham|khong vao vien|chua vao vien|khong di vien|khong bao con dua di kham|moi chiu di kham|moi di kham|tu mua thuoc|tu y mua|tu uong thuoc|tu y uong|khong uong thuoc|khong mua thuoc|khong boi thuoc|khong deo khau trang|goi song|tai song|nuoc da|mat ve sinh|boc kien hang|ngoi may tinh suot ngay|dung gan xuong|do dau mo|uong tra gung lam gi|lam vay|lam the|xu tri vay|khong kham som|khong di som|di kham som|de muon|tu chua|ra nong noi nay|de bi dau bung|ban the|gio moi kham|gio moi di kham|gio moi vao vien|bay gio moi kham|bay gio moi di kham|lung tung)|(?:tu mua uong|tu dan linh tinh|an uong kieu gi|de den nuoc nay|de den sang nay|moi chiu di kham|moi chiu di a|gio moi chiu di|moi vao kham a|moi vao vien a|moi di kham a|de\\s+\\d+\\s+ngay\\s+moi|sao\\s+khong\\s+di\\s+som|sao\\s+k\\s+di\\s+kham\\s+som|sao\\s+khong\\s+deo\\s+khau\\s+trang))\\b",
       "penalty": 1,
       "reason": "Theo Untitled 2.md: tránh hỏi trách móc khiến người bệnh thấy bản thân có lỗi (như bắt đầu bằng 'vì sao...' khi hỏi việc chưa đi khám / tự xử trí).",
       "patientNaturalReply": "Nghe bạn hỏi vậy tôi hơi ngại... chắc tại lúc đó tôi hơi chủ quan ạ.",
@@ -587,7 +587,12 @@
             "kể rõ triệu chứng",
             "kể giúp",
             "bị những gì",
-            "kể lại tình trạng"
+            "kể lại tình trạng",
+            "sao đến đây",
+            "vô đây làm gì",
+            "sao vô đây",
+            "nay bị sao",
+            "nay sao đến đây"
           ]
         }
       ],
@@ -614,7 +619,17 @@
         "đi khám thôi",
         "mời đi khám",
         "chào đi khám",
-        "vào khám nhé"
+        "vào khám nhé",
+        "mới vào viện à",
+        "mới vào khám à",
+        "mới chịu đi khám",
+        "mới đi khám à",
+        "giờ mới đi khám",
+        "giờ mới khám",
+        "để đến nước này",
+        "để đến sáng nay",
+        "sao không đi sớm",
+        "đi khám sớm hơn"
       ]
     },
     {
@@ -672,7 +687,8 @@
             "từ khi nào",
             "lâu chưa",
             "mấy hôm rồi",
-            "mấy ngày rồi"
+            "mấy ngày rồi",
+            "sau khi làm gì"
           ]
         }
       ],
@@ -904,7 +920,12 @@
             "từ khi nào",
             "lâu chưa",
             "mấy hôm rồi",
-            "mấy ngày rồi"
+            "mấy ngày rồi",
+            "sau khi làm gì",
+            "nhiều không",
+            "nặng không",
+            "dữ không",
+            "lắm không"
           ]
         }
       ],
@@ -928,7 +949,9 @@
       "promptHint": "Hỏi ho dữ dội thành cơn hay nhẹ vài tiếng, tần số / kéo dài mỗi cơn.",
       "questionPatterns": [
         "ho dữ dội thành cơn hay ho nhẹ vài tiếng",
-        "một ngày ho mấy cơn kéo dài bao lâu"
+        "một ngày ho mấy cơn kéo dài bao lâu",
+        "ho nhiều không",
+        "ho nặng không"
       ],
       "intentGroups": [
         {
@@ -1001,7 +1024,11 @@
             "thế nào",
             "ra sao",
             "kiểu gì",
-            "tính chất"
+            "tính chất",
+            "nhiều không",
+            "nặng không",
+            "dữ không",
+            "lắm không"
           ]
         }
       ],
@@ -1147,7 +1174,12 @@
             "nghỉ ngơi",
             "chườm ấm",
             "bù nước",
-            "có đỡ"
+            "có đỡ",
+            "ở nhà làm gì",
+            "ở nhà uống gì",
+            "uống gì chưa",
+            "làm gì rồi",
+            "đã làm gì chưa"
           ]
         }
       ],
@@ -1159,7 +1191,9 @@
         "khó thở lúc nghỉ",
         "lý do chưa",
         "khó khăn gì khiến",
-        "điều gì khiến"
+        "điều gì khiến",
+        "tự mua uống làm gì",
+        "tự dán linh tinh"
       ]
     },
     {
@@ -1237,7 +1271,16 @@
             "khát nước",
             "phù chân",
             "hồi hộp",
-            "mệt mỏi"
+            "mệt mỏi",
+            "kèm gì khác",
+            "có kèm gì",
+            "triệu chứng gì khác",
+            "triệu chứng nào khác",
+            "mệt hay chán ăn",
+            "mỏi mắt",
+            "vã mồ hôi",
+            "rát họng",
+            "khô họng"
           ]
         }
       ],
@@ -1303,7 +1346,9 @@
         "công việc hiện tại",
         "lúc nghỉ ngơi hay",
         "nghỉ ngơi hay vận động",
-        "vận động gắng sức"
+        "vận động gắng sức",
+        "ăn uống kiểu gì",
+        "ăn uống linh tinh"
       ]
     },
     {
@@ -1358,7 +1403,12 @@
             "món lạ",
             "uống gì lạ",
             "nước lạ",
-            "dị ứng gì"
+            "dị ứng gì",
+            "ăn linh tinh",
+            "phòng trọ",
+            "đi đâu xa",
+            "nhiều muỗi",
+            "ruộng nhà"
           ]
         }
       ],
@@ -1409,7 +1459,15 @@
             "trước đây có bệnh",
             "trước đây có đi khám",
             "trước đây có điều trị",
-            "trước đây có uống"
+            "trước đây có uống",
+            "trước giờ có bệnh",
+            "trước giờ có bị",
+            "trước giờ khỏe",
+            "trước giờ bị",
+            "trước giờ từng",
+            "từ trước tới giờ",
+            "bị kiểu này",
+            "có bệnh gì không"
           ]
         }
       ],
@@ -1461,7 +1519,14 @@
             "người trong nhà",
             "tiền sử nhà",
             "họ hàng",
-            "tsgd"
+            "tsgd",
+            "nhà ai bị",
+            "con cháu",
+            "vợ con",
+            "ở nhà có ai",
+            "ai bị không",
+            "nhà ai ho",
+            "nhà ai sốt"
           ]
         }
       ],
@@ -1495,7 +1560,10 @@
             "điểm lại",
             "nhắc lại thông tin",
             "chốt lại",
-            "ghi nhận lại"
+            "ghi nhận lại",
+            "tóm lại",
+            "chốt lại là",
+            "tóm tắt lại"
           ]
         },
         {

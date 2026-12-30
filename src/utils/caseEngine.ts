@@ -1006,7 +1006,10 @@ export function processDoctorMessage(
         : null;
     const unexpectedFallback =
       turnPenalties.length === 0 && !clarifyReply && !presenceHit
-        ? matchUnexpectedQuestionFallback(trimmedMessage, state.osceCase, { reasonAsked })
+        ? matchUnexpectedQuestionFallback(trimmedMessage, state.osceCase, {
+            reasonAsked,
+            turnSeq: state.turnSeq,
+          })
         : null;
 
     const naturalReply =

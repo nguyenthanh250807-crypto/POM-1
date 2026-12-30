@@ -33,6 +33,8 @@ const VIETNAMESE_ABBREVIATIONS: ReadonlyArray<readonly [RegExp, string]> = [
   [/(^|\s)bh(?=\s|$)/, '$1bao gio'],
   [/(^|\s)bth(?=\s|$)/, '$1binh thuong'],
   [/(^|\s)(?:dzi|dzay)(?=\s|$)/, '$1vay'],
+  [/(^|\s)j(?=\s|$)/, '$1gi'],
+  [/(^|\s)jo(?=\s|$)/, '$1gio'],
 ];
 
 /**
@@ -43,6 +45,9 @@ const ACCENTED_DIALECT_PHRASES: ReadonlyArray<readonly [RegExp, string]> = [
   [/(^|[\s,.;:?!])hông(?=$|[\s,.;:?!])/gi, '$1không'],
   [/(^|[\s,.;:?!])đàm(?=$|[\s,.;:?!])/gi, '$1đờm'],
   [/(^|[\s,.;:?!])dzị(?=$|[\s,.;:?!])/gi, '$1vậy'],
+  [/(^|[\s,.;:?!])bao\s+h(?=$|[\s,.;:?!])/gi, '$1bao giờ'],
+  [/(^|[\s,.;:?!])vô\s+đây(?=$|[\s,.;:?!])/gi, '$1đến đây'],
+  [/(^|[\s,.;:?!])vo\s+day(?=$|[\s,.;:?!])/gi, '$1den day'],
   [/(^|[\s,.;:?!])mắc\s+ói(?=$|[\s,.;:?!])/gi, '$1buồn nôn'],
   [/(^|[\s,.;:?!])ói\s+mửa(?=$|[\s,.;:?!])/gi, '$1nôn'],
   [/(^|[\s,.;:?!])đi\s+cầu(?=$|[\s,.;:?!])/gi, '$1đi ngoài'],
@@ -202,7 +207,7 @@ function scoreToConfidence(score: number): MatchConfidence {
   return 'low';
 }
 
-const NEGATION_PREFIX_REGEX = /\b(?:khong|chua|dung|chang)\s+$/;
+const NEGATION_PREFIX_REGEX = /\b(?:khong|chua|dung|chang|khoi)\s+$/;
 
 /**
  * Chống khớp ngược nghĩa kiểu "không bảo mật" -> "bảo mật" (kế thừa từ Bản C)

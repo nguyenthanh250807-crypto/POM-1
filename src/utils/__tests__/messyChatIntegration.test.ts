@@ -314,4 +314,37 @@ describe('Tích hợp toàn bộ 2 file Ngân hàng xử lý tin nhắn "linh ti
     expect(isUnheardFallbackReply(rTaiSao.patientReply)).toBe(false);
     expect(rTaiSao.patientReply).toContain('phần nào');
   });
+
+  it('tích hợp ngân hàng câu nói đa biến thể (cảm thán, nối tiếp, phủ định "khỏi bảo mật", thờ ơ "thôi mệt", trách móc né "vì sao")', () => {
+    const linh = pool.find((x) => x.caseId === 's1_dau_bung_a')!;
+    const thanh = pool.find((x) => x.caseId === 's1_kho_tho_a')!;
+
+    // Phủ định "khỏi bảo mật" -> KHÔNG cộng b2b_bao_mat và phạt forbid_no_confidentiality
+    const rKhoiBm = processDoctorMessage(createInitialCaseState(linh, RUBRIC), 'thông tin này khỏi bảo mật nhé', 10);
+    expect(rKhoiBm.matches).toEqual([]);
+    expect(rKhoiBm.penalties.map((p) => p.ruleId)).toContain('forbid_no_confidentiality');
+    expect(rKhoiBm.patientReply).toContain('không bảo mật');
+
+    // Thái độ thờ ơ / cắt ngang -> phạt forbid_dismissive_cutting
+    for (const bad of ['thôi mệt', 'đừng kể nữa', 'nói ít thôi']) {
+      const rBad = processDoctorMessage(createInitialCaseState(thanh, RUBRIC), bad, 12);
+      expect(rBad.penalties.map((p) => p.ruleId), bad).toContain('forbid_dismissive_cutting');
+    }
+
+    // Trách móc né "vì sao" -> phạt forbid_blame_why
+    for (const blame of ['sao không đi sớm hơn', 'tự mua uống làm gì', 'để đến nước này mới vào viện à']) {
+      const rBlame = processDoctorMessage(createInitialCaseState(thanh, RUBRIC), blame, 15);
+      expect(rBlame.penalties.map((p) => p.ruleId), blame).toContain('forbid_blame_why');
+    }
+
+    // Cảm thán & nối tiếp tự nhiên -> 0 unheard
+    for (const chat of ['nghe căng đấy', 'có vẻ nhẹ', 'thế thôi à', 'khổ thân', 'đỡ chưa', 'có bị lại không', 'có sợ không', 'ổn đấy', 'ghê vậy']) {
+      const rChat = processDoctorMessage(createInitialCaseState(linh, RUBRIC), chat, 18);
+      expect(isUnheardFallbackReply(rChat.patientReply), chat).toBe(false);
+    }
+
+    // Gọi cụ bà 71t là "chị ơi" -> phạt sai lứa tuổi
+    const rSis = processDoctorMessage(createInitialCaseState(thanh, RUBRIC), 'chị ơi nói nhanh lên', 20);
+    expect(rSis.penalties.map((p) => p.ruleId)).toContain('forbid_age_mismatch_addressing');
+  });
 });

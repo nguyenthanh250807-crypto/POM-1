@@ -1,5 +1,6 @@
 import type { OsceCase, PenaltyEvent, SymptomKey } from '../types/osce';
 import { normalizeAnswer } from './matching';
+import { pickBankReply } from './patientReplyBank';
 
 interface VoiceInfo {
   selfPronoun: string;
@@ -100,11 +101,20 @@ const IMPOLITE_COMMAND_RE =
 const ACCUSE_LYING_RE =
   /(?:^|[\s,.;:?!])(?:nói\s+dối|nói\s+xạo|xạo\s+quá|chém\s+gió|bịa\s+chuyện|giấu\s+bệnh|không\s+tin\s+đâu|bốc\s+phét|đùa\s+tôi\s+à)(?:$|[\s,.;:?!])/i;
 
+const DISMISSIVE_CUTTING_RE =
+  /(?:^|[\s,.;:?!])(?:kệ\s+(?:chú|bác|cô|bà|ông|em|bạn|anh|chị|mẹ)|mặc\s+kệ|thôi\s+mệt|đừng\s+kể\s+nữa|nói\s+ít\s+thôi|kể\s+ít\s+thôi|không\s+quan\s+tâm|ko\s+quan\s+tâm|k\s+quan\s+tâm|mặc\s+xác)(?:$|[\s,.;:?!])/i;
+
+const NO_CONFIDENTIALITY_RE =
+  /\b(?:khong|ko|k|khoi)\s+(?:bao\s+mat|giu\s+kin|kin\s+dao)\b/;
+
 const YOUNGER_PRONOUN_TO_ELDER_RE =
   /(?:^|[\s,.;:?!])(?:(?:chào|hỏi)\s+(?:em|bạn|cậu|nhóc)|(?:em|bạn|cậu|nhóc)\s+(?:ơi|bị|đau|ho|sốt|nôn|tên|bao\s+nhiêu|mấy\s+tuổi|làm\s+nghề|ở\s+đâu|đang|đã|thấy|ngủ|ăn))(?=$|[\s,.;:?!])/i;
 
+const SISTER_TO_SENIOR_RE =
+  /(?:^|[\s,.;:?!])(?:chào\s+chị|chị\s+(?:ơi|bị|đau|ho|sốt|nôn|tên|bao\s+nhiêu|mấy\s+tuổi|làm\s+nghề|ở\s+đâu))(?=$|[\s,.;:?!])/i;
+
 const ELDER_PRONOUN_TO_YOUNG_RE =
-  /(?:^|[\s,.;:?!])(?:(?:chào|hỏi)\s+(?:ông|bà|cụ|bác)|(?:ông|bà|cụ|bác)\s+(?:ơi|bị|đau|ho|sốt|nôn|tên|bao\s+nhiêu|mấy\s+tuổi|bao\s+tuổi|làm\s+nghề|ở\s+đâu|đang|đã|thấy))(?=$|[\s,.;:?!])/i;
+  /(?:^|[\s,.;:?!])(?:(?:chào|hỏi)\s+(?:ông|bà|cụ|bác)|(?:ông|bà|cụ|bác)\s+(?:ơi|bị|có|đau|ho|sốt|nôn|tên|bao\s+nhiêu|mấy\s+tuổi|bao\s+tuổi|làm\s+nghề|ở\s+đâu|đang|đã|thấy))(?=$|[\s,.;:?!])/i;
 
 /**
  * Đánh giá quy tắc giao tiếp (cách xưng hô & ý thức hỏi lịch sự) GIỮ NGUYÊN DẤU TIẾNG VIỆT
@@ -159,7 +169,12 @@ export function evaluateEtiquetteRules(
     let badPhrase: string | null = null;
     if (voice.age >= 55) {
       const m = cleanedForTarget.match(YOUNGER_PRONOUN_TO_ELDER_RE);
-      if (m) badPhrase = m[0].trim();
+      if (m) {
+        badPhrase = m[0].trim();
+      } else if (voice.age >= 65) {
+        const mSis = cleanedForTarget.match(SISTER_TO_SENIOR_RE);
+        if (mSis) badPhrase = mSis[0].trim();
+      }
     } else if (voice.age <= 32) {
       const m = cleanedForTarget.match(ELDER_PRONOUN_TO_YOUNG_RE);
       if (m) badPhrase = m[0].trim();
@@ -224,6 +239,43 @@ export function evaluateEtiquetteRules(
       patientNaturalReplies.push(
         `${S} đi khám để chữa bệnh chứ nói dối ${d} làm gì đâu ạ, có sao ${s} kể vậy thôi.`,
       );
+    }
+  }
+
+  // 5. Thái độ thờ ơ / cắt ngang người bệnh ("kệ chú", "thôi mệt", "nói ít thôi", "đừng kể nữa")
+  if (!seen.has('forbid_dismissive_cutting')) {
+    const m = rawMessage.match(DISMISSIVE_CUTTING_RE);
+    if (m) {
+      seen.add('forbid_dismissive_cutting');
+      events.push({
+        ruleId: 'forbid_dismissive_cutting',
+        label: 'Thái độ thờ ơ / cắt ngang lời người bệnh',
+        penalty: 0.5,
+        matchedClause: m[0].trim(),
+        reason:
+          'Giao tiếp y khoa yêu cầu lắng nghe, kiên nhẫn và tôn trọng người bệnh; tránh nói "kệ...", "thôi mệt", "đừng kể nữa", "nói ít thôi".',
+        sourceRef: 'Untitled 2.md · Thái độ lắng nghe & tôn trọng',
+      });
+      patientNaturalReplies.push(pickBankReply('dismissive_attitude', voice, 0));
+    }
+  }
+
+  // 6. Phủ định bảo mật thông tin ("k bảo mật", "không bảo mật", "khỏi bảo mật")
+  if (!seen.has('forbid_no_confidentiality')) {
+    const normRaw = normalizeAnswer(rawMessage);
+    const m = normRaw.match(NO_CONFIDENTIALITY_RE);
+    if (m) {
+      seen.add('forbid_no_confidentiality');
+      events.push({
+        ruleId: 'forbid_no_confidentiality',
+        label: 'Phủ định cam kết bảo mật thông tin',
+        penalty: 0.5,
+        matchedClause: m[0].trim(),
+        reason:
+          'Nhân viên y tế phải tôn trọng và cam kết bảo mật thông tin người bệnh, không được nói "không bảo mật" / "khỏi giữ kín".',
+        sourceRef: 'Untitled 2.md · Bước 2b (Cam kết bảo mật)',
+      });
+      patientNaturalReplies.push(pickBankReply('no_confidentiality', voice, 0));
     }
   }
 

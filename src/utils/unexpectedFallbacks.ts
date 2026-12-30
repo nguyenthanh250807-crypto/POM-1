@@ -1,5 +1,6 @@
 import type { OsceCase, SymptomKey } from '../types/osce';
 import { normalizeAnswer } from './matching';
+import { pickBankReply } from './patientReplyBank';
 
 export interface PatientPersonaVoice {
   selfPronoun: string;
@@ -184,7 +185,7 @@ const CASE_SPECIFIC_FALLBACKS: Record<
 export function matchUnexpectedQuestionFallback(
   message: string,
   osceCase: OsceCase,
-  context: { reasonAsked: boolean },
+  context: { reasonAsked: boolean; turnSeq?: number },
 ): UnexpectedFallbackResult | null {
   if (!osceCase.isPool16) return null;
 
@@ -194,6 +195,7 @@ export function matchUnexpectedQuestionFallback(
   const rawLower = trimmed.toLowerCase();
   const norm = normalizeAnswer(trimmed);
   const v = getPersonaVoice(osceCase);
+  const seq = context.turnSeq ?? 0;
   const S = cap(v.selfPronoun);
   const s = v.selfPronoun;
   const d = v.doctorPronoun;
@@ -231,13 +233,11 @@ export function matchUnexpectedQuestionFallback(
     };
   }
 
-  // 1c. Phủ định bảo mật ("không bảo mật", "không giữ kín") -> phản ứng tự nhiên, KHÔNG cộng điểm b2b_bao_mat
-  if (
-    /\b(?:khong|ko|k)\s+(?:bao\s+mat|giu\s+kin|kin\s+dao)\b/.test(norm)
-  ) {
+  // 1c. Phủ định bảo mật ("không bảo mật", "khỏi bảo mật", "không giữ kín") -> KHÔNG cộng điểm b2b_bao_mat
+  if (/\b(?:khong|ko|k|khoi)\s+(?:bao\s+mat|giu\s+kin|kin\s+dao)\b/.test(norm)) {
     return {
       category: 'no_confidentiality_reaction',
-      reply: `Ơ nếu không bảo mật thì ${s} hơi ngại kể thật lắm ${d} ạ.`,
+      reply: pickBankReply('no_confidentiality', v, seq),
     };
   }
 
@@ -398,13 +398,13 @@ export function matchUnexpectedQuestionFallback(
 
   // 1n. Chưa biết hỏi gì / hối thúc ("nhanh lên", "hết giờ", "ờm", "khoan đã")
   if (
-    /\b(?:nhanh\s+len|noi\s+nhanh|noi\s+le|le\s+len|noi\s+gon|ke\s+gon|het\s+gio|le\s+me|dai\s+dong|nhanh\s+cai\s+tay|dung\s+cau\s+gio)\b/.test(
+    /\b(?:nhanh\s+len|noi\s+nhanh|noi\s+le|le\s+len|noi\s+gon|ke\s+gon|het\s+gio|le\s+me|dai\s+dong|nhanh\s+cai\s+tay|dung\s+cau\s+gio|anh\s+ban|toi\s+ban|em\s+ban)\b/.test(
       norm,
     )
   ) {
     return {
       category: 'rushing_interrupt',
-      reply: `Dạ ${s} đang cố trả lời gọn nhất có thể đây ạ, ${d} cứ hỏi tiếp đi.`,
+      reply: pickBankReply('rushing_interrupt', v, seq),
     };
   }
   if (
@@ -462,11 +462,15 @@ export function matchUnexpectedQuestionFallback(
     };
   }
 
-  // 3. Từ đệm / xác nhận ngắn ("ờ", "ừ", "à", "ok", "vâng", "dạ", "rõ", "hiểu rồi")
-  if (/^(?:o|u|uh|um|a|ah|da|vang|ok|oke|okay|duoc|ro|ro roi|hieu|hieu roi|biet roi|ghi roi|cam on|cam on nhe|cam on a)$/.test(norm)) {
+  // 3. Từ đệm / xác nhận ngắn ("ờ", "ừ", "à", "ok", "ok nhé", "ok tiếp đi", "ủa thế à", "vâng", "dạ")
+  if (
+    /^(?:o|u|uh|um|a|ah|da|vang|ok|oke|okay|ok\s+nhe|oke\s+nhe|duoc|duoc\s+roi|ro|ro\s+roi|hieu|hieu\s+roi|biet\s+roi|ghi\s+roi|cam\s+on|cam\s+on\s+nhe|cam\s+on\s+a|ok\s+tiep\s+di|oke\s+tiep\s+di|roi\s+tiep\s+di|a\s+the\s+a|ua\s+the\s+a|the\s+a)$/.test(
+      norm,
+    )
+  ) {
     return {
       category: 'short_backchannel',
-      reply: `Dạ vâng, ${d} cứ hỏi tiếp phần ${d} cần nhé.`,
+      reply: pickBankReply('short_backchannel', v, seq),
     };
   }
 
@@ -478,11 +482,15 @@ export function matchUnexpectedQuestionFallback(
     };
   }
 
-  // 5. Động viên / trấn an / đồng cảm
-  if (/\b(?:dung lo|yen tam|co len|vat va roi|thuong qua|toi qua|hieu cam giac|binh tinh|thong cam|khong sao dau)\b/.test(norm)) {
+  // 5. Động viên / trấn an / đồng cảm ("khổ thân", "ủa khổ thế", "tội bà quá", "mệt nhỉ", "đỡ lo nhỉ")
+  if (
+    /\b(?:dung\s+lo|yen\s+tam|co\s+len|vat\s+va|thuong\s+qua|toi\s+(?:qua|(?:ba|ong|co|chu|bac|em|ban)\s+qua)|kho\s+than|kho\s+the|oi\s+troi\s+oi|met\s+nhi|do\s+lo\s+nhi|do\s+lo\s+roi|hieu\s+cam\s+giac|binh\s+tinh|thong\s+cam|khong\s+sao\s+dau)\b/.test(
+      norm,
+    )
+  ) {
     return {
       category: 'empathy_ack',
-      reply: `Nghe ${d} nói vậy ${s} cũng thấy đỡ căng thẳng hơn nhiều, cảm ơn ${d} nhé.`,
+      reply: pickBankReply('reaction_empathy', v, seq),
     };
   }
 
@@ -695,35 +703,105 @@ export function matchUnexpectedQuestionFallback(
     }
   }
 
-  // 1k3. Thái độ thờ ơ / phản ứng cảm thán / khen ngắn tự nhiên ("kệ chú", "lắm thế", "tốt đấy")
+  // 1k3. Thái độ thờ ơ / cắt ngang / phản ứng cảm thán / khen chê / nối tiếp tự nhiên
   if (
-    /\b(?:ke\s+(?:chu|bac|co|ba|ong|em|ban|anh|chi|me)|mac\s+ke|kham\s+ke|khong\s+quan\s+tam|ko\s+quan\s+tam|mac\s+xac)\b/.test(
+    /\b(?:ke\s+(?:chu|bac|co|ba|ong|em|ban|anh|chi|me)|mac\s+ke|kham\s+ke|khong\s+quan\s+tam|ko\s+quan\s+tam|k\s+quan\s+tam|mac\s+xac|thoi\s+met|dung\s+ke\s+nua|noi\s+it\s+thoi|ke\s+it\s+thoi|thoi\s+nghi\s+di)\b/.test(
       norm,
     )
   ) {
     return {
       category: 'dismissive_attitude',
-      reply: `${cap(d)} nói vậy nghe hơi lạnh nhạt, ${s} chỉ muốn hỏi rõ để yên tâm khám thôi ạ.`,
+      reply: pickBankReply('dismissive_attitude', v, seq),
     };
   }
   if (
-    /^(?:lam\s+the|nhieu\s+the|sao\s+lam\s+the|sao\s+nhieu\s+vay|nhieu\s+vay|gi\s+ma\s+nhieu|nhieu\s+du\s+vay|nhieu\s+qua|kinh\s+the)[.!?,\s]*$/.test(
+    /\b(?:lam\s+the|lam\s+bui\s+the|lau\s+the|nhieu\s+the|sao\s+lam\s+the|sao\s+nhieu\s+vay|nhieu\s+vay|gi\s+ma\s+nhieu|nhieu\s+du\s+vay|nhieu\s+qua|kinh\s+the)\b/.test(
       norm,
     )
   ) {
     return {
       category: 'reaction_surprise',
-      reply: `Vâng, thế nên ${s} mới lo mà đi khám đây ${d} ạ.`,
+      reply: pickBankReply('reaction_surprise', v, seq),
     };
   }
   if (
-    /^(?:tot\s+day|tot\s+lam|tot\s+roi|gioi\s+lam|chuan\s+day|duoc\s+day|hay\s+day|tuyet\s+voi|ok\s+tot|dung\s+roi\s+day|lam\s+dung\s+roi)[.!?,\s]*$/.test(
+    /\b(?:tot\s+day|tot\s+lam|tot\s+roi|on\s+day|ok\s+on\s+day|on\s+lam|on\s+roi|ngon\s+day|oach\s+nhi|gioi\s+the|gioi\s+lam|chuan\s+day|duoc\s+day|hay\s+day|tuyet\s+voi|ok\s+tot|dung\s+roi\s+day|lam\s+dung\s+roi)\b/.test(
       norm,
     )
   ) {
     return {
       category: 'short_praise_ack',
-      reply: `Dạ nghe ${d} nói vậy ${s} cũng thấy yên tâm hơn ạ.`,
+      reply: pickBankReply('reaction_praise', v, seq),
+    };
+  }
+  if (
+    /\b(?:the\s+thoi\s+a|chi\s+vay\s+thoi\s+a|it\s+the|co\s+ve\s+nhe|nhe\s+thoi\s+ma|cung\s+nhe|chac\s+nhe\s+thoi|khong\s+nang\s+lam|k\s+nang\s+lam|ko\s+nang\s+lam)\b/.test(
+      norm,
+    )
+  ) {
+    return {
+      category: 'reaction_minimize',
+      reply: pickBankReply('reaction_minimize', v, seq),
+    };
+  }
+  if (
+    /\b(?:ghe\s+vay|ghe\s+nhi|nghe\s+cang\s+day|nghe\s+cang\s+phet|cang\s+day|dang\s+so\s+phet|nghe\s+so\s+the|nguy\s+hiem\s+day|nang\s+phet)\b/.test(
+      norm,
+    )
+  ) {
+    return {
+      category: 'reaction_alarm',
+      reply: pickBankReply('reaction_alarm', v, seq),
+    };
+  }
+  if (
+    /\b(?:tre\s+the|tre\s+qua|trong\s+tre|trong\s+khoe\s+the|khoe\s+ghe|phong\s+do\s+the)\b/.test(
+      norm,
+    )
+  ) {
+    return {
+      category: 'reaction_age_compliment',
+      reply: pickBankReply('reaction_age_compliment', v, seq),
+    };
+  }
+  if (
+    /\b(?:do\s+chua|bot\s+chua|da\s+do\s+chua|het\s+chua|lam\s+vay\s+do\s+khong|lam\s+vay\s+co\s+do|uong\s+xong\s+do\s+khong|nghi\s+co\s+do\s+khong|co\s+do\s+hon\s+khong)\b/.test(
+      norm,
+    )
+  ) {
+    return {
+      category: 'followup_better_yet',
+      reply: pickBankReply('followup_better_yet', v, seq),
+    };
+  }
+  if (
+    /\b(?:co\s+bi\s+lai\s+khong|hay\s+bi\s+lai\s+khong|lap\s+lai\s+khong|sau\s+do\s+the\s+nao|roi\s+sau\s+do\s+sao)\b/.test(
+      norm,
+    )
+  ) {
+    return {
+      category: 'followup_recurrence',
+      reply: pickBankReply('followup_recurrence', v, seq),
+    };
+  }
+  if (
+    /\b(?:co\s+so\s+khong|co\s+so\s+k|co\s+lo\s+khong|co\s+lo\s+k|lo\s+khong|lo\s+k|so\s+khong)\b/.test(
+      norm,
+    )
+  ) {
+    return {
+      category: 'followup_fear_emotion',
+      reply: pickBankReply('followup_fear_emotion', v, seq),
+    };
+  }
+  if (
+    /\b(?:tai\s+sao\s+lai\s+bi\s+vay|sao\s+lai\s+bi\s+vay|biet\s+nguyen\s+nhan\s+khong|sao\s+tu\s+dung\s+bi)\b/.test(
+      norm,
+    )
+  ) {
+    return {
+      category: 'followup_why_happened',
+      reply: pickBankReply('followup_why_happened', v, seq),
     };
   }
 
