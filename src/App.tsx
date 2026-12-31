@@ -10,11 +10,8 @@ import {
   Edit3,
   Eye,
   EyeOff,
-  FileJson,
-  FlaskConical,
   History,
   Play,
-  Plus,
   Settings2,
   ShieldCheck,
   Shuffle,
@@ -291,6 +288,7 @@ export default function App() {
     setLastExamCaseId(chosen.caseId);
     startCaseSession(chosen, 'exam');
   }, [pool16Cases, lastExamCaseId, startCaseSession]);
+  void startRandomExamSession;
 
   const handleStartCircuit = useCallback(
     (plan: CircuitPlan) => {
@@ -828,6 +826,15 @@ export default function App() {
               </div>
             ) : null}
 
+            {/* Demo Notice Banner */}
+            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/45 bg-amber-500/10 p-3.5 text-xs text-amber-100">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+              <div>
+                <strong className="text-amber-200">Đây chỉ là bản demo.</strong>{' '}
+                Chỉ mở <strong>4 ca đại diện cho 4 triệu chứng đầu của Trạm 1</strong> (Đau đầu, Đau ngực, Đau bụng, Ho). Các ca còn lại, phần thi ngẫu nhiên, Trạm 2 và Trạm 3 hiện đang khóa.
+              </div>
+            </div>
+
             {/* Station Overview */}
             <div className="rounded-2xl border border-slate-800 bg-[#0f1623] p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -844,8 +851,7 @@ export default function App() {
                 <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-950/30 p-3 text-xs text-amber-100">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                   <div>
-                    <strong>[Không có thông tin trong tài liệu / Chưa đủ dữ liệu xác thực]</strong>{' '}
-                    — Vui lòng cung cấp yêu cầu và bảng kiểm Trạm 3 để nạp đúng dữ liệu.
+                    <strong>Đây chỉ là bản demo</strong> — Trạm 3 hiện đang khóa trong bản demo này.
                   </div>
                 </div>
               ) : null}
@@ -1087,78 +1093,14 @@ export default function App() {
                 </div>
 
                 {station1Tab === 'exam' ? (
-                  <section className="rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-950/35 to-[#0f1623] p-5">
-                    <div className="mx-auto max-w-xl space-y-4 text-center">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/40 bg-violet-500/15 px-3 py-1 text-[11px] font-semibold text-violet-200">
-                        <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
-                        Chế độ thi thực tế · {pool16Cases.length} tình huống ẩn danh
-                      </span>
-                      <h3 className="text-lg font-bold text-slate-100">
-                        Trạm 1 · Thi ngẫu nhiên (không biết trước đề)
+                  <section className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-6 text-center">
+                    <div className="mx-auto max-w-md space-y-2">
+                      <h3 className="text-base font-bold text-amber-200">
+                        Đây chỉ là bản demo
                       </h3>
-                      <p className="text-xs leading-relaxed text-slate-300">
-                        Hệ thống sẽ bốc ngẫu nhiên <strong>1 trong 16 tình huống</strong> (8 triệu chứng × 2 ca A/B khác biệt hoàn toàn về tuổi, nghề, địa chỉ; mỗi ca có <strong>2 triệu chứng chính</strong> đi kèm hợp lý). Trong lúc thi bạn sẽ <strong>không thấy tên bệnh nhân hay triệu chứng</strong>, không có gợi ý, không tạm dừng. Đúng phút thứ <strong>06:00</strong> phiên tự động kết thúc, mở báo cáo đánh giá &amp; bật nhãn tốt/xấu/hỏi lặp ngay trên từng tin nhắn.
+                      <p className="text-xs leading-relaxed text-amber-100/90">
+                        Phần thi ngẫu nhiên ẩn danh đã bị khóa trong bản demo này. Vui lòng chuyển sang <strong>Phần học</strong> để trải nghiệm <strong>4 ca đầu tiên</strong> (Đau đầu, Đau ngực, Đau bụng, Ho).
                       </p>
-
-                      <div className="flex flex-wrap justify-center gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleRubricConfigChange({
-                              ...store.rubricConfig,
-                              showTimer: !store.rubricConfig.showTimer,
-                            })
-                          }
-                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                            store.rubricConfig.showTimer
-                              ? 'border-[#7DD1FF]/55 bg-[#7DD1FF]/15 text-[#7DD1FF]'
-                              : 'border-slate-700 bg-[#0b0f17] text-slate-200 hover:border-slate-500'
-                          }`}
-                        >
-                          {store.rubricConfig.showTimer ? (
-                            <>
-                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                              Hiện đồng hồ: ĐANG BẬT
-                            </>
-                          ) : (
-                            <>
-                              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                              Ẩn đồng hồ (thi thực tế): MẶC ĐỊNH
-                            </>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleRubricConfigChange({
-                              ...store.rubricConfig,
-                              deductTimeOnPatientReply:
-                                store.rubricConfig.deductTimeOnPatientReply === false,
-                            })
-                          }
-                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                            store.rubricConfig.deductTimeOnPatientReply !== false
-                              ? 'border-amber-400/50 bg-amber-500/15 text-amber-200'
-                              : 'border-slate-700 bg-[#0b0f17] text-slate-400'
-                          }`}
-                        >
-                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                          BN trả lời -5→10s:{' '}
-                          {store.rubricConfig.deductTimeOnPatientReply !== false ? 'BẬT' : 'TẮT'}
-                        </button>
-                      </div>
-
-                      <div className="pt-2">
-                        <button
-                          type="button"
-                          onClick={startRandomExamSession}
-                          disabled={pool16Cases.length === 0}
-                          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-violet-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:bg-violet-300 disabled:opacity-45"
-                        >
-                          <Shuffle className="h-4 w-4" aria-hidden="true" />
-                          Bắt đầu thi ngẫu nhiên (1/{pool16Cases.length})
-                        </button>
-                      </div>
                     </div>
                   </section>
                 ) : (
@@ -1202,6 +1144,12 @@ export default function App() {
                     </section>
 
                     {/* 2 ca A & B của triệu chứng đang chọn */}
+                    {selectedSymptomCases.length === 0 ? (
+                      <section className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-5 text-center text-xs text-amber-100">
+                        <strong className="text-amber-200">Đây chỉ là bản demo.</strong>{' '}
+                        Triệu chứng <strong>{SYMPTOM_META[selectedSymptom].label}</strong> hiện đang khóa. Bạn hãy chọn 1 trong 4 triệu chứng đầu: <strong>Đau đầu, Đau ngực, Đau bụng, Ho</strong>.
+                      </section>
+                    ) : null}
                     <div className="grid gap-3 sm:grid-cols-2">
                       {selectedSymptomCases.map((c) => {
                         const patientAskCount = c.facts.filter(
@@ -1477,43 +1425,14 @@ export default function App() {
                 })}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-700/80 bg-[#0f1623]/40 px-4 py-10 text-center">
-                <FileJson className="h-9 w-9 text-slate-500" />
-                <p className="mt-2 text-sm font-semibold text-slate-200">
-                  Chưa có tình huống nào cho Trạm {selectedStation}
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-amber-400/45 bg-amber-500/10 px-4 py-10 text-center">
+                <AlertCircle className="h-9 w-9 text-amber-300" />
+                <p className="mt-2 text-sm font-bold text-amber-200">
+                  Đây chỉ là bản demo
                 </p>
-                <p className="mt-1 max-w-md text-xs text-slate-400">
-                  Repo giữ trống để tuân thủ quy tắc trung thực y khoa (không tự bịa ca bệnh). Bấm <strong>Tạo ca</strong> để dán danh sách ý vào bộ lọc đa đáp án, <strong>Nhập JSON</strong>, hoặc bấm <strong>So sánh A/B/C</strong> ở thanh trên để thử nghiệm ngay 4 engine!
+                <p className="mt-1 max-w-md text-xs text-amber-100/90">
+                  Trạm {selectedStation} chưa mở trong bản demo này. Vui lòng quay lại <strong>Trạm 1 → Phần học</strong> để trải nghiệm <strong>4 ca đầu tiên</strong> (Đau đầu, Đau ngực, Đau bụng, Ho).
                 </p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingCase(null);
-                      setBuilderOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7DD1FF] px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-sky-300"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Tạo ca từ bộ lọc ý
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLabCompareOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/40 bg-violet-500/15 px-3.5 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/25"
-                  >
-                    <FlaskConical className="h-3.5 w-3.5" />
-                    Mở thử nghiệm A/B/C/Prod
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadTemplate(selectedStation)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#0b0f17] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-[#7DD1FF]/50 hover:text-[#7DD1FF]"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    Tải khuôn mẫu JSON
-                  </button>
-                </div>
               </div>
             )}
 

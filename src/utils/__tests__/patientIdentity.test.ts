@@ -6,7 +6,7 @@ import {
   getProgressivePatientLabel,
   parsePatientDisplayName,
 } from '../patientIdentity';
-import s1KhoThoA from '../../../public/cases/s1_kho_tho_a.json';
+import s1KhoThoA from '../../../public/cases/s1_ho_a.json';
 
 const thanhCase = s1KhoThoA as unknown as OsceCase;
 
